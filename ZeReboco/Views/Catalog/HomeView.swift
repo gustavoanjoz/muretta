@@ -20,7 +20,7 @@ struct HomeView: View {
                     addressBar
                     deliveryBanner
                     if let error = catalog.errorMessage {
-                        Label(error, systemImage: "exclamationmark.triangle")
+                        Label(error, ph: "exclamationmark.triangle")
                             .font(.inter(.subheadline))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, Spacing.md)
@@ -40,8 +40,7 @@ struct HomeView: View {
 
     private var deliveryBanner: some View {
         HStack(spacing: Spacing.md) {
-            Image(systemName: "bolt.car.fill")
-                .font(.title2)
+            PhIcon("bolt.car.fill", size: 28)
                 .foregroundStyle(.white)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -71,7 +70,7 @@ struct HomeView: View {
             isChoosingAddress = true
         } label: {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: account.selectedAddress?.symbol ?? "location.fill")
+                PhIcon(account.selectedAddress?.symbol ?? "location.fill")
                     .foregroundStyle(Color.brand)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
@@ -83,8 +82,7 @@ struct HomeView: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                 }
-                Image(systemName: "chevron.down")
-                    .font(.caption.weight(.semibold))
+                PhIcon("chevron.down", size: 12)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Spacer(minLength: 0)

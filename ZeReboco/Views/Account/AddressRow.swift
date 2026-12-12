@@ -6,8 +6,7 @@ struct AddressRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            Image(systemName: address.symbol)
-                .font(.title3)
+            PhIcon(address.symbol, size: 24)
                 .foregroundStyle(Color.brand)
                 .frame(width: 28)
                 .accessibilityHidden(true)
@@ -21,15 +20,14 @@ struct AddressRow: View {
                     Text("Ref.: \(address.reference)").font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
                 if !address.recipientName.isEmpty {
-                    Label("Recebe: \(address.recipientName)", systemImage: "person.fill")
+                    Label("Recebe: \(address.recipientName)", ph: "person.fill")
                         .font(.inter(.footnote))
                         .foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
             if isSelected {
-                Image(systemName: "checkmark")
-                    .font(.body.weight(.semibold))
+                PhIcon("checkmark", size: 20)
                     .foregroundStyle(Color.brandText)
                     .accessibilityHidden(true)
             }

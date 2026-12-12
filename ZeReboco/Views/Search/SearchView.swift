@@ -42,7 +42,7 @@ struct SearchView: View {
                     Button {
                         query = term
                     } label: {
-                        Label(term, systemImage: "magnifyingglass")
+                        Label(term, ph: "magnifyingglass")
                             .foregroundStyle(.primary)
                     }
                 }

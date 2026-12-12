@@ -56,7 +56,7 @@ struct LoginView: View {
 
                 if let errorMessage {
                     Section {
-                        Label(errorMessage, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                        Label(errorMessage, ph: "exclamationmark.circle").foregroundStyle(.red)
                     }
                 }
             }

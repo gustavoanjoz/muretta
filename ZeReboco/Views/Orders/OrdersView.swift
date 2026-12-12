@@ -11,7 +11,7 @@ struct OrdersView: View {
             Group {
                 if orders.orders.isEmpty {
                     ContentUnavailableView {
-                        Label("Nenhum pedido ainda", systemImage: "shippingbox")
+                        Label("Nenhum pedido ainda", ph: "shippingbox", size: 56)
                     } description: {
                         Text("Seus pedidos aparecem aqui para você acompanhar a entrega.")
                     } actions: {
@@ -45,8 +45,7 @@ private struct OrderRow: View {
     var body: some View {
         NavigationLink(value: order.id) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: order.status.symbol)
-                    .font(.title3)
+                PhIcon(order.status.symbol, size: 24)
                     .foregroundStyle(order.status.isFinished ? Color.secondary : Color.brand)
                     .frame(width: 32)
                     .accessibilityHidden(true)

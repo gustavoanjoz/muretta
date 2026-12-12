@@ -35,7 +35,7 @@ struct AddressFormView: View {
                             useCurrentLocation()
                         } label: {
                             HStack {
-                                Label("Usar minha localização", systemImage: "location.fill")
+                                Label("Usar minha localização", ph: "location.fill")
                                     .font(.inter(.body, .semibold))
                                 Spacer()
                                 if isLocating { ProgressView() }
@@ -44,7 +44,7 @@ struct AddressFormView: View {
                         .disabled(isLocating)
                     } footer: {
                         if let locationError {
-                            Label(locationError, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                            Label(locationError, ph: "exclamationmark.circle").foregroundStyle(.red)
                         } else {
                             Text("Preenchemos a rua e o bairro. Confira o número antes de salvar.")
                         }
@@ -79,7 +79,7 @@ struct AddressFormView: View {
                     Text("CEP")
                 } footer: {
                     if let cepError {
-                        Label(cepError, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                        Label(cepError, ph: "exclamationmark.circle").foregroundStyle(.red)
                     } else {
                         Text("Digite o CEP para preencher a rua e o bairro.")
                     }

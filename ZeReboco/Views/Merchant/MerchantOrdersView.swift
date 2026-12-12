@@ -16,7 +16,7 @@ struct MerchantOrdersView: View {
     var body: some View {
         List {
             if let errorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.triangle")
+                Label(errorMessage, ph: "exclamationmark.triangle")
                     .font(.inter(.subheadline))
                     .foregroundStyle(.secondary)
             }
@@ -111,8 +111,7 @@ private struct MerchantOrderRow: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             NavigationLink(value: order) {
                 HStack(spacing: Spacing.md) {
-                    Image(systemName: order.stage.symbol)
-                        .font(.title3)
+                    PhIcon(order.stage.symbol, size: 24)
                         .foregroundStyle(order.isOpen ? Color.brand : Color.secondary)
                         .frame(width: 32)
                         .accessibilityHidden(true)

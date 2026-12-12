@@ -23,7 +23,7 @@ struct AccountView: View {
                                 NavigationLink {
                                     MerchantOrdersView()
                                 } label: {
-                                    Label("Minha loja", systemImage: "storefront.fill")
+                                    Label("Minha loja", ph: "storefront.fill")
                                 }
                             }
                             Button("Sair", role: .destructive) {
@@ -33,7 +33,7 @@ struct AccountView: View {
                             Button {
                                 isLoggingIn = true
                             } label: {
-                                Label("Entrar com e-mail", systemImage: "envelope")
+                                Label("Entrar com e-mail", ph: "envelope")
                             }
                         }
                     }
@@ -70,7 +70,7 @@ struct AccountView: View {
                     Button {
                         isAddingAddress = true
                     } label: {
-                        Label("Adicionar endereço", systemImage: "plus")
+                        Label("Adicionar endereço", ph: "plus")
                     }
                 }
 

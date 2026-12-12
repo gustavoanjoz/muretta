@@ -21,7 +21,7 @@ struct AddressChooserView: View {
                 Button {
                     isAddingAddress = true
                 } label: {
-                    Label("Adicionar endereço", systemImage: "plus")
+                    Label("Adicionar endereço", ph: "plus")
                 }
             }
             .navigationTitle("Entregar em")

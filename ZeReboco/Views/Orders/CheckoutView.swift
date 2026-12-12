@@ -88,7 +88,7 @@ struct CheckoutView: View {
                         Button {
                             isAddingAddress = true
                         } label: {
-                            Label("Adicionar endereço", systemImage: "plus")
+                            Label("Adicionar endereço", ph: "plus")
                         }
                     }
                     TextField("Observações para o entregador (opcional)", text: $notes, axis: .vertical)
@@ -97,13 +97,13 @@ struct CheckoutView: View {
                     Text("Endereço de entrega")
                 } footer: {
                     if backend.isOnline && !backend.isLoggedIn {
-                        Label("Entre com seu e-mail na aba Conta para fazer pedidos.", systemImage: "person.crop.circle.badge.exclamationmark")
+                        Label("Entre com seu e-mail na aba Conta para fazer pedidos.", ph: "person.crop.circle.badge.exclamationmark")
                             .foregroundStyle(.red)
                     } else if cart.missingForMinimumCents > 0 {
-                        Label("Faltam \(Money.format(cents: cart.missingForMinimumCents)) para o pedido mínimo da loja.", systemImage: "exclamationmark.circle")
+                        Label("Faltam \(Money.format(cents: cart.missingForMinimumCents)) para o pedido mínimo da loja.", ph: "exclamationmark.circle")
                             .foregroundStyle(.red)
                     } else {
-                        Label("\(catalog.storeName) · entrega em \(catalog.pricing.eta)", systemImage: "clock")
+                        Label("\(catalog.storeName) · entrega em \(catalog.pricing.eta)", ph: "clock")
                     }
                 }
 
@@ -118,7 +118,7 @@ struct CheckoutView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             } icon: {
-                                Image(systemName: policy.symbol)
+                                PhIcon(policy.symbol)
                             }
                             .tag(policy)
                         }
@@ -132,7 +132,7 @@ struct CheckoutView: View {
                 Section {
                     Picker("Forma de pagamento", selection: $payment) {
                         ForEach(PaymentMethod.allCases) { method in
-                            Label(method.title, systemImage: method.symbol).tag(method)
+                            Label(method.title, ph: method.symbol).tag(method)
                         }
                     }
                     .pickerStyle(.inline)
@@ -150,7 +150,7 @@ struct CheckoutView: View {
                     Text("Pagamento na entrega")
                 } footer: {
                     if let changeError {
-                        Label(changeError, systemImage: "exclamationmark.circle")
+                        Label(changeError, ph: "exclamationmark.circle")
                             .foregroundStyle(.red)
                     }
                 }
@@ -216,25 +216,25 @@ struct CheckoutView: View {
                     Text("Chega até \(DeliveryTime.clock(promisedAt))")
                         .font(.brand(.title3))
                 } icon: {
-                    Image(systemName: "clock.badge.checkmark.fill")
+                    PhIcon("clock.badge.checkmark.fill")
                         .foregroundStyle(Color.brand)
                 }
                 .accessibilityLabel("Chega até \(DeliveryTime.clock(promisedAt))")
             } else if quoteKey.canQuote && account.selectedAddress != nil && quoteError == nil {
                 LabeledContent("Calculando o prazo") { ProgressView() }
             } else {
-                Label("Entrega em \(catalog.pricing.eta)", systemImage: "clock")
+                Label("Entrega em \(catalog.pricing.eta)", ph: "clock")
             }
             if let vehicle = quote?.deliveryVehicle {
-                Label(vehicle.title, systemImage: vehicle.symbol)
+                Label(vehicle.title, ph: vehicle.symbol)
                     .foregroundStyle(.secondary)
             }
             ForEach(quote?.problems ?? [], id: \.self) { problem in
-                Label(DeliveryTime.problemMessage(problem), systemImage: "exclamationmark.triangle.fill")
+                Label(DeliveryTime.problemMessage(problem), ph: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
             }
             if let quoteError {
-                Label(quoteError, systemImage: "exclamationmark.circle")
+                Label(quoteError, ph: "exclamationmark.circle")
                     .foregroundStyle(.red)
             }
         } footer: {
@@ -345,7 +345,7 @@ private struct AddressPickerView: View {
             Button {
                 isAddingAddress = true
             } label: {
-                Label("Adicionar endereço", systemImage: "plus")
+                Label("Adicionar endereço", ph: "plus")
             }
         }
         .navigationTitle("Entregar em")

@@ -44,8 +44,7 @@ struct ProductThumbnail: View {
             .fill(Color.brand.opacity(0.12))
             .frame(width: size, height: size)
             .overlay {
-                Image(systemName: symbol)
-                    .font(.system(size: size * 0.42, weight: .semibold))
+                PhIcon(symbol, size: size * 0.42)
                     .foregroundStyle(Color.brand)
             }
     }

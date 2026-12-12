@@ -17,13 +17,13 @@ struct MerchantOrderDetailView: View {
     var body: some View {
         List {
             if let errorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.triangle")
+                Label(errorMessage, ph: "exclamationmark.triangle")
                     .font(.inter(.subheadline))
                     .foregroundStyle(.secondary)
             }
             if let order {
                 Section("Status") {
-                    Label(stage.title, systemImage: stage.symbol)
+                    Label(stage.title, ph: stage.symbol)
                         .foregroundStyle(stage.isOpen ? Color.brandText : Color.secondary)
                 }
 

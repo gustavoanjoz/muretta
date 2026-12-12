@@ -43,3 +43,6 @@ Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cart
 - [ ] Navegação com `NavigationStack` + `navigationDestination`; listas com `List`
 - [ ] Respeitar Reduzir Movimento em animações
 - [ ] Conteúdo não fica atrás da tab bar ou de barras fixas
+
+## Ícones
+- Phosphor Icons (MIT) em `Assets.xcassets/Phosphor`, via `PhIcon` e `Label(_:ph:)` (Views/PhosphorIcon.swift). Ícones 3D das categorias continuam.

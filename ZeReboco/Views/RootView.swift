@@ -20,22 +20,22 @@ struct RootView: View {
     var body: some View {
         @Bindable var router = router
         TabView(selection: $router.selectedTab) {
-            Tab("Início", systemImage: "house.fill", value: AppTab.home) {
+            Tab("Início", image: "ph-house-fill", value: AppTab.home) {
                 HomeView()
             }
-            Tab("Carrinho", systemImage: "cart.fill", value: AppTab.cart) {
+            Tab("Carrinho", image: "ph-shopping-cart-fill", value: AppTab.cart) {
                 CartView()
             }
             .badge(cart.count)
-            Tab("Pedidos", systemImage: "list.bullet.rectangle.fill", value: AppTab.orders) {
+            Tab("Pedidos", image: "ph-receipt-fill", value: AppTab.orders) {
                 OrdersView()
             }
             .badge(orders.activeOrders.count)
-            Tab("Conta", systemImage: "person.crop.circle.fill", value: AppTab.account) {
+            Tab("Conta", image: "ph-user-circle-fill", value: AppTab.account) {
                 AccountView()
             }
             // No iOS 26 a aba de busca fica separada, à direita da barra de vidro.
-            Tab("Busca", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+            Tab("Busca", image: "ph-magnifying-glass", value: AppTab.search, role: .search) {
                 SearchView()
             }
         }

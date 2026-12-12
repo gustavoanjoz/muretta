@@ -27,7 +27,7 @@ struct ProductDetailView: View {
                     Text("\(product.formattedPrice) por \(product.unit)")
                         .font(.inter(.title3, .medium))
                     if cart.quantity(of: product) > 0 {
-                        Label("\(cart.quantity(of: product)) no carrinho", systemImage: "cart.fill")
+                        Label("\(cart.quantity(of: product)) no carrinho", ph: "cart.fill")
                             .font(.inter(.subheadline, .semibold))
                             .foregroundStyle(Color.brandText)
                     }
@@ -43,13 +43,13 @@ struct ProductDetailView: View {
                     LabeledContent {
                         Text(catalog.pricing.eta)
                     } label: {
-                        Label("Entrega", systemImage: "clock")
+                        Label("Entrega", ph: "clock")
                     }
                     Divider()
                     LabeledContent {
                         Text(catalog.storeName)
                     } label: {
-                        Label("Vendido por", systemImage: "storefront")
+                        Label("Vendido por", ph: "storefront")
                     }
                 }
             }
