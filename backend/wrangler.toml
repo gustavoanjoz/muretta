@@ -1,0 +1,26 @@
+# Zé Reboco API: Cloudflare Workers, plano gratuito.
+# Nada aqui exige plano pago. Ao estourar uma cota gratuita, a Cloudflare recusa a operação; não cobra.
+name = "ze-reboco-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ze-reboco"
+# Preencher depois de `npx wrangler d1 create ze-reboco` (gratuito).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "ze-reboco-images"
+
+[[durable_objects.bindings]]
+name = "ORDER_LIVE"
+class_name = "OrderLive"
+
+# Plano gratuito só aceita Durable Objects com SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderLive"]
