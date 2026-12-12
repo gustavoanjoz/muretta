@@ -6,8 +6,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             Tab("Início", systemImage: "house.fill") {
-                PlaceholderScreen(title: "Início", symbol: "hammer.fill",
-                                  message: "O catálogo por categoria chega no lote 2.")
+                HomeView()
             }
             Tab("Busca", systemImage: "magnifyingglass") {
                 PlaceholderScreen(title: "Busca", symbol: "magnifyingglass",
