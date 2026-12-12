@@ -6,11 +6,11 @@ struct ProductCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            ProductThumbnail(symbol: product.symbol, size: 120)
+            ProductThumbnail(symbol: product.symbol, imageURL: product.imageURL, size: 120)
             Text(product.name)
                 .font(.subheadline)
                 .foregroundStyle(.primary)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(3, reservesSpace: true)
                 .multilineTextAlignment(.leading)
             Text(product.formattedPrice)
                 .font(.subheadline.weight(.semibold))

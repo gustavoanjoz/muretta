@@ -16,9 +16,15 @@ struct Product: Identifiable, Hashable {
     let priceCents: Int
     let categoryID: String
     let symbol: String
+    /// Caminho da foto na CDN (relativo a `SampleData.imageBaseURL`). Sem foto, usa o `symbol`.
+    var imagePath: String? = nil
     var isFeatured: Bool = false
 
     var formattedPrice: String { Money.format(cents: priceCents) }
+
+    var imageURL: URL? {
+        imagePath.map { SampleData.imageBaseURL.appending(path: $0) }
+    }
 }
 
 enum Money {

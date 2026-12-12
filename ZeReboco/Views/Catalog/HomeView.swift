@@ -42,7 +42,7 @@ struct HomeView: View {
             Spacer(minLength: 0)
         }
         .padding(Spacing.md)
-        .background(Color.brandDeep, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .brandGlassCard()
         .padding(.horizontal, Spacing.md)
         .accessibilityElement(children: .combine)
     }

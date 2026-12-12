@@ -71,7 +71,7 @@ struct CartView: View {
             }
             .brandProminentButton()
             .padding(Spacing.md)
-            .background(.bar)
+            .bottomBarBackground()
         }
     }
 }
@@ -84,7 +84,7 @@ private struct CartItemRow: View {
         HStack(spacing: Spacing.md) {
             NavigationLink(value: item.product) {
                 HStack(spacing: Spacing.md) {
-                    ProductThumbnail(symbol: item.product.symbol, size: 48)
+                    ProductThumbnail(symbol: item.product.symbol, imageURL: item.product.imageURL, size: 48)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(item.product.name)
                             .lineLimit(2)

@@ -117,7 +117,7 @@ struct CheckoutView: View {
                 .brandProminentButton()
                 .disabled(!canPlace)
                 .padding(Spacing.md)
-                .background(.bar)
+                .bottomBarBackground()
             }
             .onAppear { focusedField = .address }
         }
