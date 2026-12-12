@@ -9,6 +9,10 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 - Fonte do sistema (SF Pro) com estilos do Dynamic Type (`.body`, `.headline`...). Nada de tamanho fixo em texto.
 - Ícones: só SF Symbols, sem emoji. Variante `.fill` para categorias, produtos e abas; contorno para metadados.
 
+## Tema
+- Por decisão do Gustavo (12/12/2026), o app fica **sempre claro**: `INFOPLIST_KEY_UIUserInterfaceStyle = Light` nas configurações do target.
+- O modo escuro continua pronto (cores do catálogo de assets têm variante escura). Para ativar, basta remover essa linha do `project.pbxproj` (Debug e Release).
+
 ## Liquid Glass (iOS 26)
 - Compilado com o Xcode 26: barras de navegação, abas, toolbars e sheets já ficam de vidro sozinhos.
 - Helpers em `Views/BrandButtonStyle.swift`, com fallback para iOS 18: `brandProminentButton()` (vidro proeminente laranja), `glassCapsule()`, `brandGlassCard()`, `bottomBarBackground()` (sem fundo no iOS 26) e `minimizeTabBarOnScroll()`.
