@@ -13,7 +13,7 @@ struct SearchView: View {
                 .navigationTitle("Busca")
                 .searchable(text: $query,
                             placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: "Produtos, marcas e categorias")
+                            prompt: "Produtos e categorias")
                 .autocorrectionDisabled()
                 .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
                 .navigationDestination(for: Category.self) { CategoryView(category: $0) }
