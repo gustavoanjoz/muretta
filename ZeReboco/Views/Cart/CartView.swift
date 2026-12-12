@@ -3,6 +3,8 @@ import SwiftUI
 /// Aba Carrinho: itens, quantidades, resumo de valores e botão de finalizar.
 struct CartView: View {
     @Environment(CartStore.self) private var cart
+    @Environment(AppRouter.self) private var router
+    @State private var isCheckingOut = false
 
     var body: some View {
         NavigationStack {
@@ -26,6 +28,9 @@ struct CartView: View {
                 }
             }
             .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
+            .sheet(isPresented: $isCheckingOut) {
+                CheckoutView { order in router.showOrder(order.id) }
+            }
         }
     }
 
@@ -58,14 +63,13 @@ struct CartView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            // SUPOSIÇÃO: o checkout chega no lote 5; por ora o botão fica desativado.
             Button {
+                isCheckingOut = true
             } label: {
                 Text("Finalizar pedido · \(Money.format(cents: cart.totalCents))")
                     .frame(maxWidth: .infinity)
             }
             .brandProminentButton()
-            .disabled(true)
             .padding(Spacing.md)
             .background(.bar)
         }
@@ -104,6 +108,8 @@ private struct CartItemRow: View {
 #Preview {
     CartView()
         .environment(CartStore.preview)
+        .environment(OrderStore())
+        .environment(AppRouter())
         .tint(.brand)
 }
 

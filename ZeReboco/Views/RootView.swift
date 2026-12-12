@@ -1,39 +1,28 @@
 import SwiftUI
 
 /// Navegação principal por abas, no padrão do iOS.
-/// Cada aba ganha conteúdo de verdade nos próximos lotes.
 struct RootView: View {
     @Environment(CartStore.self) private var cart
+    @Environment(AppRouter.self) private var router
+    @Environment(OrderStore.self) private var orders
 
     var body: some View {
-        TabView {
-            Tab("Início", systemImage: "house.fill") {
+        @Bindable var router = router
+        TabView(selection: $router.selectedTab) {
+            Tab("Início", systemImage: "house.fill", value: AppTab.home) {
                 HomeView()
             }
-            Tab("Busca", systemImage: "magnifyingglass") {
+            Tab("Busca", systemImage: "magnifyingglass", value: AppTab.search) {
                 SearchView()
             }
-            Tab("Carrinho", systemImage: "cart.fill") {
+            Tab("Carrinho", systemImage: "cart.fill", value: AppTab.cart) {
                 CartView()
             }
             .badge(cart.count)
-            Tab("Pedidos", systemImage: "list.bullet.rectangle.fill") {
-                PlaceholderScreen(title: "Pedidos", symbol: "shippingbox",
-                                  message: "Os pedidos chegam no lote 5.")
+            Tab("Pedidos", systemImage: "list.bullet.rectangle.fill", value: AppTab.orders) {
+                OrdersView()
             }
-        }
-    }
-}
-
-private struct PlaceholderScreen: View {
-    let title: String
-    let symbol: String
-    let message: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(title, systemImage: symbol, description: Text(message))
-                .navigationTitle(title)
+            .badge(orders.activeOrders.count)
         }
     }
 }
@@ -41,5 +30,7 @@ private struct PlaceholderScreen: View {
 #Preview {
     RootView()
         .environment(CartStore())
+        .environment(OrderStore())
+        .environment(AppRouter())
         .tint(.brand)
 }

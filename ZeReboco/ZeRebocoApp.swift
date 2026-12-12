@@ -3,11 +3,15 @@ import SwiftUI
 @main
 struct ZeRebocoApp: App {
     @State private var cart = CartStore()
+    @State private var orders = OrderStore()
+    @State private var router = AppRouter()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(cart)
+                .environment(orders)
+                .environment(router)
                 .tint(.brand)
         }
     }
