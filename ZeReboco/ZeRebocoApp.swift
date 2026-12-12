@@ -10,7 +10,5 @@ struct ZeRebocoApp: App {
     }
 }
 
-extension Color {
-    /// Cor principal da marca (#FF4500). Definida em Assets.xcassets/Brand.
-    static let brand = Color("Brand")
-}
+// `Color.brand` (#FF4500) é gerado automaticamente pelo Xcode a partir de
+// Assets.xcassets/Brand (ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS).
