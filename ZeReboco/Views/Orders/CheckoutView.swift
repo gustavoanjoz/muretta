@@ -11,7 +11,7 @@ struct CheckoutView: View {
     var onPlaced: (Order) -> Void
 
     @State private var notes = ""
-    @State private var isAddingAddress = false""
+    @State private var isAddingAddress = false
     @State private var payment: PaymentMethod = .pix
     @State private var needsChange = false
     @State private var changeFor = ""
