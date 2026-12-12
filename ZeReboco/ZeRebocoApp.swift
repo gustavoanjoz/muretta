@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct ZeRebocoApp: App {
+    @State private var cart = CartStore()
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(cart)
                 .tint(.brand)
         }
     }

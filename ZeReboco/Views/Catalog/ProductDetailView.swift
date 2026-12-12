@@ -1,7 +1,11 @@
 import SwiftUI
 
-/// Tela de produto. O botão de adicionar ao carrinho chega no lote 4.
+/// Tela de produto, com seletor de quantidade e botão fixo de adicionar ao carrinho.
 struct ProductDetailView: View {
+    @Environment(CartStore.self) private var cart
+    @State private var quantity = 1
+    @State private var addedCount = 0
+
     let product: Product
 
     var body: some View {
@@ -21,6 +25,11 @@ struct ProductDetailView: View {
                         .font(.title2.bold())
                     Text("\(product.formattedPrice) por \(product.unit)")
                         .font(.title3)
+                    if cart.quantity(of: product) > 0 {
+                        Label("\(cart.quantity(of: product)) no carrinho", systemImage: "cart.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.brandText)
+                    }
                 }
 
                 Text(product.detail)
@@ -44,6 +53,25 @@ struct ProductDetailView: View {
             .padding(.horizontal, Spacing.md)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { addToCartBar }
+    }
+
+    private var addToCartBar: some View {
+        HStack(spacing: Spacing.md) {
+            QuantityStepper(quantity: $quantity)
+            Button {
+                cart.add(product, quantity: quantity)
+                addedCount += 1
+                quantity = 1
+            } label: {
+                Text("Adicionar · \(Money.format(cents: product.priceCents * quantity))")
+                    .frame(maxWidth: .infinity)
+            }
+            .brandProminentButton()
+        }
+        .padding(Spacing.md)
+        .background(.bar)
+        .sensoryFeedback(.success, trigger: addedCount)
     }
 }
 
@@ -51,4 +79,5 @@ struct ProductDetailView: View {
     NavigationStack {
         ProductDetailView(product: SampleData.products[0])
     }
+    .environment(CartStore())
 }

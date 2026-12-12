@@ -3,6 +3,8 @@ import SwiftUI
 /// Navegação principal por abas, no padrão do iOS.
 /// Cada aba ganha conteúdo de verdade nos próximos lotes.
 struct RootView: View {
+    @Environment(CartStore.self) private var cart
+
     var body: some View {
         TabView {
             Tab("Início", systemImage: "house.fill") {
@@ -12,9 +14,9 @@ struct RootView: View {
                 SearchView()
             }
             Tab("Carrinho", systemImage: "cart.fill") {
-                PlaceholderScreen(title: "Carrinho", symbol: "cart",
-                                  message: "O carrinho chega no lote 4.")
+                CartView()
             }
+            .badge(cart.count)
             Tab("Pedidos", systemImage: "list.bullet.rectangle.fill") {
                 PlaceholderScreen(title: "Pedidos", symbol: "shippingbox",
                                   message: "Os pedidos chegam no lote 5.")
@@ -37,5 +39,7 @@ private struct PlaceholderScreen: View {
 }
 
 #Preview {
-    RootView().tint(.brand)
+    RootView()
+        .environment(CartStore())
+        .tint(.brand)
 }

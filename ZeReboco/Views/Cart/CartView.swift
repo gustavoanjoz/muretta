@@ -1,0 +1,118 @@
+import SwiftUI
+
+/// Aba Carrinho: itens, quantidades, resumo de valores e botão de finalizar.
+struct CartView: View {
+    @Environment(CartStore.self) private var cart
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if cart.isEmpty {
+                    ContentUnavailableView {
+                        Label("Carrinho vazio", systemImage: "cart")
+                    } description: {
+                        Text("Adicione produtos pelo Início ou pela Busca.")
+                    }
+                } else {
+                    itemsList
+                }
+            }
+            .navigationTitle("Carrinho")
+            .toolbar {
+                if !cart.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Limpar", role: .destructive) { cart.clear() }
+                    }
+                }
+            }
+            .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
+        }
+    }
+
+    private var itemsList: some View {
+        List {
+            if cart.missingForFreeDeliveryCents > 0 {
+                Section {
+                    Label("Faltam \(Money.format(cents: cart.missingForFreeDeliveryCents)) para o frete grátis",
+                          systemImage: "shippingbox")
+                        .font(.subheadline)
+                }
+            }
+
+            Section("Itens") {
+                ForEach(cart.items) { item in
+                    CartItemRow(item: item)
+                }
+                .onDelete { cart.remove(atOffsets: $0) }
+            }
+
+            Section("Resumo") {
+                LabeledContent("Subtotal", value: Money.format(cents: cart.subtotalCents))
+                LabeledContent("Entrega",
+                               value: cart.deliveryFeeCents == 0 ? "Grátis" : Money.format(cents: cart.deliveryFeeCents))
+                LabeledContent {
+                    Text(Money.format(cents: cart.totalCents)).bold()
+                } label: {
+                    Text("Total").bold()
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            // SUPOSIÇÃO: o checkout chega no lote 5; por ora o botão fica desativado.
+            Button {
+            } label: {
+                Text("Finalizar pedido · \(Money.format(cents: cart.totalCents))")
+                    .frame(maxWidth: .infinity)
+            }
+            .brandProminentButton()
+            .disabled(true)
+            .padding(Spacing.md)
+            .background(.bar)
+        }
+    }
+}
+
+private struct CartItemRow: View {
+    @Environment(CartStore.self) private var cart
+    let item: CartItem
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            NavigationLink(value: item.product) {
+                HStack(spacing: Spacing.md) {
+                    ProductThumbnail(symbol: item.product.symbol, size: 48)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(item.product.name)
+                            .lineLimit(2)
+                        Text(Money.format(cents: item.totalCents))
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+
+            Spacer(minLength: 0)
+
+            QuantityStepper(quantity: Binding(
+                get: { item.quantity },
+                set: { cart.setQuantity($0, for: item.product) }
+            ), minimum: 0)
+        }
+    }
+}
+
+#Preview {
+    CartView()
+        .environment(CartStore.preview)
+        .tint(.brand)
+}
+
+extension CartStore {
+    /// Carrinho com itens, para previews.
+    static var preview: CartStore {
+        let cart = CartStore()
+        cart.add(SampleData.products[0], quantity: 2)
+        cart.add(SampleData.products[4])
+        return cart
+    }
+}

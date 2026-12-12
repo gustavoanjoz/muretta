@@ -66,5 +66,5 @@ struct SearchView: View {
 }
 
 #Preview {
-    SearchView().tint(.brand)
+    SearchView().environment(CartStore()).tint(.brand)
 }
