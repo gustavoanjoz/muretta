@@ -14,3 +14,13 @@ App de delivery rápido de materiais de construção (itens pequenos), começand
 5. Checkout e acompanhamento do pedido
 6. Endereço e conta
 7. Integração com o backend na Cloudflare
+
+## Como rodar
+
+Requer **Xcode 16 ou mais novo** (o projeto usa pastas sincronizadas) e iOS 18+ no simulador.
+
+1. Abra `ZeReboco.xcodeproj`.
+2. Em *Signing & Capabilities*, escolha seu time (uma Apple ID gratuita basta para o simulador).
+3. Escolha um simulador de iPhone e rode (⌘R).
+
+Arquivos novos colocados em `ZeReboco/` entram no projeto automaticamente.
