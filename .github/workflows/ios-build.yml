@@ -1,0 +1,62 @@
+name: iOS build
+
+# Compila o app em um Mac do GitHub (grátis em repositório público) e gera um
+# .ipa SEM assinatura, para instalar no iPhone pelo Sideloadly.
+# Passo a passo: docs/INSTALAR-NO-IPHONE.md
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versão do Xcode
+        run: xcodebuild -version
+
+      - name: Compilar para iPhone (sem assinatura)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ZeReboco.xcodeproj \
+            -target ZeReboco \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Release-iphoneos/ZeReboco.app
+
+      - name: Empacotar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/ZeReboco.app Payload/
+          zip -qry ZeReboco-sem-assinatura.ipa Payload
+
+      - name: Publicar .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-ipa
+          path: ZeReboco-sem-assinatura.ipa
+          retention-days: 14
+
+      - name: Publicar log do build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
