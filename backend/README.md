@@ -48,7 +48,7 @@ Status do pedido: `placed` → `accepted` → `preparing` → `out_for_delivery`
 
 ## Publicar
 
-Exige uma conta Cloudflare gratuita. No Mac, com Node instalado:
+Exige uma conta Cloudflare gratuita. No computador (Windows, macOS ou Linux), com Node instalado:
 
 ```sh
 cd backend
