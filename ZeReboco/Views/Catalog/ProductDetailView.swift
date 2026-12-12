@@ -1,0 +1,85 @@
+import SwiftUI
+
+/// Tela de produto, com seletor de quantidade e botão fixo de adicionar ao carrinho.
+struct ProductDetailView: View {
+    @Environment(CartStore.self) private var cart
+    @State private var quantity = 1
+    @State private var addedCount = 0
+
+    let product: Product
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                ProductThumbnail(symbol: product.symbol, imageURL: product.imageURL, size: 280)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top)
+
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    if let category = SampleData.category(for: product) {
+                        Text(category.name.uppercased())
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.brandText)
+                    }
+                    Text(product.name)
+                        .font(.title2.bold())
+                    Text("\(product.formattedPrice) por \(product.unit)")
+                        .font(.title3)
+                    if cart.quantity(of: product) > 0 {
+                        Label("\(cart.quantity(of: product)) no carrinho", systemImage: "cart.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.brandText)
+                    }
+                }
+
+                if !product.detail.isEmpty {
+                    Text(product.detail)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+
+                GroupBox {
+                    LabeledContent {
+                        Text(SampleData.deliveryETA)
+                    } label: {
+                        Label("Entrega", systemImage: "clock")
+                    }
+                    Divider()
+                    LabeledContent {
+                        Text(SampleData.storeName)
+                    } label: {
+                        Label("Vendido por", systemImage: "storefront")
+                    }
+                }
+            }
+            .padding(.horizontal, Spacing.md)
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { addToCartBar }
+    }
+
+    private var addToCartBar: some View {
+        HStack(spacing: Spacing.md) {
+            QuantityStepper(quantity: $quantity)
+            Button {
+                cart.add(product, quantity: quantity)
+                addedCount += 1
+                quantity = 1
+            } label: {
+                Text("Adicionar · \(Money.format(cents: product.priceCents * quantity))")
+                    .frame(maxWidth: .infinity)
+            }
+            .brandProminentButton()
+        }
+        .padding(Spacing.md)
+        .bottomBarBackground()
+        .sensoryFeedback(.success, trigger: addedCount)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ProductDetailView(product: SampleData.products[0])
+    }
+    .environment(CartStore())
+}
