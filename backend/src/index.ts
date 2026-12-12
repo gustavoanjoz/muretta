@@ -19,6 +19,7 @@ app.get('/', (c) => c.json({ name: 'ze-reboco-api', version: '0.1.0' }));
 /** Fotos de produto servidas do R2, com cache longo (a chave muda a cada upload). */
 app.get('/img/*', async (c) => {
   const key = c.req.path.slice('/img/'.length);
+  if (!c.env.IMAGES) return c.notFound();
   const obj = await c.env.IMAGES.get(key);
   if (!obj) return c.notFound();
   return new Response(obj.body, {

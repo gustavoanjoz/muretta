@@ -12,9 +12,12 @@ database_name = "ze-reboco"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "ze-reboco-images"
+# Fotos (R2): o R2 exige ativar uma assinatura no painel, mesmo com cota gratuita.
+# Sem este bloco a API funciona normalmente, só o upload de fotos responde 503.
+# Para ligar: `npx wrangler r2 bucket create ze-reboco-images` e descomente.
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "ze-reboco-images"
 
 [[durable_objects.bindings]]
 name = "ORDER_LIVE"

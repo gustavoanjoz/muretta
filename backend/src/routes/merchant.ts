@@ -105,6 +105,7 @@ merchantRoutes.delete('/products/:id', async (c) => {
 
 /** Upload da foto (JPEG ou HEIC já comprimido no iPhone, até 1 MB) para o R2. */
 merchantRoutes.put('/products/:id/image', async (c) => {
+  if (!c.env.IMAGES) throw new HTTPException(503, { message: 'images_disabled' });
   const storeId = await ownStoreId(c);
   const type = c.req.header('Content-Type') ?? '';
   if (!['image/jpeg', 'image/heic', 'image/png', 'image/webp'].includes(type)) throw new HTTPException(415, { message: 'unsupported_image' });
@@ -116,7 +117,7 @@ merchantRoutes.put('/products/:id/image', async (c) => {
   if (!owned) throw new HTTPException(404, { message: 'product_not_found' });
 
   const key = `products/${productId}/${crypto.randomUUID()}`;
-  await c.env.IMAGES.put(key, c.req.raw.body!, { httpMetadata: { contentType: type } });
+  await c.env.IMAGES!.put(key, c.req.raw.body!, { httpMetadata: { contentType: type } });
   await c.env.DB.prepare('UPDATE products SET image_key = ?, updated_at = ? WHERE id = ?').bind(key, nowIso(), productId).run();
   return c.json({ image_key: key, url: `/img/${key}` });
 });

@@ -46,15 +46,20 @@ Rotas autenticadas pedem `Authorization: Bearer <token>`.
 Status do pedido: `placed` → `accepted` → `preparing` → `out_for_delivery` → `delivered`; saídas `canceled` e `rejected` (devolvem o estoque).
 `payment_method`: `pix_on_delivery`, `cash`, `card_on_delivery` (pagamento fora do app no piloto).
 
-## Publicar (quando decidirmos)
+## Publicar
 
-Exige uma conta Cloudflare gratuita, sem cartão. Ainda não foi criada.
+Exige uma conta Cloudflare gratuita. No Mac, com Node instalado:
 
 ```sh
+cd backend
+npm install
+npx wrangler login                        # abre o navegador para autorizar
 npx wrangler d1 create ze-reboco          # copie o database_id para wrangler.toml
-npx wrangler r2 bucket create ze-reboco-images
 npx wrangler d1 migrations apply ze-reboco --remote
+npx wrangler d1 execute ze-reboco --remote --file=./seed.sql   # loja de exemplo no centro de SP
 npm run deploy                            # https://ze-reboco-api.<conta>.workers.dev
 ```
 
-Observação: o R2 pode pedir um meio de pagamento para ativar mesmo no plano gratuito. Se pedir, as fotos podem ficar para depois sem afetar o resto.
+Fotos (R2) estão desligadas por padrão: o R2 exige ativar uma assinatura no painel. Veja o comentário em `wrangler.toml`.
+
+Para testes sem envio de e-mail, `npx wrangler secret put ENVIRONMENT` com o valor `development` faz `/auth/email/start` devolver o código. **Atenção:** assim qualquer pessoa entra com qualquer e-mail. Use só enquanto não houver dados reais, e remova com `npx wrangler secret delete ENVIRONMENT`.

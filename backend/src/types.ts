@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
-  IMAGES: R2Bucket;
+  /** Opcional: só existe quando o R2 estiver ativado. */
+  IMAGES?: R2Bucket;
   ORDER_LIVE: DurableObjectNamespace;
   /** "development" mostra o código de login na resposta; nunca usar em produção. */
   ENVIRONMENT?: string;
