@@ -14,3 +14,18 @@ App de delivery rápido de materiais de construção (itens pequenos), começand
 5. Checkout e acompanhamento do pedido
 6. Endereço e conta
 7. Integração com o backend na Cloudflare
+
+## Testar no iPhone (sem Mac)
+
+Cada PR é compilado no GitHub Actions (Mac grátis em repositório público), que gera um `.ipa` sem assinatura.
+Para instalar pelo Windows com o Sideloadly, siga [docs/INSTALAR-NO-IPHONE.md](docs/INSTALAR-NO-IPHONE.md).
+
+## Como rodar no Mac
+
+Requer **Xcode 16 ou mais novo** (o projeto usa pastas sincronizadas) e iOS 18+ no simulador.
+
+1. Abra `ZeReboco.xcodeproj`.
+2. Em *Signing & Capabilities*, escolha seu time (uma Apple ID gratuita basta para o simulador).
+3. Escolha um simulador de iPhone e rode (⌘R).
+
+Arquivos novos colocados em `ZeReboco/` entram no projeto automaticamente.
