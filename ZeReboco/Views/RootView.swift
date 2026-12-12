@@ -9,8 +9,7 @@ struct RootView: View {
                 HomeView()
             }
             Tab("Busca", systemImage: "magnifyingglass") {
-                PlaceholderScreen(title: "Busca", symbol: "magnifyingglass",
-                                  message: "A busca de produtos chega no lote 3.")
+                SearchView()
             }
             Tab("Carrinho", systemImage: "cart.fill") {
                 PlaceholderScreen(title: "Carrinho", symbol: "cart",
