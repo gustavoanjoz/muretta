@@ -5,9 +5,9 @@ struct ProductRow: View {
     let product: Product
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.md) {
             ProductThumbnail(symbol: product.symbol)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(product.name)
                     .font(.body)
                     .lineLimit(2)

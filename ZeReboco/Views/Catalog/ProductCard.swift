@@ -5,7 +5,7 @@ struct ProductCard: View {
     let product: Product
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
             ProductThumbnail(symbol: product.symbol, size: 120)
             Text(product.name)
                 .font(.subheadline)

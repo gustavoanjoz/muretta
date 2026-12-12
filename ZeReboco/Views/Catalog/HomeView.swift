@@ -2,12 +2,18 @@ import SwiftUI
 
 /// Aba Início: categorias e destaques da loja.
 struct HomeView: View {
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// 4 colunas normalmente; 2 nos tamanhos de acessibilidade do Dynamic Type.
+    private var columns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 2 : 4
+        return Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: count)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                     deliveryBanner
                     categoriesSection
                     featuredSection
@@ -21,11 +27,12 @@ struct HomeView: View {
     }
 
     private var deliveryBanner: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Spacing.md) {
             Image(systemName: "bolt.car.fill")
                 .font(.title2)
                 .foregroundStyle(.white)
-            VStack(alignment: .leading, spacing: 2) {
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Entrega em \(SampleData.deliveryETA)")
                     .font(.headline)
                 Text("Frete grátis acima de \(Money.format(cents: SampleData.freeDeliveryFromCents))")
@@ -34,42 +41,43 @@ struct HomeView: View {
             .foregroundStyle(.white)
             Spacer(minLength: 0)
         }
-        .padding()
-        .background(Color.brand, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .padding(.horizontal)
+        .padding(Spacing.md)
+        .background(Color.brandDeep, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .padding(.horizontal, Spacing.md)
+        .accessibilityElement(children: .combine)
     }
 
     private var categoriesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             Text("Categorias")
                 .font(.title3.bold())
-                .padding(.horizontal)
-            LazyVGrid(columns: columns, spacing: 16) {
+                .padding(.horizontal, Spacing.md)
+            LazyVGrid(columns: columns, spacing: Spacing.md) {
                 ForEach(SampleData.categories) { category in
                     NavigationLink(value: category) {
-                        VStack(spacing: 6) {
+                        VStack(spacing: Spacing.sm) {
                             ProductThumbnail(symbol: category.symbol, size: 60)
                             Text(category.name)
                                 .font(.caption)
                                 .foregroundStyle(.primary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.center)
                         }
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, Spacing.md)
         }
     }
 
     private var featuredSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             Text("Destaques")
                 .font(.title3.bold())
-                .padding(.horizontal)
+                .padding(.horizontal, Spacing.md)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
+                LazyHStack(alignment: .top, spacing: Spacing.md) {
                     ForEach(SampleData.featured) { product in
                         NavigationLink(value: product) {
                             ProductCard(product: product)
@@ -77,7 +85,7 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Spacing.md)
             }
         }
     }

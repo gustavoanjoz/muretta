@@ -6,16 +6,16 @@ struct ProductDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Spacing.md) {
                 ProductThumbnail(symbol: product.symbol, size: 220)
                     .frame(maxWidth: .infinity)
                     .padding(.top)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     if let category = SampleData.category(for: product) {
                         Text(category.name.uppercased())
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(Color.brandText)
                     }
                     Text(product.name)
                         .font(.title2.bold())
@@ -41,7 +41,7 @@ struct ProductDetailView: View {
                     }
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, Spacing.md)
         }
         .navigationBarTitleDisplayMode(.inline)
     }
