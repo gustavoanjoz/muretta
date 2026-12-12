@@ -11,7 +11,7 @@ struct ProductDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                ProductThumbnail(symbol: product.symbol, size: 220)
+                ProductThumbnail(symbol: product.symbol, imageURL: product.imageURL, size: 280)
                     .frame(maxWidth: .infinity)
                     .padding(.top)
 
@@ -32,9 +32,11 @@ struct ProductDetailView: View {
                     }
                 }
 
-                Text(product.detail)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
+                if !product.detail.isEmpty {
+                    Text(product.detail)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
 
                 GroupBox {
                     LabeledContent {
@@ -70,7 +72,7 @@ struct ProductDetailView: View {
             .brandProminentButton()
         }
         .padding(Spacing.md)
-        .background(.bar)
+        .bottomBarBackground()
         .sensoryFeedback(.success, trigger: addedCount)
     }
 }

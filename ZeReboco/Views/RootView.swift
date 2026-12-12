@@ -12,9 +12,6 @@ struct RootView: View {
             Tab("Início", systemImage: "house.fill", value: AppTab.home) {
                 HomeView()
             }
-            Tab("Busca", systemImage: "magnifyingglass", value: AppTab.search) {
-                SearchView()
-            }
             Tab("Carrinho", systemImage: "cart.fill", value: AppTab.cart) {
                 CartView()
             }
@@ -23,7 +20,12 @@ struct RootView: View {
                 OrdersView()
             }
             .badge(orders.activeOrders.count)
+            // No iOS 26 a aba de busca fica separada, à direita da barra de vidro.
+            Tab("Busca", systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+                SearchView()
+            }
         }
+        .minimizeTabBarOnScroll()
     }
 }
 

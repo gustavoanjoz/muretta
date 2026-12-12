@@ -23,7 +23,7 @@ struct QuantityStepper: View {
             }
             .disabled(quantity >= maximum)
         }
-        .background(Color(.secondarySystemFill), in: Capsule())
+        .glassCapsule()
         .sensoryFeedback(.selection, trigger: quantity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Quantidade")

@@ -11,9 +11,7 @@ struct SearchView: View {
         NavigationStack {
             content
                 .navigationTitle("Busca")
-                .searchable(text: $query,
-                            placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: "Produtos e categorias")
+                .searchable(text: $query, prompt: "Produtos e categorias")
                 .autocorrectionDisabled()
                 .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
                 .navigationDestination(for: Category.self) { CategoryView(category: $0) }
