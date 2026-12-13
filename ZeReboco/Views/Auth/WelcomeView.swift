@@ -61,7 +61,7 @@ struct WelcomeView: View {
                     if let errorMessage {
                         Label(errorMessage, ph: "exclamationmark.circle")
                             .font(.inter(.subheadline))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Color.danger)
                     }
 
                     Button(action: login) {
@@ -88,6 +88,7 @@ struct WelcomeView: View {
                 }
                 .padding(Spacing.md)
             }
+            .background { AppBackground() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Agora não") { dismiss() }
@@ -128,7 +129,7 @@ extension View {
         font(.inter(.body))
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 50)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
     }
 }
 

@@ -5,6 +5,7 @@ struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(CatalogStore.self) private var catalog
     @Environment(AccountStore.self) private var account
+    @Environment(AppRouter.self) private var router
     @State private var isChoosingAddress = false
 
     /// 4 colunas normalmente; 2 nos tamanhos de acessibilidade do Dynamic Type.
@@ -19,6 +20,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     addressBar
                     deliveryBanner
+                    quickActions
                     if let error = catalog.errorMessage {
                         Label(error, ph: "exclamationmark.triangle")
                             .font(.inter(.subheadline))
@@ -30,6 +32,7 @@ struct HomeView: View {
                 }
                 .padding(.vertical)
             }
+            .background { AppBackground() }
             .navigationTitle("Zé Reboco")
             .sheet(isPresented: $isChoosingAddress) { AddressChooserView() }
             .overlay { if catalog.isLoading && catalog.products.isEmpty { ProgressView() } }
@@ -38,30 +41,56 @@ struct HomeView: View {
         }
     }
 
+    /// Cartão de entrega: neutro, com o laranja só no ícone (regra 60-30-10).
     private var deliveryBanner: some View {
         HStack(spacing: Spacing.md) {
-            PhIcon("bolt.car.fill", size: 28)
-                .foregroundStyle(.white)
-                .accessibilityHidden(true)
+            IconBadge(symbol: "bolt.car.fill", tone: .brand, size: 48)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Entrega em \(catalog.pricing.eta)")
-                    .font(.brand(.headline))
+                    .font(.brand(.title3, .extraBold))
                 TimelineView(.periodic(from: .now, by: 60)) { context in
                     if let promised = promisedTime(from: context.date) {
                         Text("Pedindo agora, chega até \(promised.formatted(date: .omitted, time: .shortened))")
-                            .font(.inter(.subheadline, .semibold))
+                            .font(.inter(.subheadline, .medium))
                     }
                 }
                 Text(bannerSubtitle)
-                    .font(.inter(.subheadline))
+                    .font(.inter(.footnote))
+                    .foregroundStyle(catalog.pricing.freeFromCents != nil ? Color.success : Color.secondary)
             }
-            .foregroundStyle(.white)
             Spacer(minLength: 0)
         }
-        .padding(Spacing.md)
-        .brandGlassCard()
+        .card()
         .padding(.horizontal, Spacing.md)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Atalhos em círculos, no estilo dos apps de banco: buscar, pedidos, carrinho e endereço.
+    private var quickActions: some View {
+        HStack(alignment: .top, spacing: 0) {
+            quickAction("Buscar", symbol: "magnifyingglass") { router.selectedTab = .search }
+            quickAction("Pedidos", symbol: "list.bullet.rectangle.fill") { router.selectedTab = .orders }
+            quickAction("Carrinho", symbol: "cart.fill") { router.selectedTab = .cart }
+            quickAction("Endereço", symbol: "mappin.circle.fill") { isChoosingAddress = true }
+        }
+        .padding(.horizontal, Spacing.md)
+    }
+
+    private func quickAction(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: Spacing.sm) {
+                Circle()
+                    .fill(Color.surface)
+                    .frame(width: 56, height: 56)
+                    .overlay { PhIcon(symbol, size: 24).foregroundStyle(.primary) }
+                    .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+                Text(title)
+                    .font(.inter(.caption, .medium))
+                    .foregroundStyle(.primary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
     }
 
     /// Barra "Entregar em": endereço escolhido, com toque para trocar.
@@ -71,7 +100,7 @@ struct HomeView: View {
         } label: {
             HStack(spacing: Spacing.sm) {
                 PhIcon(account.selectedAddress?.symbol ?? "location.fill")
-                    .foregroundStyle(Color.brand)
+                    .foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Entregar em")
@@ -153,5 +182,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView().environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).tint(.brand)
+    HomeView().environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
 }

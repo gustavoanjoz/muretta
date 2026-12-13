@@ -17,6 +17,7 @@ struct ProductCard: View {
                 .foregroundStyle(.primary)
         }
         .frame(width: 120, alignment: .leading)
+        .card(padding: Spacing.sm)
         .accessibilityElement(children: .combine)
     }
 }
