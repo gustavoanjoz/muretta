@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 /// Conta: tela principal só com o perfil e o menu. Cada opção abre a sua subtela,
 /// para não juntar tudo numa tela só. Não é mais aba: abre pelo botão de usuário no topo da Início,
@@ -9,6 +10,12 @@ struct AccountView: View {
     @Environment(AccountStore.self) private var account
     @AppStorage("appearance") private var appearance: AppAppearance = .system
     @State private var isShowingWelcome = false
+    @Environment(AvatarStore.self) private var avatar
+    @Environment(SnackbarCenter.self) private var snackbar
+    @State private var isChoosingPhoto = false
+    @State private var isShowingLibrary = false
+    @State private var isShowingCamera = false
+    @State private var pickedItem: PhotosPickerItem?
 
     var body: some View {
         List {
@@ -52,11 +59,51 @@ struct AccountView: View {
     /// Foto (por enquanto, ícone de usuário), nome e contato. Sem login, convida a entrar.
     private var profileHeader: some View {
         VStack(spacing: Spacing.sm) {
-            Circle()
-                .fill(Color.surface)
-                .frame(width: 80, height: 80)
-                .overlay { PhIcon("person.fill", size: 36).foregroundStyle(.secondary) }
-                .accessibilityHidden(true)
+            Button {
+                isChoosingPhoto = true
+            } label: {
+                UserAvatar(size: 88)
+                    .foregroundStyle(.secondary)
+                    .overlay(alignment: .bottomTrailing) {
+                        Circle().fill(Color.primary)
+                            .frame(width: 28, height: 28)
+                            .overlay { PhIcon("camera.fill", size: 14).foregroundStyle(Color(.systemBackground)) }
+                            .overlay { Circle().strokeBorder(Color.canvas, lineWidth: 2) }
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(avatar.image == nil ? "Adicionar foto" : "Trocar foto")
+            .confirmationDialog("Foto do perfil", isPresented: $isChoosingPhoto) {
+                Button("Escolher da galeria") { isShowingLibrary = true }
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Tirar foto") { isShowingCamera = true }
+                }
+                if avatar.image != nil {
+                    Button("Remover foto", role: .destructive) { avatar.remove() }
+                }
+            } message: {
+                Text("A foto fica guardada só neste iPhone por enquanto.")
+            }
+            .photosPicker(isPresented: $isShowingLibrary, selection: $pickedItem, matching: .images)
+            .fullScreenCover(isPresented: $isShowingCamera) {
+                CameraPicker { image in
+                    avatar.set(image)
+                    snackbar.show("Foto atualizada", tone: .success)
+                }
+                .ignoresSafeArea()
+            }
+            .onChange(of: pickedItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        avatar.set(image)
+                        snackbar.show("Foto atualizada", tone: .success)
+                    } else {
+                        snackbar.show("Não deu para abrir essa foto", tone: .error)
+                    }
+                    pickedItem = nil
+                }
+            }
             if let session = auth.session {
                 Text(session.name)
                     .font(.brand(.title2, .bold))
@@ -329,4 +376,5 @@ extension Bundle {
         .environment(CatalogStore())
         .environment(AuthStore())
         .environment(SnackbarCenter())
+        .environment(AvatarStore(persists: false))
 }
