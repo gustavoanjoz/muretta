@@ -9,6 +9,9 @@ import UIKit
 struct CategoryIcon: View {
     let category: Category
     var size: CGFloat = 60
+    /// Na Início o objeto é maior que o quadrado e "vaza" pela borda de cima.
+    /// Em listas (busca) fica contido.
+    var overflows = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
@@ -17,27 +20,41 @@ struct CategoryIcon: View {
     var body: some View {
         Group {
             if UIImage(named: category.imageName) != nil {
-                shape
-                    .fill(Color.surface)
-                    .frame(width: size, height: size)
-                    .overlay {
-                        Image(category.imageName)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .padding(size * 0.14)
-                    }
+                if overflows {
+                    shape
+                        .fill(Color.surface)
+                        .frame(width: size, height: size)
+                        .overlay(alignment: .bottom) {
+                            artwork
+                                .frame(width: size * 1.1, height: size * 1.1)
+                                .offset(y: -size * 0.06)
+                                .shadow(color: .black.opacity(0.18), radius: size * 0.05, y: size * 0.04)
+                        }
+                        .padding(.top, size * 0.18)
+                } else {
+                    shape
+                        .fill(Color.surface)
+                        .frame(width: size, height: size)
+                        .overlay { artwork.padding(size * 0.14) }
+                }
             } else {
                 ProductThumbnail(symbol: category.symbol, size: size)
             }
         }
         .accessibilityHidden(true)
     }
+
+    private var artwork: some View {
+        Image(category.imageName)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+    }
 }
 
 #Preview {
     HStack {
-        ForEach(SampleData.categories.prefix(4)) { CategoryIcon(category: $0) }
+        ForEach(SampleData.categories.prefix(4)) { CategoryIcon(category: $0, overflows: true) }
     }
     .padding()
 }

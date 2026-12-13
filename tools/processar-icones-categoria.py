@@ -7,7 +7,7 @@ from PIL import Image
 from scipy import ndimage
 import oxipng
 src, outdir = sys.argv[1], sys.argv[2]
-SIZES = {'2x': 88, '3x': 132}
+SIZES = {'2x': 132, '3x': 198}
 for f in sorted(os.listdir(src)):
     if not f.endswith(('.png','.jpg')): continue
     name = os.path.splitext(f)[0]
