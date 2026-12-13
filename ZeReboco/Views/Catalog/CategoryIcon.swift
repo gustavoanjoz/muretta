@@ -25,12 +25,23 @@ struct CategoryIcon: View {
                         .fill(Color.surface)
                         .frame(width: size, height: size)
                         .overlay(alignment: .bottom) {
+                            // Mesmo tamanho do quadrado, subido 16%: vaza só pelo topo.
+                            // A máscara corta qualquer sobra nas laterais e embaixo.
                             artwork
-                                .frame(width: size * 1.1, height: size * 1.1)
-                                .offset(y: -size * 0.06)
-                                .shadow(color: .black.opacity(0.18), radius: size * 0.05, y: size * 0.04)
+                                .frame(width: size * 0.96, height: size * 0.96)
+                                .shadow(color: .black.opacity(0.16), radius: size * 0.04, y: size * 0.03)
+                                .padding(.bottom, size * 0.2)
+                                .frame(width: size, height: size * 1.16, alignment: .bottom)
+                                .mask(alignment: .bottom) {
+                                    UnevenRoundedRectangle(
+                                        bottomLeadingRadius: size * 0.22,
+                                        bottomTrailingRadius: size * 0.22,
+                                        style: .continuous
+                                    )
+                                    .frame(width: size, height: size * 1.16)
+                                }
                         }
-                        .padding(.top, size * 0.18)
+                        .padding(.top, size * 0.16)
                 } else {
                     shape
                         .fill(Color.surface)
