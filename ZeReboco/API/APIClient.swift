@@ -127,6 +127,11 @@ enum APIError: LocalizedError, Equatable {
 
     private static let messages: [String: String] = [
         "invalid_code": "Código incorreto.",
+        "invalid_credentials": "E-mail, celular ou senha incorretos.",
+        "too_many_requests": "Muitas tentativas. Espere um minuto e tente de novo.",
+        "weak_password": "A senha precisa ter pelo menos 6 caracteres.",
+        "image_too_large": "A foto é grande demais.",
+        "unsupported_image": "Formato de foto não aceito.",
         "code_expired": "Código expirado. Peça outro.",
         "too_many_attempts": "Muitas tentativas. Peça outro código.",
         "store_closed": "A loja está fechada agora.",
