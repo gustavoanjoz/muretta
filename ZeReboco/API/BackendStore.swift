@@ -98,11 +98,13 @@ final class BackendStore {
 
     // MARK: Login "Continuar com" (e-mail ou celular e senha)
 
-    /// O servidor diz se já existe conta com esse e-mail ou celular (só números).
+    /// O servidor diz se já existe conta com senha para esse e-mail ou celular (só números).
+    /// Conta antiga, criada só com o código do e-mail, conta como "sem senha": segue pelo cadastro,
+    /// que confirma o e-mail e grava a senha.
     func lookup(identifier: String) async throws -> Bool {
         guard let client else { throw APIError.network }
         let response: LookupResponse = try await client.send("POST", "v1/auth/lookup", body: LookupBody(identifier: identifier))
-        return response.exists
+        return response.exists && (response.hasPassword ?? true)
     }
 
     func passwordLogin(identifier: String, password: String) async throws {
