@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Ícone de categoria: a ilustração 3D do catálogo de assets (`categoria-<id>`)
-/// sobre um quadrado laranja claro. Sem o asset, cai para o SF Symbol da categoria.
+/// colorida, sobre um quadrado neutro (o laranja fica só na interface). Sem o asset, cai para o SF Symbol da categoria.
 ///
 /// Os ícones foram gerados no Nano Banana 2 pelo Figma (ver docs/DESIGN.md).
 /// Para trocar, basta substituir os PNGs mantendo os mesmos nomes.
@@ -18,7 +18,7 @@ struct CategoryIcon: View {
         Group {
             if UIImage(named: category.imageName) != nil {
                 shape
-                    .fill(Color.brand.opacity(0.10))
+                    .fill(Color(.tertiarySystemFill))
                     .frame(width: size, height: size)
                     .overlay {
                         Image(category.imageName)
