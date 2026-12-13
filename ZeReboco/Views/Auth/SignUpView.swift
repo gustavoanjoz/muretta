@@ -30,7 +30,7 @@ struct SignUpView: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        ScrollView {
+        BottomAnchoredScroll {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 Text(title)
                     .font(.brand(.title, .extraBold))
@@ -63,7 +63,6 @@ struct SignUpView: View {
             }
             .padding(Spacing.md)
         }
-        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Criar conta")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -119,18 +118,20 @@ struct SignUpView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($isFocused)
+                .mask(.emailOrPhone, $contactText)
                 .fieldStyle()
         case .code:
-            TextField("Código", text: $code)
-                .keyboardType(.numberPad)
-                .textContentType(.oneTimeCode)
-                .focused($isFocused)
-                .fieldStyle()
+            OTPField(code: $code, length: codeLength) { _ in verifyCode() }
             // Sem e-mail/SMS de verdade ainda: o código aparece aqui (modo de teste).
-            Label(usesServerCode ? "Servidor de teste: o código é \(expectedCode)." : "Modo de teste: o código é \(expectedCode).",
-                  ph: "exclamationmark.circle")
-                .font(.inter(.footnote))
-                .foregroundStyle(.secondary)
+            HStack {
+                Text(usesServerCode ? "Servidor de teste: código \(expectedCode)." : "Modo de teste: código \(expectedCode).")
+                    .font(.inter(.footnote))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Usar código") { code = expectedCode }
+                    .font(.inter(.footnote, .semibold))
+                    .foregroundStyle(Color.brandText)
+            }
             Button("Reenviar código") { sendCode() }
                 .font(.inter(.subheadline, .semibold))
                 .foregroundStyle(Color.brandText)
@@ -148,6 +149,7 @@ struct SignUpView: View {
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
                     .focused($isFocused)
+                    .mask(.phone, $otherContact)
                     .fieldStyle()
             } else {
                 TextField("E-mail", text: $otherContact)
@@ -223,17 +225,17 @@ struct SignUpView: View {
                 expectedCode = serverCode
                 usesServerCode = true
             } else {
-                expectedCode = String(format: "%05d", Int.random(in: 0...99_999))
+                expectedCode = String(format: "%06d", Int.random(in: 0...999_999))
                 usesServerCode = false
             }
             codeLength = expectedCode.count
-            code = expectedCode
             step = .code
             isFocused = true
         }
     }
 
     private func verifyCode() {
+        guard step == .code, !isWorking else { return }
         let typed = code.filter(\.isNumber)
         if usesServerCode, case .email(let email) = contact {
             isWorking = true
@@ -245,6 +247,7 @@ struct SignUpView: View {
                     isFocused = true
                 } catch {
                     errorMessage = (error as? LocalizedError)?.errorDescription
+                    code = ""
                 }
             }
         } else if typed == expectedCode {
@@ -252,6 +255,7 @@ struct SignUpView: View {
             isFocused = true
         } else {
             errorMessage = "Código incorreto."
+            code = ""
         }
     }
 

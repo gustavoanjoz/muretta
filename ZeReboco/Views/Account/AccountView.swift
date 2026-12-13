@@ -48,6 +48,7 @@ struct AccountView: View {
                         .textContentType(.name)
                     TextField("Celular", text: $account.profile.phone)
                         .keyboardType(.phonePad)
+                        .mask(.phone, $account.profile.phone)
                         .textContentType(.telephoneNumber)
                     TextField("E-mail", text: $account.profile.email)
                         .keyboardType(.emailAddress)

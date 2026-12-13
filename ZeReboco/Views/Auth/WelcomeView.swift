@@ -20,7 +20,7 @@ struct WelcomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            BottomAnchoredScroll {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text("Zé Reboco")
@@ -48,6 +48,7 @@ struct WelcomeView: View {
                             .focused($focused, equals: .identifier)
                             .submitLabel(.next)
                             .onSubmit { focused = .password }
+                            .mask(.emailOrPhone, $identifier)
                             .fieldStyle()
                         SecureField("Senha", text: $password)
                             .textContentType(.password)
@@ -87,7 +88,6 @@ struct WelcomeView: View {
                 }
                 .padding(Spacing.md)
             }
-            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Agora não") { dismiss() }
