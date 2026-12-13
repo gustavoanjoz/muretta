@@ -10,7 +10,7 @@ import UIKit
 /// O id do cliente iOS não é segredo (vai dentro de todo app). Criado no projeto "Ze Reboco"
 /// do Google Cloud, em Google Auth Platform > Clientes.
 enum GoogleConfig {
-    static let clientID = ""
+    static let clientID = "1064522491731-lar8d4hij1n51kfrtdplhvqfqamglf72.apps.googleusercontent.com"
 
     static var isConfigured: Bool { !clientID.isEmpty }
 
