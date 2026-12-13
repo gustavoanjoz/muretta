@@ -38,6 +38,7 @@ enum Phosphor {
         "hammer": "ph-hammer",
         "hammer.fill": "ph-hammer-fill",
         "house.fill": "ph-house-fill",
+        "leaf.fill": "ph-leaf-fill",
         "lightbulb.fill": "ph-lightbulb-fill",
         "list.bullet.rectangle.fill": "ph-receipt-fill",
         "location.fill": "ph-navigation-arrow-fill",

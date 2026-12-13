@@ -17,6 +17,7 @@ extension Category {
         case "iluminacao": Color(red: 0.80, green: 0.38, blue: 0.05)
         case "casa": Color(red: 0.13, green: 0.50, blue: 0.32)
         case "utilidades": Color(red: 0.05, green: 0.47, blue: 0.52)
+        case "jardim": Color(red: 0.33, green: 0.47, blue: 0.10)
         default:
             [Color.indigo, .teal, .pink, .brown][id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 4]
         }
