@@ -29,7 +29,6 @@ struct CategoryIcon: View {
                             // A máscara corta qualquer sobra nas laterais e embaixo.
                             artwork
                                 .frame(width: size * 0.96, height: size * 0.96)
-                                .shadow(color: .black.opacity(0.16), radius: size * 0.04, y: size * 0.03)
                                 .padding(.bottom, size * 0.2)
                                 .frame(width: size, height: size * 1.16, alignment: .bottom)
                                 .mask(alignment: .bottom) {
