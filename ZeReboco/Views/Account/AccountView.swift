@@ -79,25 +79,24 @@ struct AccountView: View {
                     Button("Tirar foto") { isShowingCamera = true }
                 }
                 if avatar.image != nil {
-                    Button("Remover foto", role: .destructive) { avatar.remove() }
+                    Button("Remover foto", role: .destructive) {
+                        avatar.remove()
+                        Task { await backend.deleteAvatar() }
+                    }
                 }
             } message: {
-                Text("A foto fica guardada só neste iPhone por enquanto.")
+                Text(backend.isLoggedIn ? "A foto fica guardada na sua conta." : "Sem sessão no servidor, a foto fica só neste iPhone.")
             }
             .photosPicker(isPresented: $isShowingLibrary, selection: $pickedItem, matching: .images)
             .fullScreenCover(isPresented: $isShowingCamera) {
-                CameraPicker { image in
-                    avatar.set(image)
-                    snackbar.show("Foto atualizada", tone: .success)
-                }
+                CameraPicker { image in savePhoto(image) }
                 .ignoresSafeArea()
             }
             .onChange(of: pickedItem) { _, item in
                 guard let item else { return }
                 Task {
                     if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                        avatar.set(image)
-                        snackbar.show("Foto atualizada", tone: .success)
+                        savePhoto(image)
                     } else {
                         snackbar.show("Não deu para abrir essa foto", tone: .error)
                     }
@@ -120,6 +119,23 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
+    }
+
+    /// Guarda no iPhone e, com sessão na API, manda para a nuvem.
+    private func savePhoto(_ image: UIImage) {
+        let jpeg = avatar.set(image)
+        guard backend.isLoggedIn, let jpeg else {
+            snackbar.show("Foto atualizada", tone: .success)
+            return
+        }
+        Task {
+            do {
+                try await backend.uploadAvatar(jpeg)
+                snackbar.show("Foto salva na sua conta", tone: .success)
+            } catch {
+                snackbar.show("Foto salva no iPhone, mas não deu para enviar à nuvem", tone: .error)
+            }
+        }
     }
 
     private func menuItem(_ title: String, symbol: String, detail: String?,

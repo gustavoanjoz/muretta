@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import Observation
 
-/// Foto do perfil. Por enquanto fica só neste iPhone (Application Support/avatar.jpg),
-/// recortada em quadrado e reduzida para 512 px (uns 40 KB). Depois pode ir para o servidor.
+/// Foto do perfil: recortada em quadrado e reduzida para 512 px (uns 40 KB), guardada neste iPhone
+/// (Application Support/avatar.jpg) e, com sessão na API, também na nuvem (PUT /v1/me/avatar).
 @Observable
 @MainActor
 final class AvatarStore {
@@ -19,14 +19,25 @@ final class AvatarStore {
         if persists, let data = try? Data(contentsOf: Self.fileURL) { image = UIImage(data: data) }
     }
 
-    /// Guarda a foto escolhida (qualquer tamanho/orientação).
-    func set(_ original: UIImage) {
+    /// Guarda a foto escolhida (qualquer tamanho/orientação). Devolve o JPEG para enviar à nuvem.
+    @discardableResult
+    func set(_ original: UIImage) -> Data? {
         let square = Self.squareCrop(original, side: 512)
         image = square
-        if let data = square.jpegData(compressionQuality: 0.8) {
-            try? data.write(to: Self.fileURL, options: [.atomic, .completeFileProtection])
-        }
+        let data = square.jpegData(compressionQuality: 0.8)
+        if let data { try? data.write(to: Self.fileURL, options: [.atomic, .completeFileProtection]) }
+        return data
     }
+
+    /// Foto que veio da nuvem (já recortada).
+    func setDownloaded(_ data: Data) {
+        guard let downloaded = UIImage(data: data) else { return }
+        image = downloaded
+        try? data.write(to: Self.fileURL, options: [.atomic, .completeFileProtection])
+    }
+
+    /// JPEG atual, para enviar à nuvem quando a pessoa entra.
+    var jpegData: Data? { image?.jpegData(compressionQuality: 0.8) }
 
     func remove() {
         image = nil
