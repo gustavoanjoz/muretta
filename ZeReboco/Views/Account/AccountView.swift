@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Aba Conta: tela principal só com o perfil e o menu. Cada opção abre a sua subtela,
-/// para não juntar tudo numa tela só.
+/// Conta: tela principal só com o perfil e o menu. Cada opção abre a sua subtela,
+/// para não juntar tudo numa tela só. Não é mais aba: abre pelo botão de usuário no topo da Início,
+/// dentro da pilha de navegação dela.
 struct AccountView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(BackendStore.self) private var backend
@@ -10,8 +11,7 @@ struct AccountView: View {
     @State private var isShowingWelcome = false
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section { profileHeader }
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
@@ -47,7 +47,6 @@ struct AccountView: View {
             .background(Color.canvas)
             .navigationTitle("Conta")
             .fullScreenCover(isPresented: $isShowingWelcome) { WelcomeView() }
-        }
     }
 
     /// Foto (por enquanto, ícone de usuário), nome e contato. Sem login, convida a entrar.
@@ -261,7 +260,7 @@ extension Bundle {
 }
 
 #Preview {
-    AccountView()
+    NavigationStack { AccountView() }
         .environment(AccountStore())
         .environment(BackendStore())
         .environment(CatalogStore())

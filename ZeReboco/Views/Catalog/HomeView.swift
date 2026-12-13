@@ -6,7 +6,9 @@ struct HomeView: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(AccountStore.self) private var account
     @Environment(AppRouter.self) private var router
+    @Environment(OrderStore.self) private var orders
     @State private var isChoosingAddress = false
+    @State private var isShowingAccount = false
 
     /// 5 colunas (2 linhas de 5, a última é "Todas"); 3 nos tamanhos de acessibilidade.
     private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 3 : 5 }
@@ -31,7 +33,10 @@ struct HomeView: View {
                             .padding(.horizontal, Spacing.md)
                     }
                     categoriesSection
+                    reorderSection
+                    projectsSection
                     featuredSection
+                    cheapSection
                 }
                 .padding(.bottom)
             }
@@ -44,6 +49,7 @@ struct HomeView: View {
             .navigationDestination(for: Category.self) { CategoryView(category: $0) }
             .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
             .navigationDestination(for: AllCategoriesRoute.self) { _ in AllCategoriesView() }
+            .navigationDestination(isPresented: $isShowingAccount) { AccountView() }
         }
     }
 
@@ -75,7 +81,7 @@ struct HomeView: View {
             .accessibilityHint("Toque para trocar o endereço de entrega")
 
             Button {
-                router.selectedTab = .account
+                isShowingAccount = true
             } label: {
                 Circle()
                     .fill(.white.opacity(0.2))
@@ -172,16 +178,56 @@ struct HomeView: View {
         .contentShape(Rectangle())
     }
 
-    private var featuredSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("Destaques")
+    /// Produtos de pedidos já entregues que ainda estão no catálogo atual (mais recentes primeiro).
+    private var reorderProducts: [Product] {
+        let available = Dictionary(catalog.products.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var seen = Set<String>()
+        return orders.pastOrders
+            .sorted { $0.createdAt > $1.createdAt }
+            .flatMap(\.items)
+            .compactMap { available[$0.product.id] }
+            .filter { seen.insert($0.id).inserted }
+            .prefix(10)
+            .map { $0 }
+    }
+
+    /// "Peça de novo": só aparece depois do primeiro pedido entregue.
+    @ViewBuilder
+    private var reorderSection: some View {
+        let products = reorderProducts
+        if !products.isEmpty {
+            productCarousel("Peça de novo", products: products)
+        }
+    }
+
+    /// "Para o seu projeto": tarefas comuns de quem faz as coisas em casa, cada uma leva à categoria certa.
+    private var projectsSection: some View {
+        let byID = Dictionary(catalog.categories.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let projects = HomeProject.all.compactMap { project in byID[project.categoryID].map { (project, $0) } }
+        return VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("Para o seu projeto")
                 .font(.brand(.title3))
                 .padding(.horizontal, Spacing.md)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: Spacing.md) {
-                    ForEach(catalog.featured) { product in
-                        NavigationLink(value: product) {
-                            ProductCard(product: product)
+                LazyHStack(spacing: Spacing.md) {
+                    ForEach(projects, id: \.0.id) { project, category in
+                        NavigationLink(value: category) {
+                            VStack(alignment: .leading, spacing: Spacing.sm) {
+                                CategoryIcon(category: category, size: 48)
+                                Spacer(minLength: 0)
+                                Text(project.title)
+                                    .font(.brand(.headline, .bold))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(2, reservesSpace: true)
+                                    .multilineTextAlignment(.leading)
+                                Text(project.subtitle)
+                                    .font(.inter(.caption))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2, reservesSpace: true)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            .frame(width: 150, height: 170, alignment: .leading)
+                            .card()
                         }
                         .buttonStyle(.plain)
                     }
@@ -190,10 +236,57 @@ struct HomeView: View {
             }
         }
     }
+
+    private func productCarousel(_ title: String, products: [Product]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text(title)
+                .font(.brand(.title3))
+                .padding(.horizontal, Spacing.md)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: Spacing.md) {
+                    ForEach(products) { product in
+                        NavigationLink(value: product) { ProductCard(product: product) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, Spacing.md)
+            }
+        }
+    }
+
+    private var featuredSection: some View {
+        productCarousel("Destaques", products: catalog.featured)
+    }
+
+    /// Itens baratos para completar o pedido (e chegar ao frete grátis).
+    @ViewBuilder
+    private var cheapSection: some View {
+        let cheap = catalog.products.filter { $0.priceCents <= 2000 }.sorted { $0.priceCents < $1.priceCents }.prefix(12)
+        if !cheap.isEmpty {
+            productCarousel("Até R$ 20", products: Array(cheap))
+        }
+    }
+}
+
+/// Tarefa de casa que leva a uma categoria (seção "Para o seu projeto" da Início).
+struct HomeProject: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let categoryID: String
+
+    static let all: [HomeProject] = [
+        .init(id: "pintar", title: "Pintar um quarto", subtitle: "Tinta, rolo, fita e lona", categoryID: "tintas"),
+        .init(id: "torneira", title: "Trocar a torneira", subtitle: "Torneira, veda-rosca e chave", categoryID: "hidraulica"),
+        .init(id: "luminaria", title: "Instalar luminária", subtitle: "Lâmpada, fio e fita isolante", categoryID: "iluminacao"),
+        .init(id: "quadro", title: "Pendurar quadros", subtitle: "Bucha, parafuso e furadeira", categoryID: "ferragens"),
+        .init(id: "tomada", title: "Trocar tomada", subtitle: "Tomada, espelho e chave de teste", categoryID: "eletrica"),
+        .init(id: "jardim", title: "Cuidar do jardim", subtitle: "Mangueira, terra e poda", categoryID: "jardim"),
+    ]
 }
 
 #Preview {
-    HomeView().environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
+    HomeView().environment(OrderStore(persists: false)).environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
 }
 
 /// Banner laranja grande do topo da Início: laranja cheio em cima, que vai se apagando até
