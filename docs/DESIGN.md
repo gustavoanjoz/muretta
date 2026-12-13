@@ -75,3 +75,7 @@ Valem para toda tela nova:
 - **Card de produto** mostra a loja que vende (avatar com iniciais `StoreAvatar` + nome) abaixo do preço.
 - **Login social**: Apple no padrão do botão oficial (preto no claro, branco no escuro); Google no padrão dele (fundo branco, borda cinza, "G" oficial de 4 cores, asset `google-g`).
 - **Início**: categorias, "Peça de novo" (após o 1º pedido entregue), "Para o seu projeto" (tarefas de casa que levam à categoria), "Destaques", "Até R$ 20". "Lojas perto de você" entra no fim, com o marketplace.
+- **Puxar para atualizar** em toda tela que atualiza (Início, categoria, Pedidos, Minha loja). Na Início o indicador é próprio (branco sobre o laranja), porque o nativo some atrás do banner.
+- **Snack bar** (`SnackbarCenter`, `snackbar.show(texto, tone:)`) para avisos curtos: verde sucesso, vermelho erro, com ação opcional ("Ver carrinho").
+- **Busca em listas grandes**: toda lista longa tem campo de busca (ex.: dentro de uma categoria).
+- **Servidor**: opções prontas para tocar e botão Conectar embaixo; "Outro endereço" só para testes.

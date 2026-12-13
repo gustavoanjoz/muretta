@@ -172,25 +172,67 @@ struct AppearanceView: View {
     }
 }
 
-/// Endereço da API e sessão de lojista (uso de teste).
+/// Servidor: escolhe entre as opções prontas (sem digitar) e toca em Conectar.
+/// "Outro endereço" continua disponível para testes.
 struct ServerSettingsView: View {
     @Environment(BackendStore.self) private var backend
     @Environment(CatalogStore.self) private var catalog
-    @State private var serverDraft = ""
-    @State private var serverStatus: String?
+    @Environment(SnackbarCenter.self) private var snackbar
+    @State private var choice: String = ""
+    @State private var customURL = ""
+    @State private var isConnecting = false
     @State private var isLoggingIn = false
+
+    /// Opções prontas. String vazia = sem servidor (catálogo de teste no próprio app).
+    static let presets: [(title: String, detail: String, url: String)] = [
+        ("Zé Reboco na nuvem", "ze-reboco-api.ze-reboco-api.workers.dev", "https://ze-reboco-api.ze-reboco-api.workers.dev"),
+        ("Catálogo de teste", "Sem servidor, pedidos simulados", ""),
+    ]
+    private static let customTag = "custom"
+
+    private var targetURL: String {
+        choice == Self.customTag ? customURL.trimmingCharacters(in: .whitespacesAndNewlines) : choice
+    }
 
     var body: some View {
         Form {
             Section {
-                TextField("https://ze-reboco-api.conta.workers.dev", text: $serverDraft)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .onSubmit { applyServer() }
-                Button("Conectar") { applyServer() }
-                    .disabled(serverDraft.trimmingCharacters(in: .whitespaces) == backend.baseURLString)
-                if backend.isOnline {
+                ForEach(Self.presets, id: \.url) { preset in
+                    optionRow(title: preset.title, detail: preset.detail, tag: preset.url)
+                }
+                optionRow(title: "Outro endereço", detail: "Para testes", tag: Self.customTag)
+                if choice == Self.customTag {
+                    TextField("https://…", text: $customURL)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            } header: {
+                Text("Escolha o servidor")
+            } footer: {
+                Text(backend.isOnline
+                     ? "Conectado agora: \(backend.baseURLString). Loja: \(catalog.storeName)."
+                     : "Agora: catálogo de teste, sem servidor.")
+            }
+
+            Section {
+                Button {
+                    Task { await connect() }
+                } label: {
+                    HStack {
+                        Spacer()
+                        if isConnecting { ProgressView() } else { Text("Conectar") }
+                        Spacer()
+                    }
+                }
+                .brandProminentButton()
+                .disabled(isConnecting || (choice == Self.customTag && targetURL.isEmpty))
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
+            if backend.isOnline {
+                Section("Sessão") {
                     if backend.isLoggedIn {
                         LabeledContent("Sessão na API", value: backend.email ?? "")
                     } else {
@@ -200,40 +242,61 @@ struct ServerSettingsView: View {
                             Label("Entrar na API com código (lojista)", ph: "envelope")
                         }
                     }
-                    Button("Voltar para o catálogo de teste", role: .destructive) {
-                        serverDraft = ""
-                        applyServer()
-                    }
                 }
-                if let serverStatus {
-                    Text(serverStatus).font(.inter(.footnote)).foregroundStyle(.secondary)
-                }
-            } footer: {
-                Text(backend.isOnline
-                     ? "Conectado à API. Catálogo da loja: \(catalog.storeName)."
-                     : "Sem servidor: o app usa o catálogo de teste e pedidos simulados.")
             }
         }
         .navigationTitle("Servidor")
         .sheet(isPresented: $isLoggingIn) { LoginView() }
-        .onAppear { serverDraft = backend.baseURLString }
+        .onAppear {
+            let current = backend.baseURLString
+            if Self.presets.contains(where: { $0.url == current }) {
+                choice = current
+            } else {
+                choice = Self.customTag
+                customURL = current
+            }
+        }
     }
 
-    private func applyServer() {
-        let trimmed = serverDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        backend.baseURLString = trimmed
-        serverStatus = nil
+    private func optionRow(title: String, detail: String, tag: String) -> some View {
+        Button {
+            choice = tag
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.inter(.body, .medium)).foregroundStyle(.primary)
+                    Text(detail).font(.inter(.caption)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if choice == tag {
+                    PhIcon("checkmark", size: 16).foregroundStyle(Color.brandText)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(choice == tag ? .isSelected : [])
+    }
+
+    private func connect() async {
+        let url = targetURL
+        backend.baseURLString = url
         guard backend.isOnline else {
-            serverStatus = trimmed.isEmpty ? nil : "Endereço inválido. Use https://…"
+            if url.isEmpty {
+                // O RootView recarrega o catálogo sozinho quando o servidor muda.
+                snackbar.show("Usando o catálogo de teste", tone: .success)
+            } else {
+                snackbar.show("Endereço inválido. Use https://…", tone: .error)
+            }
             return
         }
-        Task {
-            do {
-                let count = try await backend.testConnection()
-                serverStatus = "Servidor respondeu: \(count) categorias."
-            } catch {
-                serverStatus = (error as? LocalizedError)?.errorDescription
-            }
+        isConnecting = true
+        defer { isConnecting = false }
+        do {
+            let count = try await backend.testConnection()
+            snackbar.show("Conectado: \(count) categorias", tone: .success)
+        } catch {
+            snackbar.show((error as? LocalizedError)?.errorDescription ?? "Não foi possível conectar", tone: .error)
         }
     }
 }
@@ -265,4 +328,5 @@ extension Bundle {
         .environment(BackendStore())
         .environment(CatalogStore())
         .environment(AuthStore())
+        .environment(SnackbarCenter())
 }

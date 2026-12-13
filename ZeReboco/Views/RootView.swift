@@ -15,6 +15,7 @@ struct RootView: View {
     @AppStorage("onboarding.askedLogin") private var askedLogin = false
     @State private var isShowingWelcome = false
     @Environment(AuthStore.self) private var auth
+    @Environment(SnackbarCenter.self) private var snackbar
 
     /// Recarrega o catálogo quando muda o servidor ou o endereço de entrega.
     private var catalogKey: String {
@@ -48,6 +49,8 @@ struct RootView: View {
         // e #FF6A33 no escuro. O conteúdo das abas continua com o tint neutro (.primary).
         .tint(.brandText)
         .minimizeTabBarOnScroll()
+        .environment(\.reloadCatalog, { await reloadCatalog() })
+        .snackbarHost(snackbar)
         .fullScreenCover(isPresented: $isShowingWelcome, onDismiss: {
             askedLogin = true
             askAddressIfNeeded()
@@ -102,5 +105,6 @@ struct RootView: View {
         .environment(BackendStore())
         .environment(CatalogStore())
         .environment(AuthStore())
+        .environment(SnackbarCenter())
         .tint(.brand)
 }

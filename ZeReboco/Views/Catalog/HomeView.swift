@@ -9,6 +9,10 @@ struct HomeView: View {
     @Environment(OrderStore.self) private var orders
     @State private var isChoosingAddress = false
     @State private var isShowingAccount = false
+    @State private var pullDistance: CGFloat = 0
+    @State private var isRefreshing = false
+    @Environment(\.reloadCatalog) private var reloadCatalog
+    @Environment(SnackbarCenter.self) private var snackbar
 
     /// 5 colunas (2 linhas de 5, a última é "Todas"); 3 nos tamanhos de acessibilidade.
     private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 3 : 5 }
@@ -39,6 +43,29 @@ struct HomeView: View {
                     cheapSection
                 }
                 .padding(.bottom)
+            }
+            // Puxar para atualizar. O indicador nativo some atrás do banner laranja,
+            // então a tela desenha o próprio (seta que gira e depois um spinner branco).
+            .refreshable {
+                isRefreshing = true
+                await reloadCatalog()
+                isRefreshing = false
+                if let error = catalog.errorMessage {
+                    snackbar.show(error, tone: .error)
+                } else {
+                    snackbar.show("Tudo atualizado", tone: .success)
+                }
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geo in
+                max(0, -(geo.contentOffset.y + geo.contentInsets.top))
+            } action: { _, pulled in
+                pullDistance = pulled
+            }
+            .overlay(alignment: .top) {
+                PullIndicator(progress: min(pullDistance / 90, 1), isRefreshing: isRefreshing)
+                    .padding(.top, Spacing.xs)
+                    .opacity(isRefreshing || pullDistance > 8 ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: isRefreshing)
             }
             .background(Color.canvas)
             .navigationTitle("Início")
@@ -268,6 +295,29 @@ struct HomeView: View {
     }
 }
 
+/// Indicador do puxar para atualizar na Início, em branco sobre o laranja:
+/// a seta gira conforme puxa e vira spinner enquanto atualiza.
+private struct PullIndicator: View {
+    let progress: CGFloat
+    let isRefreshing: Bool
+
+    var body: some View {
+        ZStack {
+            Circle().fill(.white.opacity(0.22)).frame(width: 36, height: 36)
+            if isRefreshing {
+                ProgressView().tint(.white)
+            } else {
+                Circle()
+                    .trim(from: 0, to: progress * 0.85)
+                    .stroke(.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .frame(width: 20, height: 20)
+                    .rotationEffect(.degrees(-90 + progress * 270))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Tarefa de casa que leva a uma categoria (seção "Para o seu projeto" da Início).
 struct HomeProject: Identifiable {
     let id: String
@@ -286,7 +336,7 @@ struct HomeProject: Identifiable {
 }
 
 #Preview {
-    HomeView().environment(OrderStore(persists: false)).environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
+    HomeView().environment(SnackbarCenter()).environment(OrderStore(persists: false)).environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
 }
 
 /// Banner laranja grande do topo da Início: laranja cheio em cima, que vai se apagando até
