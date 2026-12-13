@@ -36,6 +36,8 @@ struct APIProduct: Decodable {
     let priceCents: Int
     let stockQty: Int?
     let imageKey: String?
+    /// Foto por URL completa (ex.: CDN da loja), enquanto não há R2.
+    let imageUrl: String?
 }
 
 struct EmailStartBody: Encodable { let email: String }

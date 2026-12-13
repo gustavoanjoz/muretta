@@ -113,7 +113,7 @@ final class CatalogStore {
         let symbol = allCategories.first { $0.id == p.categoryId }?.symbol ?? "shippingbox.fill"
         return Product(id: p.id, name: p.name, detail: p.description ?? "", unit: p.unit, priceCents: p.priceCents,
                        categoryID: p.categoryId, symbol: symbol,
-                       imageURLString: p.imageKey.map { client.url("img/\($0)").absoluteString },
+                       imageURLString: p.imageUrl ?? p.imageKey.map { client.url("img/\($0)").absoluteString },
                        storeID: store.id, storeName: store.name)
     }
 
