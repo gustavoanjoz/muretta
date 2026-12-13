@@ -28,13 +28,11 @@ struct CheckoutView: View {
     private enum Field { case notes, change }
     private var changeForCents: Int? {
         guard payment == .cash, needsChange else { return nil }
-        let digits = changeFor.replacingOccurrences(of: ",", with: ".")
-        guard let value = Double(digits) else { return nil }
-        return Int((value * 100).rounded())
+        return Mask.cents(fromMoney: changeFor)
     }
     private var changeError: String? {
         guard payment == .cash, needsChange, !changeFor.isEmpty else { return nil }
-        guard let cents = changeForCents else { return "Digite um valor, por exemplo 200." }
+        guard let cents = changeForCents else { return "Digite o valor da nota, por exemplo R$ 200,00." }
         return cents < totalCents ? "O troco precisa ser maior que o total." : nil
     }
     private var canPlace: Bool {
@@ -88,7 +86,7 @@ struct CheckoutView: View {
                         Button {
                             isAddingAddress = true
                         } label: {
-                            Label("Adicionar endereço", systemImage: "plus")
+                            Label("Adicionar endereço", ph: "plus")
                         }
                     }
                     TextField("Observações para o entregador (opcional)", text: $notes, axis: .vertical)
@@ -97,13 +95,13 @@ struct CheckoutView: View {
                     Text("Endereço de entrega")
                 } footer: {
                     if backend.isOnline && !backend.isLoggedIn {
-                        Label("Entre com seu e-mail na aba Conta para fazer pedidos.", systemImage: "person.crop.circle.badge.exclamationmark")
-                            .foregroundStyle(.red)
+                        Label("Entre com seu e-mail na aba Conta para fazer pedidos.", ph: "person.crop.circle.badge.exclamationmark")
+                            .foregroundStyle(Color.danger)
                     } else if cart.missingForMinimumCents > 0 {
-                        Label("Faltam \(Money.format(cents: cart.missingForMinimumCents)) para o pedido mínimo da loja.", systemImage: "exclamationmark.circle")
-                            .foregroundStyle(.red)
+                        Label("Faltam \(Money.format(cents: cart.missingForMinimumCents)) para o pedido mínimo da loja.", ph: "exclamationmark.circle")
+                            .foregroundStyle(Color.danger)
                     } else {
-                        Label("\(catalog.storeName) · entrega em \(catalog.pricing.eta)", systemImage: "clock")
+                        Label("\(catalog.storeName) · entrega em \(catalog.pricing.eta)", ph: "clock")
                     }
                 }
 
@@ -118,7 +116,7 @@ struct CheckoutView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             } icon: {
-                                Image(systemName: policy.symbol)
+                                PhIcon(policy.symbol)
                             }
                             .tag(policy)
                         }
@@ -132,7 +130,7 @@ struct CheckoutView: View {
                 Section {
                     Picker("Forma de pagamento", selection: $payment) {
                         ForEach(PaymentMethod.allCases) { method in
-                            Label(method.title, systemImage: method.symbol).tag(method)
+                            Label(method.title, ph: method.symbol).tag(method)
                         }
                     }
                     .pickerStyle(.inline)
@@ -140,9 +138,11 @@ struct CheckoutView: View {
 
                     if payment == .cash {
                         Toggle("Precisa de troco?", isOn: $needsChange)
+                            .tint(Color.success)
                         if needsChange {
-                            TextField("Troco para quanto? (R$)", text: $changeFor)
-                                .keyboardType(.decimalPad)
+                            TextField("Troco para quanto?", text: $changeFor, prompt: Text("R$ 0,00"))
+                                .keyboardType(.numberPad)
+                                .mask(.money, $changeFor)
                                 .focused($focusedField, equals: .change)
                         }
                     }
@@ -150,8 +150,8 @@ struct CheckoutView: View {
                     Text("Pagamento na entrega")
                 } footer: {
                     if let changeError {
-                        Label(changeError, systemImage: "exclamationmark.circle")
-                            .foregroundStyle(.red)
+                        Label(changeError, ph: "exclamationmark.circle")
+                            .foregroundStyle(Color.danger)
                     }
                 }
 
@@ -216,26 +216,26 @@ struct CheckoutView: View {
                     Text("Chega até \(DeliveryTime.clock(promisedAt))")
                         .font(.brand(.title3))
                 } icon: {
-                    Image(systemName: "clock.badge.checkmark.fill")
+                    PhIcon("clock.badge.checkmark.fill")
                         .foregroundStyle(Color.brand)
                 }
                 .accessibilityLabel("Chega até \(DeliveryTime.clock(promisedAt))")
             } else if quoteKey.canQuote && account.selectedAddress != nil && quoteError == nil {
                 LabeledContent("Calculando o prazo") { ProgressView() }
             } else {
-                Label("Entrega em \(catalog.pricing.eta)", systemImage: "clock")
+                Label("Entrega em \(catalog.pricing.eta)", ph: "clock")
             }
             if let vehicle = quote?.deliveryVehicle {
-                Label(vehicle.title, systemImage: vehicle.symbol)
+                Label(vehicle.title, ph: vehicle.symbol)
                     .foregroundStyle(.secondary)
             }
             ForEach(quote?.problems ?? [], id: \.self) { problem in
-                Label(DeliveryTime.problemMessage(problem), systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                Label(DeliveryTime.problemMessage(problem), ph: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Color.danger)
             }
             if let quoteError {
-                Label(quoteError, systemImage: "exclamationmark.circle")
-                    .foregroundStyle(.red)
+                Label(quoteError, ph: "exclamationmark.circle")
+                    .foregroundStyle(Color.danger)
             }
         } footer: {
             Text("Se passar do horário, use \"Reportar problema\" no pedido. A loja vê na hora.")
@@ -345,7 +345,7 @@ private struct AddressPickerView: View {
             Button {
                 isAddingAddress = true
             } label: {
-                Label("Adicionar endereço", systemImage: "plus")
+                Label("Adicionar endereço", ph: "plus")
             }
         }
         .navigationTitle("Entregar em")

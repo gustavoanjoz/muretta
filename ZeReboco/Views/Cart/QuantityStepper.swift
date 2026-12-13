@@ -39,8 +39,7 @@ struct QuantityStepper: View {
 
     private func button(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.body.weight(.semibold))
+            PhIcon(systemImage, size: 20)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

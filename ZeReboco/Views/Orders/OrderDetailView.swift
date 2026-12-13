@@ -16,8 +16,8 @@ struct OrderDetailView: View {
             List {
                 Section {
                     if order.status == .canceled {
-                        Label("Pedido cancelado", systemImage: OrderStatus.canceled.symbol)
-                            .foregroundStyle(.red)
+                        Label("Pedido cancelado", ph: OrderStatus.canceled.symbol)
+                            .foregroundStyle(Color.danger)
                     } else {
                         StatusTimeline(status: order.status)
                             .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: order.status)
@@ -41,7 +41,7 @@ struct OrderDetailView: View {
                         Button {
                             isReporting = true
                         } label: {
-                            Label("Reportar problema", systemImage: "exclamationmark.bubble")
+                            Label("Reportar problema", ph: "exclamationmark.bubble")
                         }
                     } footer: {
                         if let issues = order.reportedIssues, !issues.isEmpty {
@@ -52,21 +52,21 @@ struct OrderDetailView: View {
 
                 if let storeName = order.storeName {
                     Section("Loja") {
-                        Label(storeName, systemImage: "storefront")
+                        Label(storeName, ph: "storefront")
                     }
                 }
 
                 Section("Entrega") {
-                    Label(order.address, systemImage: "mappin.and.ellipse")
+                    Label(order.address, ph: "mappin.and.ellipse")
                     if !order.notes.isEmpty {
-                        Label(order.notes, systemImage: "text.bubble")
+                        Label(order.notes, ph: "text.bubble")
                     }
-                    Label(paymentText(for: order), systemImage: order.payment.symbol)
+                    Label(paymentText(for: order), ph: order.payment.symbol)
                     if let substitution = order.substitution {
-                        Label("Se faltar item: \(substitution.title.lowercased())", systemImage: substitution.symbol)
+                        Label("Se faltar item: \(substitution.title.lowercased())", ph: substitution.symbol)
                     }
                     if let vehicle = order.vehicle {
-                        Label(vehicle.title, systemImage: vehicle.symbol)
+                        Label(vehicle.title, ph: vehicle.symbol)
                     }
                 }
 
@@ -107,7 +107,7 @@ struct OrderDetailView: View {
                 Text(errorMessage ?? "")
             }
         } else {
-            ContentUnavailableView("Pedido não encontrado", systemImage: "questionmark.circle")
+            ContentUnavailableView { Label("Pedido não encontrado", ph: "questionmark.circle", size: 56) }
         }
     }
 
@@ -153,13 +153,12 @@ private struct StatusTimeline: View {
             ForEach(OrderStatus.steps, id: \.self) { step in
                 HStack(alignment: .top, spacing: Spacing.md) {
                     VStack(spacing: 0) {
-                        Image(systemName: icon(for: step))
-                            .font(.title3)
-                            .foregroundStyle(step <= status ? Color.brand : Color.secondary)
+                        PhIcon(icon(for: step), size: 24)
+                            .foregroundStyle(step < status || status == .delivered ? Color.success : (step == status ? Color.brand : Color.secondary))
                             .frame(width: 28, height: 28)
                         if step != OrderStatus.steps.last {
                             Rectangle()
-                                .fill(step < status ? Color.brand : Color(.separator))
+                                .fill(step < status ? Color.success : Color(.separator))
                                 .frame(width: 2, height: Spacing.lg)
                         }
                     }
@@ -194,8 +193,7 @@ private struct RatingRow: View {
                 Button {
                     onRate(value)
                 } label: {
-                    Image(systemName: value <= (rating ?? 0) ? "star.fill" : "star")
-                        .font(.title2)
+                    PhIcon(value <= (rating ?? 0) ? "star.fill" : "star", size: 28)
                         .foregroundStyle(value <= (rating ?? 0) ? Color.brand : Color.secondary)
                         .frame(width: 44, height: 44)
                 }
@@ -248,8 +246,8 @@ private struct ReportIssueView: View {
                 }
 
                 if let errorMessage {
-                    Label(errorMessage, systemImage: "exclamationmark.circle")
-                        .foregroundStyle(.red)
+                    Label(errorMessage, ph: "exclamationmark.circle")
+                        .foregroundStyle(Color.danger)
                 }
             }
             .navigationTitle("Reportar problema")

@@ -5,7 +5,7 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 
 ## Direção visual
 - Estilo **minimalista/funcional**: fundo do sistema, muito espaço em branco, hierarquia por tipografia.
-- Paleta "cinza industrial + laranja de segurança": tons neutros do sistema e o laranja da marca como destaque.
+- Paleta "cinza industrial + laranja de segurança": tons neutros do sistema e o laranja da marca só como acento (60-30-10).
 - Tipografia (pedido do Gustavo, 12/12/2026), sempre com Dynamic Type (`relativeTo:`), nada de tamanho fixo em texto:
   - **Bricolage Grotesque** (`Font.brand`): marca e destaques. Títulos da barra de navegação, títulos de seção, nome do produto na tela de detalhe, faixa de entrega.
   - **Inter** (`Font.inter`): texto normal. Nome do item no card, preços, listas, formulários, botões. É a fonte padrão do app (aplicada na raiz).
@@ -13,11 +13,24 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
   - Registradas em tempo de execução (`AppFonts.register()`), sem precisar de `UIAppFonts` no Info.plist.
   - Ícones (SF Symbols) continuam com a fonte do sistema.
 - Ícones: SF Symbols na interface (variante `.fill` para produtos e abas; contorno para metadados).
-- Categorias: ilustração 3D (`categoria-<id>` no Assets.xcassets, PNG com transparência, 88 px @2x e 132 px @3x, que é o tamanho real dentro do quadrado de 60 pt, Render As: Original) sobre quadrado neutro (`tertiarySystemFill`), desenhada por `CategoryIcon`. Sem o asset, volta o SF Symbol. Gerados no Nano Banana 2 pelo Figma (arquivo "Zé Reboco", página "artes"); originais de 1024 px no branch `artes-originais`. Estilo 3dicons: argila brilhante, vista 3/4 inclinada ~30°, luz de estúdio do alto à esquerda, coloridos com as cores naturais de cada objeto (pedido do Gustavo, sem o laranja da marca), fundo branco removido. Fundo tirado e PNG otimizado com pngquant + oxipng (~5 KB por arquivo). Nunca sobre vidro.
+- Categorias: ilustração 3D (`categoria-<id>` no Assets.xcassets, PNG com transparência, 88 px @2x e 132 px @3x, que é o tamanho real dentro do quadrado de 60 pt, Render As: Original) sobre quadrado neutro (`Color.surface`), desenhada por `CategoryIcon`. Sem o asset, volta o SF Symbol. Gerados no Nano Banana 2 pelo Figma (arquivo "Zé Reboco", página "artes"); originais de 1024 px no branch `artes-originais`. Estilo 3dicons: argila brilhante, vista 3/4 inclinada ~30°, luz de estúdio do alto à esquerda, coloridos com as cores naturais de cada objeto (pedido do Gustavo, sem o laranja da marca), fundo branco removido. Fundo tirado e PNG otimizado com pngquant + oxipng (~5 KB por arquivo). Nunca sobre vidro.
 
 ## Tema
-- Por decisão do Gustavo (12/12/2026), o app fica **sempre claro**: `INFOPLIST_KEY_UIUserInterfaceStyle = Light` nas configurações do target.
-- O modo escuro continua pronto (cores do catálogo de assets têm variante escura). Para ativar, basta remover essa linha do `project.pbxproj` (Debug e Release).
+- Modo escuro de volta (13/12/2026): o app segue o iPhone por padrão e a aba Conta tem **Aparência: Automático / Claro / Escuro** (`AppAppearance`, guardado em `@AppStorage("appearance")`).
+
+## Estilo visual (inspirado no Revolut, em laranja)
+Pedido do Gustavo em 13/12/2026: mesmo jeito de app de banco moderno, com bem menos laranja.
+- **60-30-10**: 60% fundo neutro (`Color.canvas`), 30% superfícies e texto (`Color.surface`, primary/secondary), 10% laranja (`Color.brand`) só como acento: botão principal, item selecionado, um ícone de destaque por bloco.
+- O tint global do app é neutro (`.tint(.primary)`). Laranja só onde a tela pede.
+- **Estados**: verde (`Color.success`) para sucesso (entregue, frete grátis, etapas concluídas), vermelho (`Color.danger`) para erro e cancelado. Laranja = em andamento.
+- **Gradiente sutil** no fundo de poucas telas (Início, entrada, cadastro): `AppBackground`, um brilho laranja leve no topo que some no fundo neutro.
+- **Cartões** neutros com cantos de 20 pt (`.card()`); ícones de lista dentro de círculos suaves (`IconBadge`); atalhos da Início em círculos com rótulo embaixo.
+- Não copiar marca, ícones ou imagens do Revolut: só o conceito.
+
+### O que vimos nas telas reais (Refero e App Store, 13/12/2026)
+- **Abertura**: fundo escuro com imagem/gradiente, frases enormes em maiúsculas, barrinhas de progresso no topo (tipo stories) e dois botões lado a lado embaixo: "Entrar" (pílula escura translúcida) e "Criar conta" (pílula branca). No app: `OnboardingView`.
+- **Entrar**: título grande à esquerda ("Que bom ver você"), subtítulo cinza, campos cinza preenchidos sem borda, link de ajuda na cor de acento, botão principal em pílula (apagado quando desabilitado), divisor "ou" e, embaixo, pílulas brancas iguais para os outros jeitos de entrar (Google, Apple). Fundo cinza claro liso, sem gradiente.
+- **Início**: o número principal (saldo) enorme e centralizado sobre o fundo com gradiente, centavos menores; pílula translúcida embaixo para trocar de conta; atalhos em círculos; cartões translúcidos e blocos pequenos com ícone em círculo. No app: prazo de entrega enorme no topo, pílula do endereço, atalhos em círculos e `PriceText` com centavos menores.
 
 ## Liquid Glass (iOS 26)
 - Compilado com o Xcode 26: barras de navegação, abas, toolbars e sheets já ficam de vidro sozinhos.
@@ -35,6 +48,12 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 ## Espaçamento
 Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cartão `Radius.card 16`.
 
+## Regras de formulário (Gustavo, 13/12/2026)
+Valem para toda tela nova:
+1. **Formatação em todos os campos** com formato conhecido, enquanto a pessoa digita: celular `(11) 98765-4321`, CEP `01001-000`, UF em maiúsculas, dinheiro `R$ 200,00` (digitado da direita para a esquerda), CPF e datas quando existirem. Use `.mask(_:_:)` (Views/Masks.swift); campo "e-mail ou celular" usa `.emailOrPhone`.
+2. **Conteúdo encostado embaixo**: telas de entrada, cadastro e formulários próprios usam `BottomAnchoredScroll`, com título, campos e botão perto do polegar. Telas em `Form` do sistema (endereço, conta) seguem o padrão do iOS.
+3. **Código de verificação em 6 caixinhas** (`OTPField`), com `textContentType(.oneTimeCode)`: o iOS sugere o código do SMS ou do e-mail em cima do teclado e, ao completar os 6 dígitos, a tela avança sozinha.
+
 ## Checklist antes de cada lote
 - [ ] Texto comum ≥ 4,5:1 em claro e escuro; ícones com significado ≥ 3:1
 - [ ] Alvos de toque ≥ 44×44 pt e feedback ao tocar (estilos nativos de botão)
@@ -43,3 +62,6 @@ Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cart
 - [ ] Navegação com `NavigationStack` + `navigationDestination`; listas com `List`
 - [ ] Respeitar Reduzir Movimento em animações
 - [ ] Conteúdo não fica atrás da tab bar ou de barras fixas
+
+## Ícones
+- Phosphor Icons (MIT) em `Assets.xcassets/Phosphor`, via `PhIcon` e `Label(_:ph:)` (Views/PhosphorIcon.swift). Ícones 3D das categorias continuam.

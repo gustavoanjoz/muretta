@@ -11,7 +11,7 @@ struct OrdersView: View {
             Group {
                 if orders.orders.isEmpty {
                     ContentUnavailableView {
-                        Label("Nenhum pedido ainda", systemImage: "shippingbox")
+                        Label("Nenhum pedido ainda", ph: "shippingbox", size: 56)
                     } description: {
                         Text("Seus pedidos aparecem aqui para você acompanhar a entrega.")
                     } actions: {
@@ -45,17 +45,13 @@ private struct OrderRow: View {
     var body: some View {
         NavigationLink(value: order.id) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: order.status.symbol)
-                    .font(.title3)
-                    .foregroundStyle(order.status.isFinished ? Color.secondary : Color.brand)
-                    .frame(width: 32)
-                    .accessibilityHidden(true)
+                IconBadge(symbol: order.status.symbol, tone: order.status.tone)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Pedido #\(order.number)")
                         .font(.inter(.headline, .semibold))
                     Text(order.status.title)
                         .font(.inter(.subheadline))
-                        .foregroundStyle(order.status.isFinished ? Color.secondary : Color.brandText)
+                        .foregroundStyle(order.status.tone == .brand ? Color.brandText : order.status.tone)
                     Text("\(order.itemCount) \(order.itemCount == 1 ? "item" : "itens") · \(Money.format(cents: order.totalCents))")
                         .font(.inter(.footnote))
                         .foregroundStyle(.secondary)

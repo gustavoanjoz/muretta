@@ -11,7 +11,7 @@ struct CartView: View {
             Group {
                 if cart.isEmpty {
                     ContentUnavailableView {
-                        Label("Carrinho vazio", systemImage: "cart")
+                        Label("Carrinho vazio", ph: "cart", size: 56)
                     } description: {
                         Text("Adicione produtos pelo Início ou pela Busca.")
                     }
@@ -40,11 +40,11 @@ struct CartView: View {
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Label("Faltam \(Money.format(cents: cart.missingForFreeDeliveryCents)) para o frete grátis",
-                              systemImage: "shippingbox")
+                              ph: "shippingbox")
                             .font(.inter(.subheadline))
                         if let freeFrom = cart.pricing.freeFromCents, freeFrom > 0 {
                             ProgressView(value: Double(min(cart.subtotalCents, freeFrom)), total: Double(freeFrom))
-                                .tint(Color.brand)
+                                .tint(Color.success)
                                 .accessibilityHidden(true)
                         }
                     }

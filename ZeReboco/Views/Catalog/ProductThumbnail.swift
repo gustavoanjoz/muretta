@@ -41,12 +41,11 @@ struct ProductThumbnail: View {
 
     private var symbolTile: some View {
         shape
-            .fill(Color.brand.opacity(0.12))
+            .fill(Color(.tertiarySystemFill))
             .frame(width: size, height: size)
             .overlay {
-                Image(systemName: symbol)
-                    .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(Color.brand)
+                PhIcon(symbol, size: size * 0.42)
+                    .foregroundStyle(.secondary)
             }
     }
 }
