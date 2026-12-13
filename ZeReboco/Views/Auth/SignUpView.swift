@@ -63,7 +63,7 @@ struct SignUpView: View {
             }
             .padding(Spacing.md)
         }
-        .background { AppBackground() }
+        .background(Color.canvas)
         .navigationTitle("Criar conta")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

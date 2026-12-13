@@ -17,8 +17,8 @@ struct SocialLoginButtons: View {
                 }
                 .font(.inter(.body, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .foregroundStyle(Color(.systemBackground))
-                .background(Color.primary, in: Capsule())
+                .foregroundStyle(.primary)
+                .background(Color.surface, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -33,7 +33,6 @@ struct SocialLoginButtons: View {
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(.primary)
                 .background(Color.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color(.separator)))
             }
             .buttonStyle(.plain)
         }

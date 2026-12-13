@@ -27,6 +27,11 @@ Pedido do Gustavo em 13/12/2026: mesmo jeito de app de banco moderno, com bem me
 - **Cartões** neutros com cantos de 20 pt (`.card()`); ícones de lista dentro de círculos suaves (`IconBadge`); atalhos da Início em círculos com rótulo embaixo.
 - Não copiar marca, ícones ou imagens do Revolut: só o conceito.
 
+### O que vimos nas telas reais (Refero e App Store, 13/12/2026)
+- **Abertura**: fundo escuro com imagem/gradiente, frases enormes em maiúsculas, barrinhas de progresso no topo (tipo stories) e dois botões lado a lado embaixo: "Entrar" (pílula escura translúcida) e "Criar conta" (pílula branca). No app: `OnboardingView`.
+- **Entrar**: título grande à esquerda ("Que bom ver você"), subtítulo cinza, campos cinza preenchidos sem borda, link de ajuda na cor de acento, botão principal em pílula (apagado quando desabilitado), divisor "ou" e, embaixo, pílulas brancas iguais para os outros jeitos de entrar (Google, Apple). Fundo cinza claro liso, sem gradiente.
+- **Início**: o número principal (saldo) enorme e centralizado sobre o fundo com gradiente, centavos menores; pílula translúcida embaixo para trocar de conta; atalhos em círculos; cartões translúcidos e blocos pequenos com ícone em círculo. No app: prazo de entrega enorme no topo, pílula do endereço, atalhos em círculos e `PriceText` com centavos menores.
+
 ## Liquid Glass (iOS 26)
 - Compilado com o Xcode 26: barras de navegação, abas, toolbars e sheets já ficam de vidro sozinhos.
 - Helpers em `Views/BrandButtonStyle.swift`, com fallback para iOS 18: `brandProminentButton()` (vidro proeminente laranja), `glassCapsule()`, `brandGlassCard()`, `bottomBarBackground()` (sem fundo no iOS 26) e `minimizeTabBarOnScroll()`.

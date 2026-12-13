@@ -18,8 +18,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    addressBar
-                    deliveryBanner
+                    hero
                     quickActions
                     if let error = catalog.errorMessage {
                         Label(error, ph: "exclamationmark.triangle")
@@ -41,28 +40,62 @@ struct HomeView: View {
         }
     }
 
-    /// Cartão de entrega: neutro, com o laranja só no ícone (regra 60-30-10).
-    private var deliveryBanner: some View {
-        HStack(spacing: Spacing.md) {
-            IconBadge(symbol: "bolt.car.fill", tone: .brand, size: 48)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Entrega em \(catalog.pricing.eta)")
-                    .font(.brand(.title3, .extraBold))
-                TimelineView(.periodic(from: .now, by: 60)) { context in
-                    if let promised = promisedTime(from: context.date) {
-                        Text("Pedindo agora, chega até \(promised.formatted(date: .omitted, time: .shortened))")
-                            .font(.inter(.subheadline, .medium))
-                    }
+    /// Topo no estilo dos apps de banco: o prazo em número grande, centralizado, sobre o gradiente,
+    /// com o endereço numa pílula para trocar (como o seletor de contas).
+    private var hero: some View {
+        VStack(spacing: Spacing.sm) {
+            Button {
+                isChoosingAddress = true
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    PhIcon(account.selectedAddress?.symbol ?? "location.fill", size: 16)
+                    Text(account.selectedAddress?.firstLine ?? "Escolha o endereço")
+                        .lineLimit(1)
+                    PhIcon("chevron.down", size: 12)
                 }
-                Text(bannerSubtitle)
-                    .font(.inter(.footnote))
-                    .foregroundStyle(catalog.pricing.freeFromCents != nil ? Color.success : Color.secondary)
+                .font(.inter(.subheadline, .semibold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(.ultraThinMaterial, in: Capsule())
             }
-            Spacer(minLength: 0)
+            .buttonStyle(.plain)
+            .accessibilityHint("Toque para trocar o endereço de entrega")
+
+            Text("Entrega em")
+                .font(.inter(.subheadline, .medium))
+                .foregroundStyle(.secondary)
+                .padding(.top, Spacing.sm)
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(etaParts.number)
+                    .font(.custom(AppFonts.Brand.extraBold.rawValue, size: 52, relativeTo: .largeTitle))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Text(etaParts.unit)
+                    .font(.brand(.title3, .bold))
+            }
+            .padding(.vertical, Spacing.xs)
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                if let promised = promisedTime(from: context.date) {
+                    Text("Pedindo agora, chega até \(promised.formatted(date: .omitted, time: .shortened))")
+                        .font(.inter(.subheadline, .medium))
+                }
+            }
+            Text(bannerSubtitle)
+                .font(.inter(.footnote, .medium))
+                .foregroundStyle(catalog.pricing.freeFromCents != nil ? Color.success : Color.secondary)
         }
-        .card()
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.md)
-        .accessibilityElement(children: .combine)
+        .padding(.top, Spacing.sm)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// "20–35 min" → ("20–35", "min").
+    private var etaParts: (number: String, unit: String) {
+        let eta = catalog.pricing.eta
+        guard let space = eta.lastIndex(of: " ") else { return (eta, "") }
+        return (String(eta[..<space]), String(eta[eta.index(after: space)...]))
     }
 
     /// Atalhos em círculos, no estilo dos apps de banco: buscar, pedidos, carrinho e endereço.
@@ -91,36 +124,6 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
-    }
-
-    /// Barra "Entregar em": endereço escolhido, com toque para trocar.
-    private var addressBar: some View {
-        Button {
-            isChoosingAddress = true
-        } label: {
-            HStack(spacing: Spacing.sm) {
-                PhIcon(account.selectedAddress?.symbol ?? "location.fill")
-                    .foregroundStyle(.primary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Entregar em")
-                        .font(.inter(.caption))
-                        .foregroundStyle(.secondary)
-                    Text(account.selectedAddress?.firstLine ?? "Escolha o endereço de entrega")
-                        .font(.inter(.subheadline, .semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                }
-                PhIcon("chevron.down", size: 12)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, Spacing.md)
-        .accessibilityHint("Toque para trocar o endereço")
     }
 
     /// Horário prometido: agora + o maior tempo da faixa de entrega ("20–35 min" → 35).
