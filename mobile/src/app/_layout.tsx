@@ -11,10 +11,6 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
-
   // Sem as fontes a tela piscaria com a fonte do sistema; a abertura fica até elas carregarem.
   if (!fontsLoaded && !fontError) return null;
 
@@ -27,6 +23,12 @@ export default function RootLayout() {
 
 function RootStack() {
   const { colors, scheme } = useTheme();
+
+  // Só some com a abertura quando fontes e tema já estão prontos (este componente só monta depois).
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

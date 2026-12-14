@@ -30,10 +30,11 @@ export const brandFamily: Record<BrandWeight, string> = {
 };
 
 /**
- * Escala de texto baseada nos estilos do iOS (Dynamic Type no tamanho padrão).
+ * Escala de texto. Os nomes seguem os estilos do iOS (Dynamic Type no tamanho padrão);
+ * no Android cada um vira o estilo equivalente da escala tipográfica do M3.
  * O sistema aumenta tudo junto quando a pessoa escolhe letra maior (allowFontScaling).
  */
-export const TextSizes = {
+const iosSizes = {
   largeTitle: { fontSize: 34, lineHeight: 41 },
   title: { fontSize: 28, lineHeight: 34 },
   title2: { fontSize: 22, lineHeight: 28 },
@@ -45,6 +46,22 @@ export const TextSizes = {
   footnote: { fontSize: 13, lineHeight: 18 },
   caption: { fontSize: 12, lineHeight: 16 },
   caption2: { fontSize: 11, lineHeight: 13 },
-} as const;
+};
 
-export type TextSize = keyof typeof TextSizes;
+const androidSizes: typeof iosSizes = {
+  largeTitle: { fontSize: 32, lineHeight: 40 }, // headlineLarge
+  title: { fontSize: 28, lineHeight: 36 }, // headlineMedium
+  title2: { fontSize: 24, lineHeight: 32 }, // headlineSmall
+  title3: { fontSize: 22, lineHeight: 28 }, // titleLarge
+  headline: { fontSize: 16, lineHeight: 24 }, // titleMedium
+  body: { fontSize: 16, lineHeight: 24 }, // bodyLarge
+  callout: { fontSize: 16, lineHeight: 24 }, // bodyLarge
+  subheadline: { fontSize: 14, lineHeight: 20 }, // bodyMedium
+  footnote: { fontSize: 12, lineHeight: 16 }, // bodySmall
+  caption: { fontSize: 12, lineHeight: 16 }, // labelMedium
+  caption2: { fontSize: 11, lineHeight: 16 }, // labelSmall
+};
+
+export const TextSizes = process.env.EXPO_OS === 'android' ? androidSizes : iosSizes;
+
+export type TextSize = keyof typeof iosSizes;

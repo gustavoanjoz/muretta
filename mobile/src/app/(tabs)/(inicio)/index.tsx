@@ -1,5 +1,5 @@
 import { Link, Stack } from 'expo-router';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBackground } from '../../../components/AppBackground';
@@ -7,6 +7,7 @@ import { AppText } from '../../../components/AppText';
 import { Card } from '../../../components/Card';
 import { CategoryIcon } from '../../../components/CategoryIcon';
 import { CaretDownIcon, MapPinIcon, SquaresFourIcon, UserIcon } from '../../../components/icons';
+import { Touchable } from '../../../components/Touchable';
 import { categories } from '../../../data/categories';
 import { MinTouch, Radius, Spacing, useTheme } from '../../../theme';
 
@@ -19,7 +20,11 @@ export default function HomeScreen() {
   const columns = fontScale > 1.5 ? 3 : 5;
   const gap = Spacing.sm;
   const cell = (width - Spacing.md * 2 - gap * (columns - 1)) / columns;
-  const pill = scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)';
+  // Cada coluna inclui o espaço entre os quadrados, para o nome usar essa largura também:
+  // "Ferramentas" não cabe só na largura do quadrado num celular de 360 dp e quebrava no meio da palavra.
+  const column = cell + gap;
+  const labelStyle = { alignSelf: 'stretch', textAlign: 'center', letterSpacing: -0.2 } as const;
+  const pill = process.env.EXPO_OS === 'android' ? colors.field : scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)';
 
   return (
     <View style={{ flex: 1 }}>
@@ -31,12 +36,11 @@ export default function HomeScreen() {
           <AppText font="brand" weight="extrabold" size="title2" accessibilityRole="header" accessibilityLabel="Zé Reboco">
             ZB
           </AppText>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Entregar em: endereço não escolhido"
-            accessibilityHint="O endereço de entrega chega no lote de conta e endereço"
-            style={{ flex: 1, alignItems: 'center' }}>
+          {/* Endereço: a escolha chega no lote de conta e endereço; por ora só mostra o estado. */}
+          <View style={{ flex: 1, alignItems: 'center' }}>
             <View
+              accessible
+              accessibilityLabel="Entregar em: endereço não escolhido"
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -48,26 +52,27 @@ export default function HomeScreen() {
                 maxWidth: '100%',
               }}>
               <MapPinIcon size={16} weight="fill" color={colors.text} />
-              <AppText size="subheadline" weight="semibold" numberOfLines={1}>
+              <AppText size="subheadline" weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
                 Escolha o endereço
               </AppText>
               <CaretDownIcon size={12} weight="bold" color={colors.text} />
             </View>
-          </Pressable>
+          </View>
           <Link href="/conta" asChild>
-            <Pressable
+            <Touchable
               accessibilityRole="button"
               accessibilityLabel="Sua conta"
               style={{
                 width: MinTouch,
                 height: MinTouch,
                 borderRadius: MinTouch / 2,
+                overflow: 'hidden',
                 backgroundColor: pill,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
               <UserIcon size={20} weight="bold" color={colors.text} />
-            </Pressable>
+            </Touchable>
           </Link>
         </View>
 
@@ -89,16 +94,16 @@ export default function HomeScreen() {
           <AppText font="brand" size="title3" style={{ paddingHorizontal: Spacing.md }} accessibilityRole="header">
             Categorias
           </AppText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: gap, rowGap: Spacing.lg, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.lg, paddingHorizontal: Spacing.md - gap / 2, paddingTop: Spacing.sm }}>
             {categories.map((category) => (
-              <View key={category.id} accessible accessibilityRole="button" accessibilityLabel={category.name} style={{ width: cell, alignItems: 'center', gap: Spacing.xs }}>
+              <View key={category.id} accessible accessibilityLabel={category.name} style={{ width: column, alignItems: 'center', gap: Spacing.xs }}>
                 <CategoryIcon category={category} size={cell} overflows />
-                <AppText size="caption" weight="medium" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={{ textAlign: 'center' }}>
+                <AppText size="caption2" weight="medium" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={labelStyle}>
                   {category.name}
                 </AppText>
               </View>
             ))}
-            <View accessible accessibilityRole="button" accessibilityLabel="Todas as categorias" style={{ width: cell, alignItems: 'center', gap: Spacing.xs }}>
+            <View accessible accessibilityLabel="Todas as categorias" style={{ width: column, alignItems: 'center', gap: Spacing.xs }}>
               <View
                 style={{
                   width: cell,
@@ -111,7 +116,7 @@ export default function HomeScreen() {
                 }}>
                 <SquaresFourIcon size={cell * 0.42} weight="fill" color={colors.textSecondary} />
               </View>
-              <AppText size="caption" weight="medium" style={{ textAlign: 'center' }}>
+              <AppText size="caption2" weight="medium" style={labelStyle}>
                 Todas
               </AppText>
             </View>

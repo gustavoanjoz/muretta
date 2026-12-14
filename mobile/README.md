@@ -26,7 +26,7 @@ gerado na nuvem, não pelo Expo Go.
 ## Decisões do lote 1
 
 - Expo SDK 58 + expo-router (rotas em `src/app`), TypeScript.
-- Abas nativas (`expo-router/unstable-native-tabs`): Liquid Glass no iOS 26, barra Material 3 no Android.
+- Abas nativas (`expo-router/unstable-native-tabs`): Liquid Glass no iOS 26, barra de navegação do M3 no Android.
   Início, Carrinho, Pedidos e Busca (a Busca tem papel de busca: fica separada no iOS 26).
 - Conta fica fora das abas, aberta pelo botão de usuário no topo da Início (igual ao SwiftUI).
 - Tema: segue o celular, com escolha em Conta > Aparência (Automático/Claro/Escuro), guardada no aparelho
@@ -40,6 +40,22 @@ gerado na nuvem, não pelo Expo Go.
 - Identificadores: Android `com.zereboco.app`; iOS `com.zereboco.app.rn`, para conviver com o app SwiftUI
   no mesmo iPhone.
 - Ícone do app provisório: "ZB" branco em Bricolage sobre o laranja.
+
+## Android: Material Design 3 (pedido do Gustavo, 14/12/2026)
+
+No Android o app segue o **Material Design 3 comum** (o M3 Expressive só se algum caso pedir).
+O iPhone continua no padrão da Apple. A diferença fica no tema, não nas telas:
+
+- Cores (`src/theme/colors.ts`): superfícies do esquema Neutral do Material Color Utilities com a
+  semente #FF4500 (quase cinza, mantém o 60-30-10); `brandText` = primary do esquema Fidelity (#AD2C00
+  claro / #FFB5A0 escuro). Sem o gradiente de fundo, que não é do M3.
+- Barra de navegação M3: fundo surfaceContainer, indicador em pílula laranja bem claro, ícone de
+  contorno quando a aba não está selecionada e cheio quando está, rótulos sempre visíveis.
+- Tipografia: os mesmos nomes de estilo viram a escala do M3 (bodyLarge 16/24, titleLarge 22/28...),
+  com as fontes da marca. Título da barra no tamanho titleLarge, alinhado à esquerda.
+- Formas: cartão 12 dp, quadrados de categoria 16 dp, busca e chips em pílula. Toque mínimo 48 dp.
+- Busca: barra de busca do M3 (pílula de 56 dp) em vez do campo da barra do iOS.
+- Toque: ripple do Android em tudo que é tocável (`Touchable`).
 
 ## Próximos lotes
 

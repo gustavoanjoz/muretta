@@ -14,4 +14,5 @@ export { ShoppingCartIcon } from 'phosphor-react-native/src/icons/ShoppingCart';
 export { SquaresFourIcon } from 'phosphor-react-native/src/icons/SquaresFour';
 export { StorefrontIcon } from 'phosphor-react-native/src/icons/Storefront';
 export { UserIcon } from 'phosphor-react-native/src/icons/User';
+export { XIcon } from 'phosphor-react-native/src/icons/X';
 export type { Icon, IconProps } from 'phosphor-react-native';

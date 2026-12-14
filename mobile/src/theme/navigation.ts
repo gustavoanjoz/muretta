@@ -13,7 +13,8 @@ export function stackScreenOptions(colors: Palette): NativeStackNavigationOption
     headerBlurEffect: 'systemChromeMaterial',
     headerStyle: process.env.EXPO_OS === 'ios' ? undefined : { backgroundColor: colors.canvas },
     headerTintColor: colors.text,
-    headerTitleStyle: { fontFamily: brandFamily.bold, color: colors.text },
+    // Android: título no tamanho titleLarge do M3 (22), alinhado à esquerda (padrão do Android).
+    headerTitleStyle: { fontFamily: brandFamily.bold, color: colors.text, ...(process.env.EXPO_OS === 'android' ? { fontSize: 22 } : null) },
     headerLargeTitleStyle: { fontFamily: brandFamily.extrabold, color: colors.text },
     headerBackButtonDisplayMode: 'minimal',
     headerBackTitleStyle: { fontFamily: interFamily.regular },

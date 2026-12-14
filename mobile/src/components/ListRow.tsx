@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MinTouch, Spacing, useTheme } from '../theme';
 import { AppText } from './AppText';
 import { CaretRightIcon, type Icon } from './icons';
 import { IconBadge } from './IconBadge';
+import { Touchable } from './Touchable';
 
 type Props = {
   title: string;
@@ -12,28 +13,27 @@ type Props = {
   icon?: Icon;
   accent?: boolean;
   onPress?: () => void;
-  /** Elemento à direita no lugar da setinha (ex.: marca de seleção). */
+  /** Elemento à direita no lugar da setinha (ex.: marca de seleção). Sem onPress, a linha não mostra seta. */
   trailing?: ReactNode;
   showsSeparator?: boolean;
 };
 
 /** Linha de menu: ícone em círculo + título + detalhe à direita + seta. */
 export function ListRow({ title, detail, icon, accent, onPress, trailing, showsSeparator }: Props) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
-    <Pressable
+    <Touchable
       onPress={onPress}
-      accessibilityRole="button"
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={detail ? `${title}, ${detail}` : title}
-      android_ripple={{ color: scheme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' }}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.md,
-        minHeight: MinTouch + 12,
+        minHeight: MinTouch + 8,
         paddingHorizontal: Spacing.md,
-        opacity: pressed && process.env.EXPO_OS === 'ios' ? 0.6 : 1,
-      })}>
+      }}>
       {icon ? <IconBadge icon={icon} accent={accent} /> : null}
       <View
         style={{
@@ -49,8 +49,8 @@ export function ListRow({ title, detail, icon, accent, onPress, trailing, showsS
           {title}
         </AppText>
         {detail ? <AppText tone="secondary">{detail}</AppText> : null}
-        {trailing !== undefined ? trailing : <CaretRightIcon size={16} weight="bold" color={colors.textTertiary} />}
+        {trailing !== undefined ? trailing : onPress ? <CaretRightIcon size={16} weight="bold" color={colors.textTertiary} /> : null}
       </View>
-    </Pressable>
+    </Touchable>
   );
 }

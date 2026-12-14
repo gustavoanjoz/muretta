@@ -49,6 +49,10 @@ jobs:
       - name: Conferir tipos
         run: npx tsc --noEmit
 
+      - name: Expo Doctor (dependências e configuração)
+        run: npx -y expo-doctor
+        continue-on-error: true
+
       - name: Gerar projeto Android (Expo prebuild)
         run: npx expo prebuild --platform android --no-install
         env:
