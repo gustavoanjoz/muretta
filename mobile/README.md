@@ -99,7 +99,29 @@ O iPhone continua no padrão da Apple. A diferença fica no tema, não nas telas
 - Componentes de formulário em `src/components/Form.tsx` (seções, escolha única com rádio M3 no
   Android, interruptor, campo com máscara, barra fixa embaixo que respeita a barra de abas).
 
-## Próximos lotes
+## Lote 5: conta e entrada
 
-5. Conta: entrar (código no e-mail, senha, Google), cadastro, Seus dados, foto, servidor
-6. Minha loja (lojista)
+- Abertura no primeiro uso (`/abertura`, como o OnboardingView) e depois o endereço no mapa, uma vez só.
+- "Continuar com" (`/entrar`): e-mail ou celular → o servidor diz se existe conta com senha
+  (`/v1/auth/lookup`) → senha (`/v1/auth/password/login`) ou cadastro (`/cadastro`: código no e-mail
+  em 6 caixas com preenchimento automático, nome, outro contato e senha em `/v1/auth/password/set`).
+- Diferença do SwiftUI: sem contas guardadas só no aparelho, porque o servidor já tem senha. O teste
+  "admin / 123456" entra na conta admin@example.com do servidor (`src/lib/contact.ts`, apagar antes de
+  clientes).
+- Apple e Google mostram "Em breve": Apple exige conta paga; o Google precisa de clientes OAuth para o
+  Android (SHA-1 da chave) e para o bundle com.zereboco.app.rn, e a API aceitar esses ids.
+- Conta: foto (galeria/câmera, 512 px JPEG, `PUT /v1/me/avatar`), Seus dados (`PATCH /v1/me` ao sair),
+  Endereços, Aparência, Servidor (opções prontas + outro endereço; trocar de servidor sai da conta),
+  Sobre, Sair. Abas com contador (carrinho e pedidos em andamento). Início: barra "Entregar em" e o
+  catálogo recarrega pelo ponto do endereço escolhido.
+
+## Lote 6: Minha loja (lojista)
+
+- Aparece na Conta quando `GET /v1/me` diz `role` merchant/admin. Lista com a próxima ação de cada
+  pedido (atualiza a cada 15 s), detalhe com itens, endereço, pagamento, recusar/cancelar, e abrir ou
+  fechar a loja. Conta de teste: lojista@example.com.
+
+## Próximos passos
+
+- Login com Google de verdade no Android e no iPhone RN (precisa de ação no Google Cloud).
+- Testar tudo no emulador e no iPhone e ajustar.

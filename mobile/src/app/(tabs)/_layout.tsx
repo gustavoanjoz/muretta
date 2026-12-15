@@ -1,6 +1,9 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import type { ImageSourcePropType } from 'react-native';
 
+import { cartCount, useCart } from '../../state/cart';
+import { isFinished } from '../../state/delivery';
+import { useOrders } from '../../state/orders';
 import { interFamily, useTheme } from '../../theme';
 
 const isAndroid = process.env.EXPO_OS === 'android';
@@ -27,6 +30,8 @@ const icons = {
  */
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const inCart = useCart((s) => cartCount(s.items));
+  const active = useOrders((s) => s.orders.filter((o) => !isFinished(o.status)).length);
   const selectedIcon = isAndroid ? colors.navSelectedIcon : colors.brandText;
   return (
     <NativeTabs
@@ -49,10 +54,12 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="carrinho">
         <NativeTabs.Trigger.Label>Carrinho</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={icons.cart} renderingMode="template" />
+        {inCart > 0 ? <NativeTabs.Trigger.Badge>{String(inCart)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="pedidos">
         <NativeTabs.Trigger.Label>Pedidos</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={icons.orders} renderingMode="template" />
+        {active > 0 ? <NativeTabs.Trigger.Badge>{String(active)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       {/* No iOS 26 a aba de busca fica separada, à direita da barra de vidro. */}
       <NativeTabs.Trigger name="busca" role="search">

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link, Stack, useRouter } from 'expo-router';
+import { Link, Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,9 @@ import { Touchable } from '../../../components/Touchable';
 import { homeProjects } from '../../../data/home';
 import { formatMoney } from '../../../lib/money';
 import { useOrders } from '../../../state/orders';
+import { addressFirstLine, useAccount, useSelectedAddress } from '../../../state/account';
+import { useOnboarding } from '../../../state/onboarding';
+import { UserAvatar } from '../../../components/UserAvatar';
 import { useCatalog } from '../../../state/catalog';
 import type { Product } from '../../../state/models';
 import { snackbar } from '../../../state/snackbar';
@@ -32,10 +35,25 @@ export default function HomeScreen() {
   const catalog = useCatalog();
   const [refreshing, setRefreshing] = useState(false);
 
+  // Depois da abertura, pede o endereço uma vez (como no SwiftUI).
+  useFocusEffect(
+    useCallback(() => {
+      const { askedLogin, askedAddress, mark } = useOnboarding.getState();
+      if (askedLogin && !askedAddress && !useAccount.getState().addresses.length) {
+        mark('askedAddress');
+        router.push({ pathname: '/conta/endereco', params: { primeiro: '1' } });
+      }
+    }, [router]),
+  );
+
+  // Recarrega lojas e catálogo quando muda o endereço de entrega (ponto no mapa).
+  const address = useSelectedAddress();
+  const pointKey = address?.lat !== undefined && address.lng !== undefined ? `${address.lat.toFixed(4)},${address.lng.toFixed(4)}` : '';
   useEffect(() => {
-    if (!catalog.store && !catalog.isLoading) catalog.load();
+    if (address?.lat !== undefined && address.lng !== undefined) void useCatalog.getState().load({ lat: address.lat, lng: address.lng });
+    else if (!catalog.store && !catalog.isLoading) void catalog.load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pointKey]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -116,25 +134,26 @@ export default function HomeScreen() {
             <AppText font="brand" weight="extrabold" size="title2" tone="onBrand" accessibilityRole="header" accessibilityLabel="Zé Reboco">
               ZB
             </AppText>
-            {/* Endereço: a escolha chega no lote de conta e endereço. */}
+            {/* Endereço de entrega: abre a escolha (ou o mapa, se ainda não há endereço). */}
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <View
-                accessible
-                accessibilityLabel="Entregar em: endereço não escolhido"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: MinTouch, paddingHorizontal: Spacing.md, borderRadius: Radius.pill, backgroundColor: pill, maxWidth: '100%' }}>
+              <Touchable
+                onPress={() => router.push(address ? '/conta/enderecos' : '/conta/endereco')}
+                accessibilityRole="button"
+                accessibilityLabel={address ? `Entregar em ${address.label}, ${addressFirstLine(address)}. Trocar endereço` : 'Escolher o endereço de entrega'}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: MinTouch, paddingHorizontal: Spacing.md, borderRadius: Radius.pill, overflow: 'hidden', backgroundColor: pill, maxWidth: '100%' }}>
                 <MapPinIcon size={16} weight="fill" color="#FFFFFF" />
                 <AppText size="subheadline" weight="semibold" tone="onBrand" numberOfLines={1} style={{ flexShrink: 1 }}>
-                  Escolha o endereço
+                  {address ? addressFirstLine(address) : 'Escolha o endereço'}
                 </AppText>
                 <CaretDownIcon size={12} weight="bold" color="#FFFFFF" />
-              </View>
+              </Touchable>
             </View>
             <Link href="/conta" asChild>
               <Touchable
                 accessibilityRole="button"
                 accessibilityLabel="Sua conta"
                 style={{ width: MinTouch, height: MinTouch, borderRadius: MinTouch / 2, overflow: 'hidden', backgroundColor: pill, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' }}>
-                <UserIcon size={20} weight="bold" color="#FFFFFF" />
+                <UserAvatar size={MinTouch - 3} onBrand />
               </Touchable>
             </Link>
           </View>

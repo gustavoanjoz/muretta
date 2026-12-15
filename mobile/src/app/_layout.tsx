@@ -1,12 +1,15 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { SnackbarHost } from '../components/SnackbarHost';
+import { useBackend } from '../state/backend';
+import { useOnboarding, whenHydrated } from '../state/onboarding';
 import { resumeOrders, useOrders } from '../state/orders';
+import { refreshMe } from '../state/session';
 import { fontAssets, stackScreenOptions, ThemeProvider, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -31,6 +34,21 @@ function RootStack() {
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
+
+  // Primeiro uso: abertura com "Entrar" e "Criar conta" (uma vez, dá para pular).
+  const router = useRouter();
+  useEffect(
+    () =>
+      whenHydrated([useBackend, useOnboarding], () => {
+        const { askedLogin, mark } = useOnboarding.getState();
+        if (!askedLogin && !useBackend.getState().token) {
+          mark('askedLogin');
+          setTimeout(() => router.push('/abertura'), 50);
+        } else if (!askedLogin) mark('askedLogin');
+        if (useBackend.getState().token) void refreshMe();
+      }),
+    [router],
+  );
 
   // Pedidos em andamento: atualiza o status e reconecta o acompanhamento ao abrir e ao voltar para o app.
   useEffect(() => {
@@ -61,6 +79,16 @@ function RootStack() {
         <Stack.Screen name="checkout" options={{ presentation: 'modal', headerLargeTitle: false }} />
         <Stack.Screen name="problema/[id]" options={{ presentation: 'modal', headerLargeTitle: false }} />
         <Stack.Screen name="conta/enderecos" options={{ headerLargeTitle: false }} />
+        <Stack.Screen name="conta/dados" options={{ title: 'Seus dados', headerLargeTitle: false }} />
+        <Stack.Screen name="conta/servidor" options={{ title: 'Servidor', headerLargeTitle: false }} />
+        <Stack.Screen name="conta/sobre" options={{ title: 'Sobre o app', headerLargeTitle: false }} />
+        {/* Entrada: abertura em tela cheia; entrar e cadastro como folha por cima. */}
+        <Stack.Screen name="abertura" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        <Stack.Screen name="entrar" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="cadastro" options={{ presentation: 'modal' }} />
+        {/* Lojista */}
+        <Stack.Screen name="loja-painel/index" options={{ title: 'Minha loja' }} />
+        <Stack.Screen name="loja-painel/[id]" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="conta/endereco" options={{ presentation: 'fullScreenModal', headerLargeTitle: false }} />
       </Stack>
       <SnackbarHost />
