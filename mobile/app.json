@@ -31,10 +31,20 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "backgroundColor": "#F2F2F7",
-          "dark": { "backgroundColor": "#000000" }
+          "dark": {
+            "backgroundColor": "#000000"
+          }
         }
       ],
-      "expo-system-ui"
+      "expo-system-ui",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O Zé Reboco usa a câmera para buscar produtos por foto. A foto não sai do seu celular.",
+          "photosPermission": "O Zé Reboco abre suas fotos para buscar produtos por imagem. A foto não sai do seu celular.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

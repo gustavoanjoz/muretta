@@ -43,6 +43,7 @@ function RootStack() {
         <Stack.Screen name="categoria/[id]" />
         <Stack.Screen name="produto/[id]" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="loja/[id]" options={{ headerLargeTitle: false }} />
+        <Stack.Screen name="busca-foto" options={{ presentation: 'modal', headerLargeTitle: false }} />
       </Stack>
       <SnackbarHost />
     </>

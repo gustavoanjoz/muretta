@@ -3,6 +3,7 @@
  * não levar os ~1.500 ícones da biblioteca para dentro do app.
  */
 export { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise';
+export { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 export { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
 export { CaretDownIcon } from 'phosphor-react-native/src/icons/CaretDown';
 export { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';

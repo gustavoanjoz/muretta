@@ -72,6 +72,15 @@ O iPhone continua no padrão da Apple. A diferença fica no tema, não nas telas
   cada aba como no SwiftUI. Fica igual no Android e no iPhone e evita repetir rotas em cada aba.
 - Sem catálogo de teste offline: o app usa sempre a API (sem servidor, mostra o erro).
 
+## Lote 3: Busca
+
+- Estilo Spotify como no SwiftUI: buscas populares, Em alta e categorias em cartões coloridos; campo
+  focado e vazio mostra sugestões e categorias; digitando, resultados.
+- Diferença: a busca usa o servidor (FTS5 com sinônimos do balcão, na loja da Início); sem servidor, cai
+  na busca local do catálogo carregado.
+- Busca por foto (`/busca-foto`): ML Kit no aparelho (`@react-native-ml-kit/image-labeling` e
+  `text-recognition`, grátis e offline), com o mesmo dicionário inglês → português do app SwiftUI.
+
 ## Próximos lotes
 
 1. Catálogo e produto (dados da API `https://ze-reboco-api.ze-reboco-api.workers.dev`)
