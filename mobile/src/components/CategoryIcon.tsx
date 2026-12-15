@@ -1,15 +1,17 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
-import type { Category } from '../data/categories';
+import { categoryImage } from '../data/categories';
+import { SquaresFourIcon } from './icons';
 import { Radius, useTheme } from '../theme';
 
 /**
  * Ilustração 3D da categoria sobre um quadrado neutro.
  * `overflows`: na Início o objeto sobe 16% e vaza só pela borda de cima (sem sombra).
  */
-export function CategoryIcon({ category, size = 64, overflows = false }: { category: Category; size?: number; overflows?: boolean }) {
+export function CategoryIcon({ categoryId, size = 64, overflows = false }: { categoryId: string; size?: number; overflows?: boolean }) {
   const { colors } = useTheme();
+  const image = categoryImage(categoryId);
   return (
     <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants">
       <View
@@ -35,8 +37,13 @@ export function CategoryIcon({ category, size = 64, overflows = false }: { categ
           alignItems: 'center',
           justifyContent: 'flex-end',
         }}>
+        {image === undefined ? (
+          <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+            <SquaresFourIcon size={size * 0.42} weight="fill" color={colors.textSecondary} />
+          </View>
+        ) : (
         <Image
-          source={category.image}
+          source={image}
           contentFit="contain"
           style={{
             width: size * 0.86,
@@ -45,6 +52,7 @@ export function CategoryIcon({ category, size = 64, overflows = false }: { categ
             transform: overflows ? [{ translateY: -size * 0.16 }] : undefined,
           }}
         />
+        )}
       </View>
     </View>
   );

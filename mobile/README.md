@@ -59,6 +59,19 @@ O iPhone continua no padrão da Apple. A diferença fica no tema, não nas telas
 - Busca: barra de busca do M3 (pílula de 56 dp) em vez do campo da barra do iOS.
 - Toque: ripple do Android em tudo que é tocável (`Touchable`).
 
+## Lote 2: catálogo (API)
+
+- `src/api`: cliente da API /v1 (snake_case ↔ camelCase, erros com as mensagens do app SwiftUI).
+- `src/state` (zustand): servidor e sessão, catálogo (loja mais próxima, categorias, produtos, lojas perto),
+  carrinho por loja (salvo no aparelho) e avisos (snack bar).
+- Início igual ao SwiftUI: banner laranja, carrossel de banners, categorias 2x5 + Todas, Para o seu projeto,
+  Destaques, Até R$ 20, Lojas perto de você (20 por vez, carregando ao rolar), puxar para atualizar.
+- Telas por cima das abas (pilha da raiz): Categorias, Categoria (busca dentro), Produto (quantidade,
+  adicionar, aviso de carrinho de outra loja), Loja (capa na cor dela, busca e filtros no servidor).
+- Decisão: produto, loja e categoria abrem por cima das abas (sem a barra de abas), em vez de dentro de
+  cada aba como no SwiftUI. Fica igual no Android e no iPhone e evita repetir rotas em cada aba.
+- Sem catálogo de teste offline: o app usa sempre a API (sem servidor, mostra o erro).
+
 ## Próximos lotes
 
 1. Catálogo e produto (dados da API `https://ze-reboco-api.ze-reboco-api.workers.dev`)

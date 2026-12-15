@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { AppText } from '../../../components/AppText';
-import { CategoryIcon } from '../../../components/CategoryIcon';
+import { CategoryBrowseGrid } from '../../../components/CategoryBrowseGrid';
 import { SearchBar } from '../../../components/SearchBar';
 import { categories } from '../../../data/categories';
-import { Radius, Spacing, useTheme } from '../../../theme';
+import { useCatalog } from '../../../state/catalog';
+import { Spacing, useTheme } from '../../../theme';
 
 const isAndroid = process.env.EXPO_OS === 'android';
 const placeholder = 'O que você precisa?';
@@ -18,9 +19,7 @@ const placeholder = 'O que você precisa?';
 export default function SearchScreen() {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
-  const { width } = useWindowDimensions();
-  // Duas colunas exatas (porcentagem + gap estourava a linha em algumas larguras).
-  const cardWidth = (width - Spacing.md * 2 - Spacing.sm) / 2;
+  const allCategories = useCatalog((s) => s.allCategories);
   return (
     <>
       <Stack.Screen
@@ -50,30 +49,7 @@ export default function SearchScreen() {
             <AppText font="brand" size="title3">
               Navegar por categorias
             </AppText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-              {categories.map((category) => (
-                <View
-                  key={category.id}
-                  accessible
-                  accessibilityLabel={category.name}
-                  style={{
-                    width: cardWidth,
-                    aspectRatio: 1.4,
-                    borderRadius: Radius.card,
-                    borderCurve: 'continuous',
-                    backgroundColor: colors.surface,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: Spacing.sm,
-                    padding: Spacing.sm,
-                  }}>
-                  <CategoryIcon category={category} size={72} />
-                  <AppText weight="semibold" size="subheadline" numberOfLines={1}>
-                    {category.name}
-                  </AppText>
-                </View>
-              ))}
-            </View>
+            <CategoryBrowseGrid categories={allCategories.length ? allCategories : categories} />
           </>
         )}
       </ScrollView>

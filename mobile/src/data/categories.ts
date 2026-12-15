@@ -4,7 +4,7 @@ export type Category = {
   image: number;
 };
 
-/** As 9 categorias do app (mesmos ids do backend e do app SwiftUI). */
+/** As 9 categorias do app com ícone 3D (mesmos ids do backend e do app SwiftUI). */
 export const categories: Category[] = [
   { id: 'ferramentas', name: 'Ferramentas', image: require('../../assets/categorias/ferramentas.png') },
   { id: 'eletrica', name: 'Elétrica', image: require('../../assets/categorias/eletrica.png') },
@@ -16,3 +16,10 @@ export const categories: Category[] = [
   { id: 'utilidades', name: 'Utilidades', image: require('../../assets/categorias/utilidades.png') },
   { id: 'jardim', name: 'Jardim', image: require('../../assets/categorias/jardim.png') },
 ];
+
+const images: Record<string, number> = Object.fromEntries(categories.map((c) => [c.id, c.image]));
+
+/** Ícone 3D da categoria vinda da API (undefined se for uma categoria nova sem ícone). */
+export function categoryImage(id: string): number | undefined {
+  return images[id];
+}
