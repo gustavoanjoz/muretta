@@ -3,8 +3,10 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { SnackbarHost } from '../components/SnackbarHost';
+import { resumeOrders, useOrders } from '../state/orders';
 import { fontAssets, stackScreenOptions, ThemeProvider, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -30,6 +32,17 @@ function RootStack() {
     SplashScreen.hideAsync();
   }, []);
 
+  // Pedidos em andamento: atualiza o status e reconecta o acompanhamento ao abrir e ao voltar para o app.
+  useEffect(() => {
+    const run = () => void resumeOrders();
+    const unsubscribe = useOrders.persist.hasHydrated() ? (run(), undefined) : useOrders.persist.onFinishHydration(run);
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && run());
+    return () => {
+      unsubscribe?.();
+      subscription.remove();
+    };
+  }, []);
+
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -44,6 +57,11 @@ function RootStack() {
         <Stack.Screen name="produto/[id]" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="loja/[id]" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="busca-foto" options={{ presentation: 'modal', headerLargeTitle: false }} />
+        {/* Pedido: finalizar e reportar problema abrem como folha por cima. */}
+        <Stack.Screen name="checkout" options={{ presentation: 'modal', headerLargeTitle: false }} />
+        <Stack.Screen name="problema/[id]" options={{ presentation: 'modal', headerLargeTitle: false }} />
+        <Stack.Screen name="conta/enderecos" options={{ headerLargeTitle: false }} />
+        <Stack.Screen name="conta/endereco" options={{ presentation: 'fullScreenModal', headerLargeTitle: false }} />
       </Stack>
       <SnackbarHost />
     </>

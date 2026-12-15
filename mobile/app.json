@@ -44,6 +44,12 @@
           "photosPermission": "O Zé Reboco abre suas fotos para buscar produtos por imagem. A foto não sai do seu celular.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Zé Reboco usa sua localização para preencher o endereço de entrega e achar lojas perto de você."
+        }
       ]
     ],
     "experiments": {

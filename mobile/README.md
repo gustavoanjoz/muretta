@@ -81,9 +81,25 @@ O iPhone continua no padrão da Apple. A diferença fica no tema, não nas telas
 - Busca por foto (`/busca-foto`): ML Kit no aparelho (`@react-native-ml-kit/image-labeling` e
   `text-recognition`, grátis e offline), com o mesmo dicionário inglês → português do app SwiftUI.
 
+## Lote 4: carrinho, pedido e endereço
+
+- Carrinho (aba): uma loja por vez, barra de frete grátis, quantidade com lixeira no 1, pedido mínimo,
+  "Limpar" com confirmação. "Finalizar pedido" abre `/checkout` em folha.
+- Checkout igual ao SwiftUI: cotação do servidor (`POST /v1/orders/quote`) com "Chega até HH:MM",
+  veículo e problemas; substituição; pagamento na entrega com troco (máscara de dinheiro); resumo.
+  Precisa de conta (lote 5) e de endereço; o endereço sobe para `POST /v1/me/addresses` com lat/lng
+  do geocodificador do aparelho (expo-location, grátis).
+- Pedidos: lista (em andamento/anteriores), detalhe com linha do tempo, status ao vivo pelo WebSocket
+  `/v1/orders/:id/live` (Bearer no cabeçalho; se cair, consulta `GET /v1/orders/:id` a cada 15 s),
+  avaliação de 1 toque, "Reportar problema" (`/problema/[id]`) e "Cancelar pedido" enquanto a loja
+  não aceitou (a API permite; o SwiftUI ainda não tem). "Peça de novo" na Início.
+- Endereço em mapa de tela cheia com pino fixo (`/conta/endereco`): CEP pelo ViaCEP ou "Usar minha
+  localização". iPhone: Apple Maps (react-native-maps, sem chave). Android: OpenStreetMap (Leaflet numa
+  WebView), porque o Google Maps no Android exige chave com cobrança e o app é 100% gratuito.
+- Componentes de formulário em `src/components/Form.tsx` (seções, escolha única com rádio M3 no
+  Android, interruptor, campo com máscara, barra fixa embaixo que respeita a barra de abas).
+
 ## Próximos lotes
 
-1. Catálogo e produto (dados da API `https://ze-reboco-api.ze-reboco-api.workers.dev`)
-2. Busca
-3. Carrinho (um por loja) e pedido
-4. Conta, entrar e endereço
+5. Conta: entrar (código no e-mail, senha, Google), cadastro, Seus dados, foto, servidor
+6. Minha loja (lojista)

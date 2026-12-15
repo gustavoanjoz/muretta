@@ -14,6 +14,7 @@ import { StoreRow } from '../../../components/StoreRow';
 import { Touchable } from '../../../components/Touchable';
 import { homeProjects } from '../../../data/home';
 import { formatMoney } from '../../../lib/money';
+import { useOrders } from '../../../state/orders';
 import { useCatalog } from '../../../state/catalog';
 import type { Product } from '../../../state/models';
 import { snackbar } from '../../../state/snackbar';
@@ -76,6 +77,18 @@ export default function HomeScreen() {
     return catalog.products.filter((p) => !seen.has(p.categoryId) && seen.add(p.categoryId));
   }, [catalog.products]);
   const cheap = useMemo(() => catalog.products.filter((p) => p.priceCents <= 2000).sort((a, b) => a.priceCents - b.priceCents).slice(0, 12), [catalog.products]);
+  // "Peça de novo": produtos de pedidos já entregues que ainda estão no catálogo (mais recentes primeiro).
+  const orders = useOrders((s) => s.orders);
+  const reorder = useMemo(() => {
+    const available = new Map(catalog.products.map((p) => [p.id, p]));
+    const seen = new Set<string>();
+    return orders
+      .filter((o) => o.status === 'delivered')
+      .flatMap((o) => o.items)
+      .map((i) => available.get(i.product.id))
+      .filter((p): p is Product => !!p && !seen.has(p.id) && !!seen.add(p.id))
+      .slice(0, 10);
+  }, [orders, catalog.products]);
   const projects = homeProjects.filter((p) => catalog.categories.some((c) => c.id === p.categoryId));
 
   const pill = 'rgba(255,255,255,0.2)';
@@ -167,6 +180,8 @@ export default function HomeScreen() {
             </View>
           </View>
         ) : null}
+
+        {reorder.length ? <ProductCarousel title="Peça de novo" products={reorder} /> : null}
 
         {projects.length ? (
           <View style={{ gap: Spacing.md }}>
