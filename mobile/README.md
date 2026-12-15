@@ -21,7 +21,9 @@ gerado na nuvem, não pelo Expo Go.
   em `mobile/`. O arquivo fica no artefato `ZeReboco-android-apk` e na pré-release
   **android-teste** (aba Releases do repositório), para baixar direto pelo celular.
   Assinado com a chave de testes: instala no celular, não vai para a Play Store.
-- **iPhone**: virá num lote próximo (GitHub Actions no macOS + Sideloadly, como o app SwiftUI).
+- **iPhone**: `.github/workflows/ios-rn-build.yml` compila no Mac do GitHub (macos-26) e gera um `.ipa`
+  sem assinatura no artefato `ZeReboco-RN-ipa`. Instala com o Sideloadly e o Apple ID grátis (vale 7 dias),
+  igual ao app SwiftUI.
 
 ## Decisões do lote 1
 
