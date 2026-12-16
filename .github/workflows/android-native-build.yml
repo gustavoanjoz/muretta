@@ -179,6 +179,8 @@ jobs:
         if: always()
         working-directory: android
         run: |
+          # Se o gerador falhar, o motivo está no XML do teste.
+          find baselineprofile/build/outputs/androidTest-results -name '*.xml' -exec sh -c 'echo "==TESTE $1=="; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
           for f in $(find app/src/release/generated -name '*.txt' 2>/dev/null | sort); do
             echo "==PERFIL $f $(wc -l < "$f") linhas=="; cat "$f"; echo "==FIM PERFIL=="
           done
