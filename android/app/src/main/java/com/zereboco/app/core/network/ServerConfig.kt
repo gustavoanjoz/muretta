@@ -6,9 +6,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /** Servidores prontos (Conta > Servidor). O primeiro é o padrão. Iguais aos do app RN. */
-enum class Server(val title: String, val url: String) {
-    Nuvem("Nuvem (Cloudflare)", "https://ze-reboco-api.ze-reboco-api.workers.dev/"),
-    Emulador("Este PC (emulador Android)", "http://10.0.2.2:8787/"),
+enum class Server(val title: String, val shortTitle: String, val url: String) {
+    Nuvem("Nuvem (Cloudflare)", "Nuvem", "https://ze-reboco-api.ze-reboco-api.workers.dev/"),
+    Emulador("Este PC (emulador Android)", "Este PC", "http://10.0.2.2:8787/"),
     ;
 
     companion object {

@@ -1,10 +1,11 @@
 package com.zereboco.app.ui.home
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
-import androidx.compose.runtime.Immutable
 import androidx.paging.cachedIn
+import com.zereboco.app.core.data.AccountRepository
 import com.zereboco.app.core.data.CatalogRepository
 import com.zereboco.app.core.data.appErrorOrNull
 import com.zereboco.app.core.model.Category
@@ -15,16 +16,16 @@ import com.zereboco.app.core.network.AppError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,7 +33,13 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val catalog: CatalogRepository,
+    account: AccountRepository,
 ) : ViewModel() {
+
+    /** Iniciais no botão da conta quando a pessoa entrou. */
+    val userInitials: StateFlow<String?> = account.session
+        .map { session -> session?.let { it.user?.initials.orEmpty() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Ponto de entrega. SUPOSIÇÃO até o lote de endereço: centro de SP (igual aos apps iOS e RN). */
     val point: GeoPoint = GeoPoint.Default

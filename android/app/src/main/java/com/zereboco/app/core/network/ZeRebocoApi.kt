@@ -1,6 +1,9 @@
 package com.zereboco.app.core.network
 
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -33,4 +36,30 @@ interface ZeRebocoApi {
         @Query("category") category: String? = null,
         @Query("q") query: String? = null,
     ): ProductsResponse
+
+    // Conta. Escritas (POST/PATCH) nunca são repetidas sozinhas (RetryInterceptor só repete GET).
+
+    @POST("v1/auth/lookup")
+    suspend fun lookup(@Body body: IdentifierRequest): LookupResponse
+
+    @POST("v1/auth/password/login")
+    suspend fun passwordLogin(@Body body: PasswordLoginRequest): SessionResponse
+
+    @POST("v1/auth/email/start")
+    suspend fun emailStart(@Body body: EmailStartRequest): EmailStartResponse
+
+    @POST("v1/auth/email/verify")
+    suspend fun emailVerify(@Body body: EmailVerifyRequest): SessionResponse
+
+    @POST("v1/auth/password/set")
+    suspend fun passwordSet(@Body body: PasswordSetRequest)
+
+    @POST("v1/auth/logout")
+    suspend fun logout()
+
+    @GET("v1/me")
+    suspend fun me(): MeResponse
+
+    @PATCH("v1/me")
+    suspend fun updateMe(@Body body: UpdateMeRequest): MeResponse
 }

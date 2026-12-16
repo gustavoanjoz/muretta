@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.SingletonImageLoader
+import com.zereboco.app.core.data.AccountRepository
 import com.zereboco.app.core.data.Appearance
 import com.zereboco.app.core.data.SettingsRepository
 import com.zereboco.app.core.database.ZeRebocoDatabase
 import com.zereboco.app.core.network.Server
+import com.zereboco.app.core.session.Session
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +30,14 @@ class AccountViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val db: ZeRebocoDatabase,
     private val okHttp: OkHttpClient,
+    private val account: AccountRepository,
 ) : ViewModel() {
+    /** Sessão (null = não entrou). O perfil vem da cópia do aparelho e é atualizado ao abrir a Conta. */
+    val session: StateFlow<Session?> = account.session
+
+    private val _loggingOut = MutableStateFlow(false)
+    val loggingOut: StateFlow<Boolean> = _loggingOut.asStateFlow()
+
     val appearance: StateFlow<Appearance> = settings.appearance
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Appearance.System)
 
@@ -44,6 +53,19 @@ class AccountViewModel @Inject constructor(
 
     init {
         measureCache()
+        viewModelScope.launch { account.refreshProfile() }
+    }
+
+    fun logout() {
+        if (_loggingOut.value) return
+        _loggingOut.value = true
+        viewModelScope.launch {
+            try {
+                account.logout()
+            } finally {
+                _loggingOut.value = false
+            }
+        }
     }
 
     fun setAppearance(value: Appearance) {
@@ -54,6 +76,8 @@ class AccountViewModel @Inject constructor(
         viewModelScope.launch {
             if (value != server.value) {
                 settings.setServer(value)
+                // A sessão de um servidor não vale no outro.
+                account.forgetSession()
                 // Outro servidor = outro catálogo: o cache antigo não vale mais.
                 clearCacheNow()
             }

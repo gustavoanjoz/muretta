@@ -2,11 +2,18 @@ package com.zereboco.app.ui.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.zereboco.app.ui.account.AccountScreen
+import com.zereboco.app.ui.account.AppearanceScreen
+import com.zereboco.app.ui.account.ProfileScreen
+import com.zereboco.app.ui.account.ServerScreen
+import com.zereboco.app.ui.account.StorageScreen
+import com.zereboco.app.ui.auth.SignInScreen
+import com.zereboco.app.ui.auth.SignUpScreen
 import com.zereboco.app.ui.cart.CartScreen
 import com.zereboco.app.ui.category.AllCategoriesScreen
 import com.zereboco.app.ui.category.CategoryScreen
@@ -14,10 +21,19 @@ import com.zereboco.app.ui.home.HomeScreen
 import com.zereboco.app.ui.orders.OrdersScreen
 import com.zereboco.app.ui.product.ProductScreen
 import com.zereboco.app.ui.search.SearchScreen
+import com.zereboco.app.ui.shell.LocalSnackbar
 import com.zereboco.app.ui.store.StoreScreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingValues) {
+    // Avisos que aparecem depois de a tela fechar (ex.: "Olá, Maria!") usam o escopo do app, não o da tela.
+    val snackbar = LocalSnackbar.current
+    val scope = rememberCoroutineScope()
+    val closeWith: (String) -> Unit = { message ->
+        navController.popBackStack()
+        scope.launch { snackbar.showSnackbar(message) }
+    }
     val goHome = {
         navController.navigate(HomeRoute) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -56,7 +72,31 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
             CartScreen(contentPadding = contentPadding, onBrowse = goHome, onOpenStore = openStore, onOpenProduct = openProduct)
         }
         composable<OrdersRoute> { OrdersScreen(contentPadding = contentPadding, onBrowse = goHome) }
-        composable<AccountRoute> { AccountScreen(onBack = navController::navigateUp) }
+        composable<AccountRoute> {
+            AccountScreen(
+                onBack = navController::navigateUp,
+                onSignIn = { navController.navigate(SignInRoute) },
+                onOpenProfile = { navController.navigate(ProfileRoute) },
+                onOpenAppearance = { navController.navigate(AppearanceRoute) },
+                onOpenServer = { navController.navigate(ServerRoute) },
+                onOpenStorage = { navController.navigate(StorageRoute) },
+            )
+        }
+        composable<AppearanceRoute> { AppearanceScreen(onBack = navController::navigateUp) }
+        composable<ServerRoute> { ServerScreen(onBack = navController::navigateUp) }
+        composable<StorageRoute> { StorageScreen(onBack = navController::navigateUp) }
+        composable<ProfileRoute> { ProfileScreen(onBack = navController::navigateUp, onSaved = { closeWith("Dados salvos.") }) }
+        composable<SignInRoute> {
+            SignInScreen(
+                onClose = navController::navigateUp,
+                onSignedIn = closeWith,
+                // O cadastro entra no lugar da tela de entrar: ao terminar, volta para onde a pessoa estava.
+                onSignUp = { contact ->
+                    navController.navigate(SignUpRoute(contact)) { popUpTo<SignInRoute> { inclusive = true } }
+                },
+            )
+        }
+        composable<SignUpRoute> { SignUpScreen(onClose = navController::navigateUp, onDone = closeWith) }
         composable<StoreRoute> { StoreScreen(onBack = navController::navigateUp, onOpenProduct = openProduct) }
         composable<CategoryRoute> { CategoryScreen(onBack = navController::navigateUp, onOpenProduct = openProduct) }
         composable<ProductRoute> {

@@ -6,11 +6,13 @@ import com.zereboco.app.BuildConfig
 import com.zereboco.app.core.database.ZeRebocoDatabase
 import com.zereboco.app.core.device.DeviceProfile
 import com.zereboco.app.core.userdb.UserDatabase
+import com.zereboco.app.core.network.AuthInterceptor
 import com.zereboco.app.core.network.ConnectivityMonitor
 import com.zereboco.app.core.network.HeadersInterceptor
 import com.zereboco.app.core.network.RetryInterceptor
 import com.zereboco.app.core.network.ServerConfig
 import com.zereboco.app.core.network.ZeRebocoApi
+import com.zereboco.app.core.session.SessionStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -72,7 +74,7 @@ object AppModule {
      */
     @Provides
     @Singleton
-    fun okHttp(@ApplicationContext context: Context, server: ServerConfig): OkHttpClient =
+    fun okHttp(@ApplicationContext context: Context, server: ServerConfig, session: SessionStore): OkHttpClient =
         OkHttpClient.Builder()
             .cache(Cache(context.cacheDir.resolve("http"), 10L * 1024 * 1024))
             .connectionPool(ConnectionPool(5, 2, TimeUnit.MINUTES))
@@ -81,6 +83,8 @@ object AppModule {
             .writeTimeout(20, TimeUnit.SECONDS)
             .callTimeout(45, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            // Ordem importa: o token entra antes de o host provisório virar o servidor real.
+            .addInterceptor(AuthInterceptor(token = session::currentToken, onExpired = session::expire))
             .addInterceptor(server.interceptor)
             .addInterceptor(HeadersInterceptor("ZeReboco-Android/${BuildConfig.VERSION_NAME}"))
             .addInterceptor(RetryInterceptor())
