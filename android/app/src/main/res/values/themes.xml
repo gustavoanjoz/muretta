@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema da janela. As telas são todas em Compose (MaterialTheme em ZeRebocoTheme). -->
+    <style name="Theme.ZeReboco" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Abertura (SplashScreen API, também no Android 7 a 11 pela biblioteca core-splashscreen). -->
+    <style name="Theme.ZeReboco.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ZeReboco</item>
+    </style>
+</resources>
