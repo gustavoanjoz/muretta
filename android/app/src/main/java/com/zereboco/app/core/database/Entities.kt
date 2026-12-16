@@ -63,6 +63,8 @@ data class ProductListItemEntity(
     @ColumnInfo(name = "price_cents") val priceCents: Int,
     @ColumnInfo(name = "stock_qty") val stockQty: Int?,
     @ColumnInfo(name = "image_url") val imageUrl: String?,
+    /** Nome, marca e descrição sem acento e em minúsculas: busca sem internet no que já foi baixado. */
+    @ColumnInfo(name = "search_text") val searchText: String,
 )
 
 /** Onde cada lista parou (próxima página) e quando foi atualizada (para saber se está velha). */

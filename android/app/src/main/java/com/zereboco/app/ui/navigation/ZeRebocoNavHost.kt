@@ -45,7 +45,13 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
                 onOpenAccount = { navController.navigate(AccountRoute) },
             )
         }
-        composable<SearchRoute> { SearchScreen(contentPadding = contentPadding, onBrowse = goHome) }
+        composable<SearchRoute> {
+            SearchScreen(
+                contentPadding = contentPadding,
+                onOpenProduct = openProduct,
+                onOpenCategory = { id, name, storeId -> navController.navigate(CategoryRoute(id, name, storeId)) },
+            )
+        }
         composable<CartRoute> {
             CartScreen(contentPadding = contentPadding, onBrowse = goHome, onOpenStore = openStore, onOpenProduct = openProduct)
         }

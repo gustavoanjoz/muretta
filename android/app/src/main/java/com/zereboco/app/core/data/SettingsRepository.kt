@@ -45,6 +45,25 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun currentServer(): Server = server.first()
 
+    /** Últimas buscas (mais recente primeiro), guardadas só no aparelho. */
+    val recentSearches: Flow<List<String>> = data
+        .map { prefs -> prefs[RECENT]?.split('\n')?.filter { it.isNotBlank() }.orEmpty() }
+        .distinctUntilChanged()
+
+    suspend fun addRecentSearch(term: String) {
+        val clean = term.trim().take(60)
+        if (clean.length < 2) return
+        store.edit { prefs ->
+            val current = prefs[RECENT]?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+            prefs[RECENT] = (listOf(clean) + current.filterNot { it.equals(clean, ignoreCase = true) })
+                .take(MAX_RECENT).joinToString("\n")
+        }
+    }
+
+    suspend fun clearRecentSearches() {
+        store.edit { it.remove(RECENT) }
+    }
+
     suspend fun setAppearance(value: Appearance) {
         store.edit { it[APPEARANCE] = value.name }
     }
@@ -56,5 +75,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     private companion object {
         val APPEARANCE = stringPreferencesKey("aparencia")
         val SERVER = stringPreferencesKey("servidor")
+        val RECENT = stringPreferencesKey("buscas_recentes")
+        const val MAX_RECENT = 8
     }
 }
