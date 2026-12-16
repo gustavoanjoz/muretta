@@ -88,7 +88,7 @@ data class LookupResponse(
 data class PasswordLoginRequest(val identifier: String, val password: String)
 
 @Serializable
-data class SessionResponse(val token: String, @SerialName("expires_at") val expiresAt: Long? = null)
+data class SessionResponse(val token: String, @SerialName("expires_at") val expiresAt: String? = null)
 
 @Serializable
 data class EmailStartRequest(val email: String)
