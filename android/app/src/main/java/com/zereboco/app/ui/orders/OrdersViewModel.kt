@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -39,7 +38,7 @@ class OrdersViewModel @Inject constructor(
 
     init {
         // Ao entrar (ou ao abrir com conta), busca a lista.
-        viewModelScope.launch { signedIn.distinctUntilChanged().filter { it }.collect { refresh() } }
+        viewModelScope.launch { signedIn.filter { it }.collect { refresh() } }
     }
 
     fun refresh() {
