@@ -64,6 +64,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         store.edit { it.remove(RECENT) }
     }
 
+    /** Endereço escolhido para entregar (id local). null = o primeiro da lista, ou nenhum. */
+    val selectedAddressId: Flow<String?> = data.map { it[ADDRESS] }.distinctUntilChanged()
+
+    suspend fun setSelectedAddressId(id: String?) {
+        store.edit { if (id == null) it.remove(ADDRESS) else it[ADDRESS] = id }
+    }
+
     suspend fun setAppearance(value: Appearance) {
         store.edit { it[APPEARANCE] = value.name }
     }
@@ -76,6 +83,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val APPEARANCE = stringPreferencesKey("aparencia")
         val SERVER = stringPreferencesKey("servidor")
         val RECENT = stringPreferencesKey("buscas_recentes")
+        val ADDRESS = stringPreferencesKey("endereco_atual")
         const val MAX_RECENT = 8
     }
 }

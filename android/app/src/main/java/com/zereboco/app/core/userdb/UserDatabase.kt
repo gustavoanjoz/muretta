@@ -10,20 +10,98 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Dados da pessoa (carrinho; depois endereços e pedidos pendentes), separados do cache do
+ * Dados da pessoa (carrinho e endereços; depois pedidos pendentes), separados do cache do
  * catálogo. O cache pode ser apagado à vontade (Conta > Limpar, troca de servidor, migração
  * destrutiva); este banco NÃO: toda mudança de versão precisa de migração (esquemas em app/schemas).
  */
 @Database(
-    entities = [CartItemEntity::class, CartStoreEntity::class],
-    version = 1,
+    entities = [CartItemEntity::class, CartStoreEntity::class, AddressEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class UserDatabase : RoomDatabase() {
     abstract fun cartDao(): CartDao
+    abstract fun addressDao(): AddressDao
+
+    companion object {
+        /** Versão 2: endereços. Só cria a tabela nova; o carrinho fica como estava. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `addresses` (
+                        `id` TEXT NOT NULL,
+                        `remote_id` TEXT,
+                        `street` TEXT NOT NULL,
+                        `number` TEXT NOT NULL,
+                        `complement` TEXT,
+                        `district` TEXT NOT NULL,
+                        `city` TEXT NOT NULL,
+                        `state` TEXT NOT NULL,
+                        `cep` TEXT NOT NULL,
+                        `lat` REAL NOT NULL,
+                        `lng` REAL NOT NULL,
+                        `reference` TEXT,
+                        `place_type` TEXT NOT NULL,
+                        `recipient_name` TEXT,
+                        `recipient_phone` TEXT,
+                        `created_at` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)
+    }
+}
+
+/** Endereço de entrega. `remote_id` = id no servidor (null enquanto não foi enviado). */
+@Entity(tableName = "addresses")
+data class AddressEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "remote_id") val remoteId: String?,
+    val street: String,
+    val number: String,
+    val complement: String?,
+    val district: String,
+    val city: String,
+    val state: String,
+    val cep: String,
+    val lat: Double,
+    val lng: Double,
+    val reference: String?,
+    @ColumnInfo(name = "place_type") val placeType: String,
+    @ColumnInfo(name = "recipient_name") val recipientName: String?,
+    @ColumnInfo(name = "recipient_phone") val recipientPhone: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+@Dao
+interface AddressDao {
+    @Query("SELECT * FROM addresses ORDER BY created_at")
+    fun observeAll(): Flow<List<AddressEntity>>
+
+    @Query("SELECT * FROM addresses ORDER BY created_at")
+    suspend fun all(): List<AddressEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(address: AddressEntity)
+
+    @Query("UPDATE addresses SET remote_id = :remoteId WHERE id = :id")
+    suspend fun setRemoteId(id: String, remoteId: String)
+
+    @Query("UPDATE addresses SET remote_id = NULL")
+    suspend fun clearRemoteIds()
+
+    @Query("DELETE FROM addresses WHERE id = :id")
+    suspend fun delete(id: String)
 }
 
 /** Item do carrinho com a foto do produto no momento em que foi adicionado (abre sem internet). */

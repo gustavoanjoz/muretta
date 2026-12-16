@@ -115,5 +115,7 @@ object AppModule {
     @Provides
     @Singleton
     fun userDatabase(@ApplicationContext context: Context): UserDatabase =
-        Room.databaseBuilder(context, UserDatabase::class.java, "usuario.db").build()
+        Room.databaseBuilder(context, UserDatabase::class.java, "usuario.db")
+            .addMigrations(*UserDatabase.ALL_MIGRATIONS)
+            .build()
 }

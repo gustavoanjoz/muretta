@@ -137,3 +137,60 @@ object FlexibleBooleanSerializer : KSerializer<Boolean?> {
         if (value == null) encoder.encodeNull() else encoder.encodeBoolean(value)
     }
 }
+
+// Endereços (/v1/me/addresses) e CEP (ViaCEP, serviço público e gratuito)
+
+@Serializable
+data class AddressDto(
+    val id: String,
+    val label: String? = null,
+    val street: String = "",
+    val number: String = "",
+    val complement: String? = null,
+    val district: String = "",
+    val city: String = "",
+    val state: String = "",
+    val cep: String = "",
+    val lat: Double? = null,
+    val lng: Double? = null,
+    @SerialName("recipient_name") val recipientName: String? = null,
+    @SerialName("recipient_phone") val recipientPhone: String? = null,
+    val reference: String? = null,
+    @SerialName("place_type") val placeType: String? = null,
+)
+
+@Serializable
+data class AddressesResponse(val addresses: List<AddressDto> = emptyList())
+
+@Serializable
+data class NewAddressRequest(
+    val label: String,
+    val street: String,
+    val number: String,
+    val complement: String? = null,
+    val district: String,
+    val city: String,
+    val state: String,
+    val cep: String,
+    val lat: Double,
+    val lng: Double,
+    @SerialName("recipient_name") val recipientName: String? = null,
+    @SerialName("recipient_phone") val recipientPhone: String? = null,
+    val reference: String? = null,
+    @SerialName("place_type") val placeType: String,
+)
+
+@Serializable
+data class IdResponse(val id: String)
+
+@Serializable
+data class ViaCepResponse(
+    val cep: String? = null,
+    val logradouro: String? = null,
+    val bairro: String? = null,
+    val localidade: String? = null,
+    val uf: String? = null,
+    // ViaCEP responde 200 com {"erro": true} (ou "true") quando o CEP não existe.
+    @Serializable(with = FlexibleBooleanSerializer::class)
+    val erro: Boolean? = null,
+)

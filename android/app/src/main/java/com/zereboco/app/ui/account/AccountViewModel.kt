@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.SingletonImageLoader
 import com.zereboco.app.core.data.AccountRepository
+import com.zereboco.app.core.data.AddressRepository
 import com.zereboco.app.core.data.Appearance
 import com.zereboco.app.core.data.SettingsRepository
 import com.zereboco.app.core.database.ZeRebocoDatabase
+import com.zereboco.app.core.model.Address
 import com.zereboco.app.core.network.Server
 import com.zereboco.app.core.session.Session
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,7 +33,11 @@ class AccountViewModel @Inject constructor(
     private val db: ZeRebocoDatabase,
     private val okHttp: OkHttpClient,
     private val account: AccountRepository,
+    addresses: AddressRepository,
 ) : ViewModel() {
+    /** Endereço de entrega escolhido (aparece ao lado de "Endereços"). */
+    val address: StateFlow<Address?> = addresses.selected
+
     /** Sessão (null = não entrou). O perfil vem da cópia do aparelho e é atualizado ao abrir a Conta. */
     val session: StateFlow<Session?> = account.session
 
@@ -97,6 +103,7 @@ class AccountViewModel @Inject constructor(
                 loader.diskCache?.clear()
             }
             runCatching { okHttp.cache?.evictAll() }
+            runCatching { context.cacheDir.resolve("mapa").deleteRecursively() }
         }
         _clearing.value = false
         measureCache()

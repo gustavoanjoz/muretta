@@ -12,6 +12,8 @@ import com.zereboco.app.ui.account.AppearanceScreen
 import com.zereboco.app.ui.account.ProfileScreen
 import com.zereboco.app.ui.account.ServerScreen
 import com.zereboco.app.ui.account.StorageScreen
+import com.zereboco.app.ui.address.AddressFormScreen
+import com.zereboco.app.ui.address.AddressListScreen
 import com.zereboco.app.ui.auth.SignInScreen
 import com.zereboco.app.ui.auth.SignUpScreen
 import com.zereboco.app.ui.cart.CartScreen
@@ -59,6 +61,7 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
                 onOpenCategory = { id, name, storeId -> navController.navigate(CategoryRoute(id, name, storeId)) },
                 onOpenAllCategories = { navController.navigate(AllCategoriesRoute) },
                 onOpenAccount = { navController.navigate(AccountRoute) },
+                onOpenAddresses = { navController.navigate(AddressesRoute) },
             )
         }
         composable<SearchRoute> {
@@ -77,10 +80,17 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
                 onBack = navController::navigateUp,
                 onSignIn = { navController.navigate(SignInRoute) },
                 onOpenProfile = { navController.navigate(ProfileRoute) },
+                onOpenAddresses = { navController.navigate(AddressesRoute) },
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
                 onOpenServer = { navController.navigate(ServerRoute) },
                 onOpenStorage = { navController.navigate(StorageRoute) },
             )
+        }
+        composable<AddressesRoute> {
+            AddressListScreen(onBack = navController::navigateUp, onAdd = { navController.navigate(AddressFormRoute) })
+        }
+        composable<AddressFormRoute> {
+            AddressFormScreen(onClose = navController::navigateUp, onSaved = { closeWith("Endereço salvo. Mostrando lojas perto dele.") })
         }
         composable<AppearanceRoute> { AppearanceScreen(onBack = navController::navigateUp) }
         composable<ServerRoute> { ServerScreen(onBack = navController::navigateUp) }

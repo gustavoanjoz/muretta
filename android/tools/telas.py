@@ -171,6 +171,27 @@ if tap('Entrar ou criar conta'):
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 
+# Endereço pelo CEP (fica só no aparelho: sem conta, nada vai para o servidor).
+start()
+if tap('Informe seu endereço'):
+    time.sleep(2)
+    shot('08i-enderecos-vazio')
+    tap('Adicionar endereço')
+    time.sleep(1)
+    adb('shell', 'input', 'text', '01310100')
+    time.sleep(6)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')  # fecha o teclado
+    time.sleep(4)
+    shot('08j-endereco-detalhes')
+    tap('Número', contains=False)
+    adb('shell', 'input', 'text', '1000')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    swipe_up(2)
+    shot('08k-endereco-detalhes-rolado')
+    tap('Salvar endereço')
+    time.sleep(6)
+    shot('08l-inicio-com-endereco')
+
 # Sem internet: abre com o que foi salvo; depois sem nada salvo.
 net(False)
 start()
