@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
@@ -328,12 +330,17 @@ private fun CategoryGrid(categories: List<Category>, onOpen: (Category) -> Unit,
                                         ZeIcon(ZeIcons.AllCategories, contentDescription = null, size = cell * 0.42f, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
-                                Text(
+                                // Diminui a letra até caber ("Ferramentas" sem quebrar no meio da palavra).
+                                BasicText(
                                     category?.name ?: "Todas",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        textAlign = TextAlign.Center,
+                                        letterSpacing = (-0.2).sp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
+                                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }

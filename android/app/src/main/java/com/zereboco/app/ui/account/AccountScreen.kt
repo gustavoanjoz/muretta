@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -99,7 +100,11 @@ fun AccountScreen(onBack: () -> Unit, viewModel: AccountViewModel = hiltViewMode
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    OutlinedButton(onClick = viewModel::clearCache, enabled = !clearing) {
+                    OutlinedButton(
+                        onClick = viewModel::clearCache,
+                        enabled = !clearing,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ZeTheme.colors.brandText),
+                    ) {
                         Text(if (clearing) "Limpando…" else "Limpar")
                     }
                 }

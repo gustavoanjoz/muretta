@@ -35,6 +35,8 @@ def tap(text, contains=True, wait=10):
             label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
             if (text in label) if contains else (label.strip() == text):
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                if y1 < 120 or y2 > 1400:  # meio escondido atrás das barras: procura outro
+                    continue
                 adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                 return True
         time.sleep(1)
@@ -77,7 +79,7 @@ time.sleep(4)
 shot('01-inicio')
 swipe_up(2)
 shot('02-inicio-lojas')
-if tap('Entrega'):
+if tap('Entrega R$'):
     time.sleep(5)
     shot('03-loja')
     swipe_up(2)
@@ -105,6 +107,8 @@ shot('09-offline-com-cache')
 start(clear=True)
 time.sleep(6)
 shot('10-offline-sem-cache')
+swipe_up(1)
+shot('10b-offline-sem-cache-rolada')
 net(True)
 time.sleep(8)
 shot('11-internet-voltou')
@@ -114,7 +118,8 @@ adb('shell', 'cmd', 'uimode', 'night', 'yes')
 start()
 time.sleep(5)
 shot('12-escuro-inicio')
-if tap('Entrega'):
+swipe_up(1)
+if tap('Entrega R$'):
     time.sleep(5)
     shot('13-escuro-loja')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
