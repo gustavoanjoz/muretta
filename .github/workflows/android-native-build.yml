@@ -3,7 +3,8 @@ name: Android nativo (Kotlin)
 # Compila o app Android nativo (pasta android/) num computador Linux do GitHub, sem custo:
 # testes de unidade, lint (erros de layout, acessibilidade, APIs) e o APK de teste.
 # O APK é assinado com a chave de testes do repositório (android/keystore), então cada build
-# instala por cima do anterior. Cada push também atualiza a pré-release "android-nativo-teste".
+# instala por cima do anterior. Cada push também atualiza a pré-release "android-nativo-teste"
+# e abre o APK num emulador de 360 dp para fotografar as telas (Início, loja, sem internet, escuro).
 
 on:
   push:
@@ -86,3 +87,46 @@ jobs:
           else
             gh release create android-nativo-teste ZeReboco-nativo.apk --prerelease --title "Android nativo (teste)" --notes "$NOTES"
           fi
+
+  telas:
+    needs: build
+    # Só no push (no PR o APK é o mesmo).
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar o APK do build
+        uses: actions/download-artifact@v4
+        with:
+          name: ZeReboco-nativo-apk
+
+      - name: Ligar KVM (emulador acelerado)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulador e fotos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell wm size 720x1520
+            adb shell wm density 320
+            adb install -r ZeReboco-nativo.apk
+            python3 android/tools/telas.py com.zereboco.app.nativo
+
+      - name: Guardar fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-nativo-telas
+          path: telas/
+          retention-days: 7
