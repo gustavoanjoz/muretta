@@ -3,10 +3,10 @@ package com.zereboco.app.ui.account
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -309,17 +309,18 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
     ) {
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         // O título nunca quebra no meio ("Endere-ços"): quem encolhe é o detalhe à direita.
+        // Sem peso, o título é medido primeiro e fica inteiro; o detalhe ocupa o resto, alinhado à direita.
         Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
-        Spacer(Modifier.weight(1f))
-        if (detail != null) {
-            Text(
-                detail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            if (detail != null) {
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
     }
