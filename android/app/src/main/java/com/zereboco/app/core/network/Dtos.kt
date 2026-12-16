@@ -194,3 +194,131 @@ data class ViaCepResponse(
     @Serializable(with = FlexibleBooleanSerializer::class)
     val erro: Boolean? = null,
 )
+
+// Pedidos (/v1/orders). Valores sempre calculados no servidor; o app só mostra.
+
+@Serializable
+data class OrderItemInput(@SerialName("product_id") val productId: String, val qty: Int)
+
+@Serializable
+data class QuoteRequest(
+    @SerialName("store_id") val storeId: String,
+    @SerialName("address_id") val addressId: String,
+    val items: List<OrderItemInput>,
+)
+
+@Serializable
+data class QuoteDto(
+    @SerialName("subtotal_cents") val subtotalCents: Int = 0,
+    @SerialName("delivery_fee_cents") val deliveryFeeCents: Int = 0,
+    @SerialName("total_cents") val totalCents: Int = 0,
+    val vehicle: String? = null,
+    @SerialName("eta_minutes") val etaMinutes: Int? = null,
+    @SerialName("promised_at") val promisedAt: String? = null,
+    @SerialName("distance_km") val distanceKm: Double? = null,
+    @SerialName("min_order_cents") val minOrderCents: Int = 0,
+    @SerialName("free_delivery_over_cents") val freeDeliveryOverCents: Int? = null,
+    @SerialName("missing_for_free_delivery_cents") val missingForFreeDeliveryCents: Int? = null,
+    @SerialName("out_of_stock") val outOfStock: List<String> = emptyList(),
+    val problems: List<String> = emptyList(),
+)
+
+@Serializable
+data class QuoteResponse(val quote: QuoteDto)
+
+@Serializable
+data class CreateOrderRequest(
+    @SerialName("store_id") val storeId: String,
+    @SerialName("address_id") val addressId: String,
+    @SerialName("payment_method") val paymentMethod: String,
+    @SerialName("substitution_policy") val substitutionPolicy: String,
+    val items: List<OrderItemInput>,
+    @SerialName("change_for_cents") val changeForCents: Int? = null,
+    val notes: String? = null,
+)
+
+@Serializable
+data class CreateOrderResponse(
+    val id: String,
+    val status: String = "placed",
+    @SerialName("total_cents") val totalCents: Int = 0,
+    @SerialName("promised_at") val promisedAt: String? = null,
+)
+
+@Serializable
+data class OrderSummaryDto(
+    val id: String,
+    @SerialName("store_id") val storeId: String = "",
+    @SerialName("store_name") val storeName: String? = null,
+    val status: String = "placed",
+    @SerialName("total_cents") val totalCents: Int = 0,
+    @SerialName("promised_at") val promisedAt: String? = null,
+    @SerialName("delivered_at") val deliveredAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    val rating: Int? = null,
+)
+
+@Serializable
+data class OrdersResponse(val orders: List<OrderSummaryDto> = emptyList())
+
+@Serializable
+data class OrderLineDto(
+    @SerialName("product_id") val productId: String = "",
+    val name: String = "",
+    val unit: String = "un",
+    @SerialName("unit_price_cents") val unitPriceCents: Int = 0,
+    val qty: Int = 1,
+)
+
+@Serializable
+data class OrderEventDto(val status: String, @SerialName("created_at") val createdAt: String? = null)
+
+@Serializable
+data class OrderReviewDto(val rating: Int = 0, val comment: String? = null)
+
+@Serializable
+data class DeliveryAddressDto(
+    val street: String? = null,
+    val number: String? = null,
+    val complement: String? = null,
+    val district: String? = null,
+    val city: String? = null,
+    val state: String? = null,
+    val reference: String? = null,
+    @SerialName("recipient_name") val recipientName: String? = null,
+)
+
+@Serializable
+data class OrderDetailDto(
+    val id: String,
+    @SerialName("store_id") val storeId: String = "",
+    @SerialName("store_name") val storeName: String? = null,
+    val status: String = "placed",
+    @SerialName("subtotal_cents") val subtotalCents: Int = 0,
+    @SerialName("delivery_fee_cents") val deliveryFeeCents: Int = 0,
+    @SerialName("total_cents") val totalCents: Int = 0,
+    @SerialName("payment_method") val paymentMethod: String? = null,
+    @SerialName("change_for_cents") val changeForCents: Int? = null,
+    val notes: String? = null,
+    @SerialName("promised_at") val promisedAt: String? = null,
+    @SerialName("delivered_at") val deliveredAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    val vehicle: String? = null,
+    @SerialName("substitution_policy") val substitutionPolicy: String? = null,
+    @SerialName("delivery_address") val deliveryAddress: DeliveryAddressDto? = null,
+    @Serializable(with = FlexibleBooleanSerializer::class)
+    @SerialName("on_time") val onTime: Boolean? = null,
+    val items: List<OrderLineDto> = emptyList(),
+    val events: List<OrderEventDto> = emptyList(),
+    val review: OrderReviewDto? = null,
+)
+
+@Serializable
+data class OrderDetailResponse(val order: OrderDetailDto)
+
+@Serializable
+data class ReviewRequest(val rating: Int, val comment: String? = null)
+
+/** Mensagem do WebSocket /v1/orders/:id/live. */
+@Serializable
+data class LiveStatusDto(@SerialName("order_id") val orderId: String? = null, val status: String, val at: String? = null)

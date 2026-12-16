@@ -192,6 +192,15 @@ if tap('Informe seu endereço'):
     time.sleep(6)
     shot('08l-inicio-com-endereco')
 
+# Checkout sem conta (não faz pedido de verdade) e Pedidos.
+tap('Carrinho', contains=False)
+if tap('Finalizar pedido'):
+    time.sleep(2)
+    shot('08m-checkout-sem-conta')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+tap('Pedidos', contains=False)
+shot('08n-pedidos-sem-conta')
+
 # Sem internet: abre com o que foi salvo; depois sem nada salvo.
 net(False)
 start()
