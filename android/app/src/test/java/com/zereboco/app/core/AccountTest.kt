@@ -47,6 +47,7 @@ class AccountTest {
     @Test fun userInitialsAndContact() {
         assertEquals("MS", User("u", name = "Maria da Silva").initials)
         assertEquals("J", User("u", name = "João").initials)
+        assertEquals("A", User("u", name = "Admin (teste)").initials)
         assertEquals("A", User("u", email = "ana@x.com").initials)
         assertEquals("", User("u").initials)
         assertEquals("Maria", User("u", name = " Maria da Silva").firstName)

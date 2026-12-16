@@ -29,6 +29,8 @@ class MoneyAndMasksTest {
 
     @Test fun distance() {
         assertEquals("850 m", formatDistance(0.85))
+        assertEquals("Bem perto", formatDistance(0.0))
+        assertEquals("150 m", formatDistance(0.16))
         assertEquals("1,2 km", formatDistance(1.23))
     }
 

@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -308,7 +308,9 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        // O título nunca quebra no meio ("Endere-ços"): quem encolhe é o detalhe à direita.
+        Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        Spacer(Modifier.weight(1f))
         if (detail != null) {
             Text(
                 detail,
@@ -316,7 +318,7 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
         ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
