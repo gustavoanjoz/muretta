@@ -1,0 +1,94 @@
+name: Android build (React Native)
+
+# Gera o APK do app React Native (pasta mobile/) num computador Linux do GitHub,
+# sem custo e sem conta da Expo. O APK é assinado com a chave de testes (debug),
+# então serve para instalar direto no celular, não para a Play Store.
+# Cada build também atualiza a pré-release "android-teste", para baixar pelo celular.
+
+on:
+  push:
+    branches: [main, 'claude/**', 'rn/**']
+    paths: ['mobile/**', '.github/workflows/android-build.yml']
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/android-build.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Grava o cache do Gradle nos builds de push; nas PRs só lê.
+          # Sem isso todo build baixa tudo do zero e fica sujeito a falhas de rede.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir tipos
+        run: npx tsc --noEmit
+
+      - name: Expo Doctor (dependências e configuração)
+        run: npx -y expo-doctor
+        continue-on-error: true
+
+      - name: Gerar projeto Android (Expo prebuild)
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Compilar APK
+        working-directory: mobile/android
+        # arm64 (celulares atuais) e x86_64 (emulador do PC); sem as outras para o build ficar mais rápido.
+        # Se falhar (ex.: queda de rede ao baixar plugins do Gradle), tenta de novo uma vez após 30s.
+        run: |
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon \
+          || { echo "Falhou, tentando de novo em 30s"; sleep 30; ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon; }
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk ZeReboco.apk
+
+      - name: Publicar APK (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-android-apk
+          path: mobile/ZeReboco.apk
+          retention-days: 14
+
+      - name: Atualizar pré-release android-teste
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Build de teste do app React Native. Branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
+          if gh release view android-teste >/dev/null 2>&1; then
+            gh release upload android-teste ZeReboco.apk --clobber
+            gh release edit android-teste --notes "$NOTES"
+          else
+            gh release create android-teste ZeReboco.apk --prerelease --title "Android (teste)" --notes "$NOTES"
+          fi
