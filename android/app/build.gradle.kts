@@ -66,6 +66,7 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
         warningsAsErrors = false
+        textReport = true
         // Strings em português direto no Kotlin (o app só tem um idioma).
         disable += listOf("MissingTranslation", "GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }

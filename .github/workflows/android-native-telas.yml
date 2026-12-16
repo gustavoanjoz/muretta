@@ -1,0 +1,61 @@
+name: Android nativo - telas no emulador
+
+# Abre o APK num emulador (celular de 360 dp, como os aparelhos de entrada) e tira fotos das telas:
+# Início, loja, categoria, conta, sem internet (com e sem dados salvos) e modo escuro.
+# Serve para revisar o visual e pegar falhas (o app fechando) antes de testar no aparelho.
+
+on:
+  workflow_run:
+    workflows: ['Android nativo (Kotlin)']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  telas:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Baixar o APK do build
+        uses: actions/download-artifact@v4
+        with:
+          name: ZeReboco-nativo-apk
+          run-id: ${{ github.event.workflow_run.id || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Ligar KVM (emulador acelerado)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulador e fotos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell wm size 720x1520
+            adb shell wm density 320
+            adb install -r ZeReboco-nativo.apk
+            python3 android/tools/telas.py com.zereboco.app.nativo
+
+      - name: Guardar fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-nativo-telas
+          path: telas/
+          retention-days: 7

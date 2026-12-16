@@ -1,0 +1,123 @@
+"""Tira fotos das telas do app no emulador (GitHub Actions) para revisão visual.
+
+Toca nos elementos pelo texto ou pela descrição de acessibilidade (uiautomator), então não depende
+de coordenadas. Cada foto sai no log em base64 entre marcadores e também como arquivo em telas/.
+Uso: python3 tools/telas.py <pacote>
+"""
+import base64, re, subprocess, sys, time, pathlib, xml.etree.ElementTree as ET
+
+PKG = sys.argv[1]
+OUT = pathlib.Path('telas'); OUT.mkdir(exist_ok=True)
+
+def adb(*args, check=False):
+    return subprocess.run(['adb', *args], capture_output=True, text=True, check=check).stdout
+
+def shot(name):
+    time.sleep(1.5)
+    png = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
+    (OUT / f'{name}.png').write_bytes(png)
+    print(f'==TELA {name} {len(png)}==')
+    print(base64.b64encode(png).decode())
+    print(f'==FIM {name}==', flush=True)
+
+def nodes():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+    xml = adb('shell', 'cat', '/sdcard/ui.xml')
+    try:
+        return list(ET.fromstring(xml).iter('node'))
+    except ET.ParseError:
+        return []
+
+def tap(text, contains=True, wait=10):
+    end = time.time() + wait
+    while time.time() < end:
+        for n in nodes():
+            label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+            if (text in label) if contains else (label.strip() == text):
+                x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+                return True
+        time.sleep(1)
+    print(f'!! não achei "{text}"', flush=True)
+    return False
+
+def wait_text(text, wait=25):
+    end = time.time() + wait
+    while time.time() < end:
+        if any(text in ((n.get('text') or '') + (n.get('content-desc') or '')) for n in nodes()):
+            return True
+        time.sleep(1)
+    print(f'!! não apareceu "{text}"', flush=True)
+    return False
+
+def start(clear=False):
+    adb('shell', 'am', 'force-stop', PKG)
+    if clear:
+        adb('shell', 'pm', 'clear', PKG)
+    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity')
+    time.sleep(3)
+
+def swipe_up(times=1):
+    for _ in range(times):
+        adb('shell', 'input', 'swipe', '360', '1300', '360', '400', '350')
+        time.sleep(0.8)
+
+def net(on):
+    for svc in ('wifi', 'data'):
+        adb('shell', 'svc', svc, 'enable' if on else 'disable')
+    time.sleep(4)
+
+# Tempo de abertura (fria), para acompanhar a evolução.
+adb('shell', 'am', 'force-stop', PKG)
+print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity'), flush=True)
+
+start(clear=True)
+wait_text('Lojas perto de você')
+time.sleep(4)
+shot('01-inicio')
+swipe_up(2)
+shot('02-inicio-lojas')
+if tap('Entrega'):
+    time.sleep(5)
+    shot('03-loja')
+    swipe_up(2)
+    shot('04-loja-rolada')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+start()
+tap('Ferramentas')
+time.sleep(5)
+shot('05-categoria')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+tap('Todas as categorias')
+shot('06-todas-categorias')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+tap('Carrinho', contains=False)
+shot('07-carrinho-vazio')
+tap('Início', contains=False)
+tap('Sua conta')
+shot('08-conta')
+
+# Sem internet: abre com o que foi salvo; depois sem nada salvo.
+net(False)
+start()
+time.sleep(3)
+shot('09-offline-com-cache')
+start(clear=True)
+time.sleep(6)
+shot('10-offline-sem-cache')
+net(True)
+time.sleep(8)
+shot('11-internet-voltou')
+
+# Modo escuro.
+adb('shell', 'cmd', 'uimode', 'night', 'yes')
+start()
+time.sleep(5)
+shot('12-escuro-inicio')
+if tap('Entrega'):
+    time.sleep(5)
+    shot('13-escuro-loja')
+adb('shell', 'cmd', 'uimode', 'night', 'no')
+
+# Erros do app no log (falhas e avisos do StrictMode não existem no release; só falhas).
+print(adb('logcat', '-d', '-s', 'AndroidRuntime:E'), flush=True)

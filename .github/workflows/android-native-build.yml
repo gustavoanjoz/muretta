@@ -45,6 +45,10 @@ jobs:
       - name: Lint
         run: ./gradlew lintRelease
 
+      - name: Avisos do lint
+        if: always()
+        run: cat app/build/reports/lint-results-release.txt 2>/dev/null || true
+
       - name: Compilar APK (R8)
         run: ./gradlew assembleRelease
 
