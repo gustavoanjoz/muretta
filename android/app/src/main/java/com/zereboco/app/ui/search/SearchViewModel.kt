@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.zereboco.app.core.data.AddressRepository
 import com.zereboco.app.core.data.CatalogRepository
 import com.zereboco.app.core.data.SettingsRepository
 import com.zereboco.app.core.model.Category
-import com.zereboco.app.core.model.GeoPoint
 import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
 import com.zereboco.app.ui.home.HomeShelves
@@ -37,6 +37,7 @@ class SearchViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val catalog: CatalogRepository,
     private val settings: SettingsRepository,
+    addresses: AddressRepository,
 ) : ViewModel() {
 
     val query: StateFlow<String> = savedState.getStateFlow(KEY, "")
@@ -47,7 +48,7 @@ class SearchViewModel @Inject constructor(
         .debounce { if (it.isEmpty()) 0L else 350L }
         .distinctUntilChanged()
 
-    private val homeStoreId: StateFlow<String?> = catalog.observeHomeStoreId(GeoPoint.Default)
+    private val homeStoreId: StateFlow<String?> = addresses.point.flatMapLatest { catalog.observeHomeStoreId(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val homeStore: StateFlow<Store?> = homeStoreId

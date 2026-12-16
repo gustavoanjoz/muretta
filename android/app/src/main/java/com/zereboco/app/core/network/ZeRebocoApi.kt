@@ -1,11 +1,13 @@
 package com.zereboco.app.core.network
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 /** Rotas da API /v1 usadas pelo app. O endereço do servidor vem de [ServerConfig]. */
 interface ZeRebocoApi {
@@ -62,4 +64,17 @@ interface ZeRebocoApi {
 
     @PATCH("v1/me")
     suspend fun updateMe(@Body body: UpdateMeRequest): MeResponse
+
+    @GET("v1/me/addresses")
+    suspend fun addresses(): AddressesResponse
+
+    @POST("v1/me/addresses")
+    suspend fun addAddress(@Body body: NewAddressRequest): IdResponse
+
+    @DELETE("v1/me/addresses/{id}")
+    suspend fun deleteAddress(@Path("id") id: String)
+
+    /** CEP → rua, bairro, cidade (https://viacep.com.br, sem chave e sem custo). */
+    @GET
+    suspend fun viaCep(@Url url: String): ViaCepResponse
 }

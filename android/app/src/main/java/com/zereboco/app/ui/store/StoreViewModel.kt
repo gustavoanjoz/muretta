@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.zereboco.app.core.data.AddressRepository
 import com.zereboco.app.core.data.CatalogRepository
 import com.zereboco.app.core.data.appErrorOrNull
-import com.zereboco.app.core.model.GeoPoint
 import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
 import com.zereboco.app.core.network.AppError
@@ -35,6 +35,7 @@ sealed interface StoreHeaderState {
 class StoreViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val catalog: CatalogRepository,
+    private val addresses: AddressRepository,
 ) : ViewModel() {
     private val storeId = savedStateHandle.toRoute<StoreRoute>().storeId
 
@@ -56,7 +57,7 @@ class StoreViewModel @Inject constructor(
     fun loadStore() {
         viewModelScope.launch {
             fetchError.value = null
-            fetchError.value = catalog.fetchStore(storeId, GeoPoint.Default).appErrorOrNull()
+            fetchError.value = catalog.fetchStore(storeId, addresses.currentPoint()).appErrorOrNull()
         }
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +63,7 @@ fun AccountScreen(
     onBack: () -> Unit,
     onSignIn: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenAddresses: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenServer: () -> Unit,
     onOpenStorage: () -> Unit,
@@ -71,6 +74,7 @@ fun AccountScreen(
     val server by viewModel.server.collectAsStateWithLifecycle()
     val cacheBytes by viewModel.cacheBytes.collectAsStateWithLifecycle()
     val loggingOut by viewModel.loggingOut.collectAsStateWithLifecycle()
+    val address by viewModel.address.collectAsStateWithLifecycle()
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     val user = session?.user
 
@@ -126,10 +130,13 @@ fun AccountScreen(
                 }
             }
 
-            if (session != null) {
-                MenuCard {
+            MenuCard {
+                if (session != null) {
                     MenuRow(ZeIcons.User, "Seus dados", detail = null, onClick = onOpenProfile)
+                    MenuDivider()
                 }
+                // Endereços funcionam sem conta (ficam no aparelho e vão para a conta quando entrar).
+                MenuRow(ZeIcons.MapPin, "Endereços", detail = address?.shortLine, onClick = onOpenAddresses)
             }
 
             MenuCard {
@@ -297,7 +304,14 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (detail != null) {
-            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
         }
         ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
     }

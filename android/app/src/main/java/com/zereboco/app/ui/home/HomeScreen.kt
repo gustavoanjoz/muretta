@@ -59,6 +59,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.zereboco.app.core.model.Address
 import com.zereboco.app.core.model.Category
 import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
@@ -95,11 +96,13 @@ fun HomeScreen(
     onOpenCategory: (id: String, name: String, storeId: String?) -> Unit,
     onOpenAllCategories: () -> Unit,
     onOpenAccount: () -> Unit,
+    onOpenAddresses: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     LightStatusBarIcons()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val userInitials by viewModel.userInitials.collectAsStateWithLifecycle()
+    val address by viewModel.address.collectAsStateWithLifecycle()
     val stores = viewModel.stores.collectAsLazyPagingItems()
     val connectivity = LocalConnectivity.current
     var userRefreshing by rememberSaveable { mutableStateOf(false) }
@@ -136,7 +139,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
-            item(key = "topo", contentType = "topo") { HomeHeader(userInitials = userInitials, onOpenAccount = onOpenAccount) }
+            item(key = "topo", contentType = "topo") { HomeHeader(address = address, userInitials = userInitials, onOpenAccount = onOpenAccount, onOpenAddresses = onOpenAddresses) }
             item(key = "categorias", contentType = "categorias") {
                 CategoryGrid(
                     categories = categories,
@@ -242,7 +245,7 @@ private fun LazyListScope.storesSection(stores: LazyPagingItems<Store>, onOpenSt
 
 /** Topo laranja da marca que se apaga até a cor do fundo. */
 @Composable
-private fun HomeHeader(userInitials: String?, onOpenAccount: () -> Unit) {
+private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: () -> Unit, onOpenAddresses: () -> Unit) {
     val colors = ZeTheme.colors
     val canvas = MaterialTheme.colorScheme.surface
     val pill = Color.White.copy(alpha = 0.2f)
@@ -281,24 +284,31 @@ private fun HomeHeader(userInitials: String?, onOpenAccount: () -> Unit) {
                     },
                 )
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    // SUPOSIÇÃO até o lote de endereço: entrega perto do centro de SP.
+                    val place = address?.shortLine?.takeIf { it.isNotBlank() } ?: "Informe seu endereço"
                     Row(
                         Modifier
                             .heightIn(min = MinTouch)
-                            .background(pill, CircleShape)
+                            .clip(CircleShape)
+                            .background(pill)
+                            .clickable(onClick = onOpenAddresses)
+                            .clearAndSetSemantics {
+                                contentDescription = if (address == null) "Informe seu endereço de entrega" else "Entregar em $place. Trocar endereço"
+                                role = Role.Button
+                            }
                             .padding(horizontal = Spacing.md),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
                         ZeIcon(ZeIcons.MapPinFill, contentDescription = null, size = 16.dp, tint = Color.White)
                         Text(
-                            "Centro, São Paulo",
+                            place,
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.semantics { contentDescription = "Entregar perto do Centro de São Paulo" },
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        ZeIcon(ZeIcons.CaretDown, contentDescription = null, size = 14.dp, tint = Color.White)
                     }
                 }
                 InitialsAvatar(

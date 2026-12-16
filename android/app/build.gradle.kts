@@ -141,6 +141,8 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    // Mapa do endereço: OpenStreetMap, sem chave e sem cobrança (Google Maps no Android exige cobrança).
+    implementation(libs.osmdroid)
 
     debugImplementation(libs.leakcanary)
 

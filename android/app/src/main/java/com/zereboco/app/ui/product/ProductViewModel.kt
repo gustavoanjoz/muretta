@@ -5,11 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.zereboco.app.core.data.AddToCartResult
+import com.zereboco.app.core.data.AddressRepository
 import com.zereboco.app.core.data.CartRepository
 import com.zereboco.app.core.data.CatalogRepository
 import com.zereboco.app.core.model.Cart
 import com.zereboco.app.core.model.Category
-import com.zereboco.app.core.model.GeoPoint
 import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
 import com.zereboco.app.ui.navigation.ProductRoute
@@ -36,6 +36,7 @@ class ProductViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val catalog: CatalogRepository,
     private val cartRepository: CartRepository,
+    private val addresses: AddressRepository,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<ProductRoute>()
 
@@ -56,7 +57,7 @@ class ProductViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            if (catalog.observeStore(route.storeId).first() == null) catalog.fetchStore(route.storeId, GeoPoint.Default)
+            if (catalog.observeStore(route.storeId).first() == null) catalog.fetchStore(route.storeId, addresses.currentPoint())
         }
     }
 

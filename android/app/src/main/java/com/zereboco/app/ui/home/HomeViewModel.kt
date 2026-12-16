@@ -6,10 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.zereboco.app.core.data.AccountRepository
+import com.zereboco.app.core.data.AddressRepository
 import com.zereboco.app.core.data.CatalogRepository
 import com.zereboco.app.core.data.appErrorOrNull
 import com.zereboco.app.core.model.Category
-import com.zereboco.app.core.model.GeoPoint
+import com.zereboco.app.core.model.Address
 import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
 import com.zereboco.app.core.network.AppError
@@ -34,23 +35,27 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val catalog: CatalogRepository,
     account: AccountRepository,
+    addresses: AddressRepository,
 ) : ViewModel() {
+
+    /** Endereço de entrega (topo da Início). null = ainda não informou: mostra "Informe seu endereço". */
+    val address: StateFlow<Address?> = addresses.selected
 
     /** Iniciais no botão da conta quando a pessoa entrou. */
     val userInitials: StateFlow<String?> = account.session
         .map { session -> session?.let { it.user?.initials.orEmpty() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Ponto de entrega. SUPOSIÇÃO até o lote de endereço: centro de SP (igual aos apps iOS e RN). */
-    val point: GeoPoint = GeoPoint.Default
+    /** Ponto de entrega: o endereço escolhido (sem endereço, centro de SP, como no iOS e no RN). */
+    private val point = addresses.point
 
     val categories: StateFlow<List<Category>> = catalog.observeCategories()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CatalogRepository.DefaultCategories)
 
     /** Lojas perto do ponto, paginadas e guardadas no aparelho (abre na hora, mesmo offline). */
-    val stores: Flow<PagingData<Store>> = catalog.nearbyStores(point).cachedIn(viewModelScope)
+    val stores: Flow<PagingData<Store>> = point.flatMapLatest { catalog.nearbyStores(it) }.cachedIn(viewModelScope)
 
-    val homeStoreId: StateFlow<String?> = catalog.observeHomeStoreId(point)
+    val homeStoreId: StateFlow<String?> = point.flatMapLatest { catalog.observeHomeStoreId(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Loja da Início (nome e cor para a linha "vendido por" das vitrines). */
