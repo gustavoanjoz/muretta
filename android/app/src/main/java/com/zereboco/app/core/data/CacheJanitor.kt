@@ -14,10 +14,13 @@ import javax.inject.Singleton
 class CacheJanitor @Inject constructor(private val db: ZeRebocoDatabase) {
     suspend fun prune(maxAgeDays: Int = 7, now: Long = System.currentTimeMillis()) {
         val before = now - maxAgeDays * 24L * 60 * 60 * 1000
-        val keys = db.listStateDao().keysOlderThan(before)
+        // Buscas valem por pouco tempo: as de mais de 1 dia também saem.
+        val searchBefore = now - 24L * 60 * 60 * 1000
+        val keys = db.listStateDao().keysOlderThan(before) +
+            db.listStateDao().keysOlderThan(searchBefore).filter { "|q=" in it }
         if (keys.isEmpty()) return
         // O SQLite aceita até 999 parâmetros por consulta.
-        keys.chunked(500).forEach { chunk ->
+        keys.distinct().chunked(500).forEach { chunk ->
             db.withTransaction {
                 db.storeDao().clearLists(chunk)
                 db.productDao().clearLists(chunk)

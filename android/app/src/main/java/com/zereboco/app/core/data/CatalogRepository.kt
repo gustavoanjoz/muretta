@@ -20,6 +20,7 @@ import com.zereboco.app.core.network.ProductDto
 import com.zereboco.app.core.network.ServerConfig
 import com.zereboco.app.core.network.StoreDto
 import com.zereboco.app.core.network.ZeRebocoApi
+import com.zereboco.app.core.util.fold
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -162,7 +163,14 @@ class CatalogRepository @Inject constructor(
         listKey = listKey, position = position, id = id, storeId = storeId, categoryId = categoryId,
         name = name, description = description.orEmpty(), brand = brand, unit = unit, priceCents = priceCents,
         stockQty = stockQty, imageUrl = imageUrl ?: imageKey?.let(server::imageUrl),
+        searchText = listOfNotNull(name, brand, description).joinToString(" ").fold(),
     )
+
+    /** Busca sem internet no que já foi baixado (resultado de reserva quando o servidor não responde). */
+    suspend fun searchCached(storeId: String, query: String, limit: Int = 60): List<Product> {
+        val pattern = localPattern(query) ?: return emptyList()
+        return db.productDao().searchCached(storeId, pattern, limit).map { it.toModel() }
+    }
 
     companion object {
         const val STORES_PAGE = 20
@@ -172,6 +180,13 @@ class CatalogRepository @Inject constructor(
         /** Preço e estoque: 15 min. Puxar para atualizar sempre vai ao servidor. */
         const val PRODUCTS_MAX_AGE = 15 * 60_000L
         const val SEARCH_MAX_AGE = 5 * 60_000L
+
+        /** "Fita  Isolante" → "%fita%isolante%" (termos na ordem digitada, sem acento). */
+        fun localPattern(query: String): String? {
+            val terms = query.fold().split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.replace("%", "").replace("_", "") }
+            if (terms.isEmpty()) return null
+            return terms.joinToString("%", prefix = "%", postfix = "%")
+        }
 
         /** As 9 categorias do app (mesmos ids do backend), para a primeira abertura sem internet. */
         val DefaultCategories = listOf(

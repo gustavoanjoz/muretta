@@ -65,6 +65,17 @@ interface ProductDao {
     )
     fun observe(id: String): Flow<ProductListItemEntity?>
 
+    /**
+     * Busca sem internet nos produtos já baixados da loja (qualquer lista). [pattern] vem de
+     * [com.zereboco.app.core.data.CatalogRepository.localPattern]: termos sem acento entre %.
+     */
+    @Query(
+        "SELECT * FROM product_list_items WHERE rowid IN (" +
+            "SELECT MIN(rowid) FROM product_list_items WHERE store_id = :storeId AND search_text LIKE :pattern GROUP BY id" +
+            ") ORDER BY name LIMIT :limit",
+    )
+    suspend fun searchCached(storeId: String, pattern: String, limit: Int): List<ProductListItemEntity>
+
     /** Primeiros itens de uma lista (vitrines da Início), sem paginação. */
     @Query("SELECT * FROM product_list_items WHERE list_key = :listKey ORDER BY position LIMIT :limit")
     fun observeFirst(listKey: String, limit: Int): Flow<List<ProductListItemEntity>>

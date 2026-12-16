@@ -6,7 +6,9 @@ import androidx.room.RoomDatabase
 /**
  * Banco local (cache offline). Mudou uma entidade? Suba a versão e escreva a migração
  * (os esquemas ficam em app/schemas). Como é só cache, uma migração destrutiva também é
- * aceitável, mas nunca para dados do usuário (carrinho, endereços) quando eles vierem para cá.
+ * aceitável: dados da pessoa ficam em UserDatabase.
+ *
+ * v2: coluna search_text (busca sem internet).
  */
 @Database(
     entities = [
@@ -15,7 +17,7 @@ import androidx.room.RoomDatabase
         ProductListItemEntity::class,
         ListStateEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class ZeRebocoDatabase : RoomDatabase() {
