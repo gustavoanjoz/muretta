@@ -19,7 +19,9 @@ import com.zereboco.app.ui.auth.SignUpScreen
 import com.zereboco.app.ui.cart.CartScreen
 import com.zereboco.app.ui.category.AllCategoriesScreen
 import com.zereboco.app.ui.category.CategoryScreen
+import com.zereboco.app.ui.checkout.CheckoutScreen
 import com.zereboco.app.ui.home.HomeScreen
+import com.zereboco.app.ui.orders.OrderDetailScreen
 import com.zereboco.app.ui.orders.OrdersScreen
 import com.zereboco.app.ui.product.ProductScreen
 import com.zereboco.app.ui.search.SearchScreen
@@ -72,9 +74,41 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
             )
         }
         composable<CartRoute> {
-            CartScreen(contentPadding = contentPadding, onBrowse = goHome, onOpenStore = openStore, onOpenProduct = openProduct)
+            CartScreen(
+                contentPadding = contentPadding,
+                onBrowse = goHome,
+                onOpenStore = openStore,
+                onOpenProduct = openProduct,
+                onCheckout = { navController.navigate(CheckoutRoute) },
+            )
         }
-        composable<OrdersRoute> { OrdersScreen(contentPadding = contentPadding, onBrowse = goHome) }
+        composable<OrdersRoute> {
+            OrdersScreen(
+                contentPadding = contentPadding,
+                onBrowse = goHome,
+                onSignIn = { navController.navigate(SignInRoute) },
+                onOpenOrder = { navController.navigate(OrderRoute(it)) },
+            )
+        }
+        composable<CheckoutRoute> {
+            CheckoutScreen(
+                onBack = navController::navigateUp,
+                onSignIn = { navController.navigate(SignInRoute) },
+                onChooseAddress = { navController.navigate(AddressesRoute) },
+                onPlaced = { id ->
+                    // Pedido feito: o checkout sai da pilha (voltar não reabre um carrinho já pedido).
+                    navController.navigate(OrderRoute(id)) { popUpTo<CheckoutRoute> { inclusive = true } }
+                    scope.launch { snackbar.showSnackbar("Pedido enviado para a loja.") }
+                },
+                onOpenOrders = {
+                    navController.navigate(OrdersRoute) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<OrderRoute> { OrderDetailScreen(onBack = navController::navigateUp) }
         composable<AccountRoute> {
             AccountScreen(
                 onBack = navController::navigateUp,

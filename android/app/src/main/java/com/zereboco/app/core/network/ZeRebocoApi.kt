@@ -77,4 +77,24 @@ interface ZeRebocoApi {
     /** CEP → rua, bairro, cidade (https://viacep.com.br, sem chave e sem custo). */
     @GET
     suspend fun viaCep(@Url url: String): ViaCepResponse
+
+    // Pedidos. POST /v1/orders NUNCA é repetido sozinho: na dúvida, o app confere GET /v1/orders.
+
+    @POST("v1/orders/quote")
+    suspend fun quote(@Body body: QuoteRequest): QuoteResponse
+
+    @POST("v1/orders")
+    suspend fun createOrder(@Body body: CreateOrderRequest): CreateOrderResponse
+
+    @GET("v1/orders")
+    suspend fun orders(): OrdersResponse
+
+    @GET("v1/orders/{id}")
+    suspend fun order(@Path("id") id: String): OrderDetailResponse
+
+    @POST("v1/orders/{id}/cancel")
+    suspend fun cancelOrder(@Path("id") id: String)
+
+    @POST("v1/orders/{id}/review")
+    suspend fun reviewOrder(@Path("id") id: String, @Body body: ReviewRequest)
 }

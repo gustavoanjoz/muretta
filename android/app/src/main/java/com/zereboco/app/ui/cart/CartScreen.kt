@@ -28,7 +28,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,8 +56,6 @@ import com.zereboco.app.designsystem.icon.ZeIcons
 import com.zereboco.app.designsystem.theme.Spacing
 import com.zereboco.app.designsystem.theme.ZeTheme
 import com.zereboco.app.ui.common.EmptyTab
-import com.zereboco.app.ui.shell.LocalSnackbar
-import kotlinx.coroutines.launch
 
 /**
  * Carrinho (uma loja por vez): itens com quantidade (lixeira no 1), barra de frete grátis,
@@ -70,6 +67,7 @@ fun CartScreen(
     onBrowse: () -> Unit,
     onOpenStore: (String) -> Unit,
     onOpenProduct: (productId: String, storeId: String) -> Unit,
+    onCheckout: () -> Unit,
     viewModel: CartViewModel = hiltViewModel(),
 ) {
     val cart by viewModel.cart.collectAsStateWithLifecycle()
@@ -87,8 +85,6 @@ fun CartScreen(
         return
     }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
-    val snackbar = LocalSnackbar.current
-    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -102,9 +98,7 @@ fun CartScreen(
             CheckoutBar(
                 cart = current,
                 modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
-                onCheckout = {
-                    scope.launch { snackbar.showSnackbar("Entrar, endereço e pagamento chegam nos próximos lotes.") }
-                },
+                onCheckout = onCheckout,
             )
         },
     ) { padding ->

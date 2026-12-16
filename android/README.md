@@ -96,6 +96,17 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 - Etapas e campos sobrevivem ao Android fechar o app no meio (SavedStateHandle); a senha não.
 - Teste: `admin` / `123456` entra em admin@example.com (`Contact.testAdmin`). Apagar antes de clientes.
 
+### Pedidos (regras de segurança)
+
+- O total, a entrega e o prazo vêm sempre da cotação do servidor (`POST /v1/orders/quote`); o
+  botão "Fazer pedido" só libera com a cotação em mãos e sem `problems`.
+- `POST /v1/orders` nunca é repetido sozinho. Se a conexão cair no meio do envio, o app procura em
+  `GET /v1/orders` um pedido da mesma loja, com o mesmo total, criado agora; achou = sucesso. Sem
+  conseguir conferir, a tela pede "Conferir se o pedido chegou" em vez de deixar pedir de novo.
+- Lista e detalhes ficam em `files/pedidos.json` (some ao sair da conta): Pedidos abre sem internet.
+- Ao vivo: WebSocket `/v1/orders/:id/live` (ping a cada 25 s) só com a tela aberta e o pedido em
+  andamento; se cair, consulta a cada 15 s e tenta o WebSocket de novo.
+
 ### Estados de tela (regra para toda lista)
 
 | Situação | O que aparece |
@@ -126,6 +137,7 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
    (`usuario.db`, sem migração destrutiva), vitrines da Início.
 3. **Busca** (PR 42): servidor com sinônimos, recentes, populares, reserva sem internet.
 4. **Conta** (este): entrar, cadastro, sessão, Seus dados, Conta em menu com subtelas.
-5. Endereço: CEP (ViaCEP), localização do aparelho, mapa (OpenStreetMap); Início usa o endereço.
-6. Checkout, pedidos e acompanhamento ao vivo (WebSocket com volta para consulta a cada 15 s).
+5. **Endereço** (PR 44): CEP (ViaCEP), localização do aparelho, mapa (OpenStreetMap); Início usa o endereço.
+6. **Checkout e pedidos** (este): cotação do servidor, pagamento na entrega, substituição, envio
+   seguro, lista e detalhe guardados no aparelho, acompanhamento ao vivo, cancelar e avaliar.
 7. Minha loja (lojista). Depois: foto do perfil, Baseline Profile, busca por foto.
