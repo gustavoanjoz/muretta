@@ -14,19 +14,32 @@ def adb(*args, check=False):
 
 def shot(name):
     time.sleep(1.5)
+    nodes()  # fecha aviso do sistema, se houver
     png = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     (OUT / f'{name}.png').write_bytes(png)
     print(f'==TELA {name} {len(png)}==')
     print(base64.b64encode(png).decode())
     print(f'==FIM {name}==', flush=True)
 
-def nodes():
+def raw_nodes():
     adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
     xml = adb('shell', 'cat', '/sdcard/ui.xml')
     try:
         return list(ET.fromstring(xml).iter('node'))
     except ET.ParseError:
         return []
+
+def nodes():
+    found = raw_nodes()
+    # O emulador do CI às vezes mostra "Pixel Launcher isn't responding": toca em "Wait".
+    if any("isn't responding" in (n.get('text') or '') for n in found):
+        for n in found:
+            if (n.get('text') or '') in ('Wait', 'Aguardar'):
+                x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+                time.sleep(1)
+                return raw_nodes()
+    return found
 
 def tap(text, contains=True, wait=10):
     end = time.time() + wait
@@ -68,6 +81,9 @@ def net(on):
     for svc in ('wifi', 'data'):
         adb('shell', 'svc', svc, 'enable' if on else 'disable')
     time.sleep(4)
+
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
+nodes()
 
 # Tempo de abertura (fria), para acompanhar a evolução.
 adb('shell', 'am', 'force-stop', PKG)
