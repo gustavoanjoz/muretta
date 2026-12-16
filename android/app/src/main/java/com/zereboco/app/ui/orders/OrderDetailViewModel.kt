@@ -36,7 +36,11 @@ class OrderDetailViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val orders: OrderRepository,
 ) : ViewModel() {
-    private val id = saved.toRoute<OrderRoute>().orderId
+    private val route = saved.toRoute<OrderRoute>()
+    private val id = route.orderId
+
+    /** Aberto pela Minha loja: a loja vê o pedido, mas não avalia nem cancela como cliente. */
+    val asStore: Boolean = route.asStore
 
     private val _error = MutableStateFlow<AppError?>(null)
     val error: StateFlow<AppError?> = _error.asStateFlow()

@@ -136,8 +136,14 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 2. **Produto e carrinho** (PR 41): detalhe do produto, carrinho de uma loja por vez no Room
    (`usuario.db`, sem migração destrutiva), vitrines da Início.
 3. **Busca** (PR 42): servidor com sinônimos, recentes, populares, reserva sem internet.
-4. **Conta** (este): entrar, cadastro, sessão, Seus dados, Conta em menu com subtelas.
+4. **Conta** (PR 43): entrar, cadastro, sessão, Seus dados, Conta em menu com subtelas.
 5. **Endereço** (PR 44): CEP (ViaCEP), localização do aparelho, mapa (OpenStreetMap); Início usa o endereço.
-6. **Checkout e pedidos** (este): cotação do servidor, pagamento na entrega, substituição, envio
+6. **Checkout e pedidos** (PR 45): cotação do servidor, pagamento na entrega, substituição, envio
    seguro, lista e detalhe guardados no aparelho, acompanhamento ao vivo, cancelar e avaliar.
-7. Minha loja (lojista). Depois: foto do perfil, Baseline Profile, busca por foto.
+7. **Minha loja** (este): para contas com papel `merchant`, Conta > Minha loja lista os pedidos da
+   loja (atualiza a cada 30 s só com a tela aberta), abre e fecha a loja e dá o próximo passo
+   (aceitar, separar, saiu, entregue). Recusar e cancelar pedem confirmação; os botões seguem as
+   mesmas regras de `TRANSITIONS` do servidor, que confere de novo (409 vira "Atualize a lista").
+   A loja abre o detalhe do pedido sem avaliar nem cancelar como cliente.
+
+Depois: foto do perfil, Baseline Profile, busca por foto.

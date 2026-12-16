@@ -67,6 +67,7 @@ fun AccountScreen(
     onOpenAppearance: () -> Unit,
     onOpenServer: () -> Unit,
     onOpenStorage: () -> Unit,
+    onOpenMerchant: () -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -137,6 +138,11 @@ fun AccountScreen(
                 }
                 // Endereços funcionam sem conta (ficam no aparelho e vão para a conta quando entrar).
                 MenuRow(ZeIcons.MapPin, "Endereços", detail = address?.shortLine, onClick = onOpenAddresses)
+            }
+
+            // Lojista (role merchant no servidor) cuida dos pedidos da loja por aqui.
+            if (user?.isMerchant == true) {
+                MenuCard { MenuRow(ZeIcons.Store, "Minha loja", detail = null, onClick = onOpenMerchant) }
             }
 
             MenuCard {

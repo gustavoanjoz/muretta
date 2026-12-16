@@ -97,4 +97,15 @@ interface ZeRebocoApi {
 
     @POST("v1/orders/{id}/review")
     suspend fun reviewOrder(@Path("id") id: String, @Body body: ReviewRequest)
+
+    // Minha loja
+
+    @GET("v1/merchant/orders")
+    suspend fun merchantOrders(): MerchantOrdersResponse
+
+    @POST("v1/merchant/orders/{id}/status")
+    suspend fun merchantSetStatus(@Path("id") id: String, @Body body: StatusRequest)
+
+    @PATCH("v1/merchant/store")
+    suspend fun merchantSetOpen(@Body body: StoreOpenRequest)
 }

@@ -97,11 +97,11 @@ fun OrderDetailScreen(onBack: () -> Unit, viewModel: OrderDetailViewModel = hilt
             ) {
                 FormError(message)
                 StatusCard(o, stale = error?.isConnectivity == true)
-                if (o.canReview) ReviewCard(enabled = !busy, onRate = viewModel::review)
+                if (o.canReview && !viewModel.asStore) ReviewCard(enabled = !busy, onRate = viewModel::review)
                 o.rating?.let { Text("Sua avaliação: ${"★".repeat(it)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 ItemsCard(o)
                 InfoCard(o)
-                if (o.canCancel) {
+                if (o.canCancel && !viewModel.asStore) {
                     OutlinedButton(
                         onClick = { confirmCancel = true },
                         enabled = !busy,
