@@ -7,6 +7,7 @@ import com.zereboco.app.core.network.LookupResponse
 import com.zereboco.app.core.network.MeResponse
 import com.zereboco.app.core.network.PasswordSetRequest
 import com.zereboco.app.core.network.ServerConfig
+import com.zereboco.app.core.network.SessionResponse
 import kotlinx.serialization.json.Json
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -59,6 +60,9 @@ class AccountTest {
         val lookup = json.decodeFromString<LookupResponse>("""{"exists":true,"has_password":false,"kind":"email"}""")
         assertTrue(lookup.exists)
         assertEquals(false, lookup.hasPassword)
+        // Formato real do servidor (expires_at em ISO); antes o app esperava número e não entrava.
+        val session = json.decodeFromString<SessionResponse>("""{"token":"t0k","expires_at":"2027-01-15T02:30:00.000Z"}""")
+        assertEquals("t0k", session.token)
         val me = json.decodeFromString<MeResponse>("""{"user":{"id":"u1","name":"Ana","email":"a@b.co","phone":null,"role":"customer","has_password":1}}""")
         assertEquals("u1", me.user.id)
         assertEquals(true, me.user.hasPassword)
