@@ -241,9 +241,15 @@ private fun StoreCard(store: Store, onOpen: () -> Unit) {
             ) {
                 ZeIcon(ZeIcons.Store, contentDescription = null, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Vendido por", style = MaterialTheme.typography.bodyLarge)
-                Box(Modifier.weight(1f))
-                StoreAvatar(store.name, store.brandColor, size = 24.dp)
-                Text(store.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                // O nome da loja ocupa todo o espaço que sobra (antes metade ia para um espaçador e o nome cortava).
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+                ) {
+                    StoreAvatar(store.name, store.brandColor, size = 24.dp)
+                    Text(store.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                }
                 ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
             }
         }
