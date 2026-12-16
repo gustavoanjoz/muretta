@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -18,6 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.zereboco.app.designsystem.theme.ZeTheme
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -41,7 +46,7 @@ val LocalConnectivity = staticCompositionLocalOf { Connectivity.Unknown }
  * (só nas telas de aba; produto, loja e conta abrem por cima, sem a barra).
  */
 @Composable
-fun AppShell(connectivity: Connectivity, navController: NavHostController = rememberNavController()) {
+fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostController = rememberNavController()) {
     val snackbar = remember { SnackbarHostState() }
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -71,8 +76,24 @@ fun AppShell(connectivity: Connectivity, navController: NavHostController = reme
                                             restoreState = true
                                         }
                                     },
-                                    icon = { ZeIcon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                                    icon = {
+                                        val badge = if (tab == TopLevel.Cart && cartCount > 0) cartCount else 0
+                                        BadgedBox(badge = {
+                                            if (badge > 0) {
+                                                Badge(containerColor = ZeTheme.colors.brand, contentColor = ZeTheme.colors.onBrand) {
+                                                    Text(if (badge > 99) "99+" else badge.toString())
+                                                }
+                                            }
+                                        }) {
+                                            ZeIcon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null)
+                                        }
+                                    },
                                     label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                                    modifier = Modifier.semantics {
+                                        if (tab == TopLevel.Cart && cartCount > 0) {
+                                            stateDescription = if (cartCount == 1) "1 item" else "$cartCount itens"
+                                        }
+                                    },
                                     alwaysShowLabel = true,
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,

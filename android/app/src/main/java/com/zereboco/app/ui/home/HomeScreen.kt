@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +59,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.zereboco.app.core.model.Category
+import com.zereboco.app.core.model.Product
 import com.zereboco.app.core.model.Store
 import com.zereboco.app.core.network.toAppError
 import com.zereboco.app.designsystem.component.CategoryTile
@@ -72,6 +75,7 @@ import com.zereboco.app.designsystem.theme.Bricolage
 import com.zereboco.app.designsystem.theme.MinTouch
 import com.zereboco.app.designsystem.theme.Spacing
 import com.zereboco.app.designsystem.theme.ZeTheme
+import com.zereboco.app.ui.catalog.ProductCard
 import com.zereboco.app.ui.catalog.StoreRow
 import com.zereboco.app.ui.catalog.StoreRowSkeleton
 import com.zereboco.app.ui.shell.LocalConnectivity
@@ -85,6 +89,7 @@ import com.zereboco.app.ui.shell.LocalConnectivity
 fun HomeScreen(
     contentPadding: PaddingValues,
     onOpenStore: (String) -> Unit,
+    onOpenProduct: (productId: String, storeId: String) -> Unit,
     onOpenCategory: (id: String, name: String, storeId: String?) -> Unit,
     onOpenAllCategories: () -> Unit,
     onOpenAccount: () -> Unit,
@@ -111,6 +116,8 @@ fun HomeScreen(
 
     // Loja da Início para as categorias: a primeira aberta que entrega no ponto.
     val homeStoreId by viewModel.homeStoreId.collectAsStateWithLifecycle()
+    val homeStore by viewModel.homeStore.collectAsStateWithLifecycle()
+    val shelves by viewModel.shelves.collectAsStateWithLifecycle()
 
     PullToRefreshBox(
         isRefreshing = userRefreshing,
@@ -118,6 +125,7 @@ fun HomeScreen(
             userRefreshing = true
             stores.refresh()
             viewModel.refreshCategories()
+            viewModel.refreshShelves()
         },
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -133,10 +141,42 @@ fun HomeScreen(
                     onOpenAll = onOpenAllCategories,
                 )
             }
+            shelf("destaques", "Destaques", shelves.featured, homeStore, onOpenProduct)
+            shelf("ate-20", "Até R$ 20", shelves.upTo20, homeStore, onOpenProduct)
             item(key = "lojas-titulo", contentType = "titulo") {
                 SectionTitle("Lojas perto de você", Modifier.padding(top = Spacing.lg, bottom = Spacing.sm))
             }
             storesSection(stores, onOpenStore)
+        }
+    }
+}
+
+/** Vitrine horizontal de produtos (some se estiver vazia). */
+private fun LazyListScope.shelf(
+    key: String,
+    title: String,
+    products: List<Product>,
+    store: Store?,
+    onOpenProduct: (String, String) -> Unit,
+) {
+    if (products.isEmpty()) return
+    item(key = key, contentType = "vitrine") {
+        Column(Modifier.padding(top = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            SectionTitle(title)
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = Spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                items(products, key = { it.id }, contentType = { "produto" }) { product ->
+                    ProductCard(
+                        product,
+                        onClick = { onOpenProduct(product.id, product.storeId) },
+                        storeName = store?.name,
+                        storeColor = store?.brandColor,
+                        modifier = Modifier.width(148.dp),
+                    )
+                }
+            }
         }
     }
 }

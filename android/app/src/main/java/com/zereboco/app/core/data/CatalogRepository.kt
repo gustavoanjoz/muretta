@@ -96,13 +96,37 @@ class CatalogRepository @Inject constructor(
 
     // ---- Produtos ----
 
+    private fun productsKey(storeId: String, categoryId: String?, q: String?) = buildString {
+        append("products:").append(storeId)
+        if (categoryId != null) append("|c=").append(categoryId)
+        if (q != null) append("|q=").append(q.lowercase())
+    }
+
+    fun observeProduct(id: String): Flow<Product?> = db.productDao().observe(id).map { it?.toModel() }
+
+    /** Primeira página da vitrine da loja (vitrines da Início), do cache. */
+    fun observeStoreShelf(storeId: String, limit: Int = PRODUCTS_PAGE * 2): Flow<List<Product>> =
+        db.productDao().observeFirst(productsKey(storeId, null, null), limit).map { list -> list.map { it.toModel() } }
+
+    /**
+     * Atualiza a primeira página da vitrine se estiver velha (ou se [force]). Troca a lista inteira
+     * numa transação, como o puxar para atualizar da tela da loja.
+     */
+    suspend fun refreshStoreShelf(storeId: String, force: Boolean = false): Result<Unit> = suspendRunCatching {
+        val key = productsKey(storeId, null, null)
+        val state = db.listStateDao().get(key)
+        if (!force && state != null && System.currentTimeMillis() - state.updatedAt < PRODUCTS_MAX_AGE) return@suspendRunCatching
+        val page = api.storeProducts(storeId, 0)
+        db.withTransaction {
+            db.productDao().clearList(key)
+            db.productDao().insertAll(page.products.mapIndexed { i, p -> p.toEntity(key, i, storeId) })
+            db.listStateDao().upsert(ListStateEntity(key, page.nextOffset, System.currentTimeMillis()))
+        }
+    }
+
     fun storeProducts(storeId: String, categoryId: String? = null, query: String? = null): Flow<PagingData<Product>> {
         val q = query?.trim()?.takeIf { it.isNotEmpty() }
-        val listKey = buildString {
-            append("products:").append(storeId)
-            if (categoryId != null) append("|c=").append(categoryId)
-            if (q != null) append("|q=").append(q.lowercase())
-        }
+        val listKey = productsKey(storeId, categoryId, q)
         return Pager(
             config = PagingConfig(
                 pageSize = PRODUCTS_PAGE,

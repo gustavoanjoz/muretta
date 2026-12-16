@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.zereboco.app.BuildConfig
 import com.zereboco.app.core.database.ZeRebocoDatabase
 import com.zereboco.app.core.device.DeviceProfile
+import com.zereboco.app.core.userdb.UserDatabase
 import com.zereboco.app.core.network.ConnectivityMonitor
 import com.zereboco.app.core.network.HeadersInterceptor
 import com.zereboco.app.core.network.RetryInterceptor
@@ -105,4 +106,10 @@ object AppModule {
             // O banco é só cache do catálogo: se um dia faltar uma migração, recomeça vazio em vez de fechar o app.
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+
+    /** Dados da pessoa (carrinho). Sem migração destrutiva: faltou migração = o teste/CI falha. */
+    @Provides
+    @Singleton
+    fun userDatabase(@ApplicationContext context: Context): UserDatabase =
+        Room.databaseBuilder(context, UserDatabase::class.java, "usuario.db").build()
 }

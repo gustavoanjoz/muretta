@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.zereboco.app.core.data.Appearance
+import com.zereboco.app.core.data.CartRepository
 import com.zereboco.app.core.data.SettingsRepository
 import com.zereboco.app.core.network.ConnectivityMonitor
 import com.zereboco.app.designsystem.theme.ZeRebocoTheme
@@ -31,7 +32,12 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     settings: SettingsRepository,
     connectivityMonitor: ConnectivityMonitor,
+    cart: CartRepository,
 ) : ViewModel() {
+    /** Número na aba Carrinho. */
+    val cartCount: StateFlow<Int> = cart.cart.map { it.count }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     /** null até ler a preferência (a abertura fica na tela até lá: sem piscar o tema errado). */
     val appearance: StateFlow<Appearance?> = settings.appearance
         .map<Appearance, Appearance?> { it }
@@ -53,6 +59,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             val connectivity by viewModel.connectivity.collectAsStateWithLifecycle()
+            val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
             val dark = (appearance ?: Appearance.System).isDark()
 
             // Ícones da barra de status e de navegação claros/escuros conforme o tema do app
@@ -67,7 +74,7 @@ class MainActivity : ComponentActivity() {
             }
 
             ZeRebocoTheme(dark = dark) {
-                AppShell(connectivity = connectivity)
+                AppShell(connectivity = connectivity, cartCount = cartCount)
             }
         }
     }

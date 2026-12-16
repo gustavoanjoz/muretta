@@ -58,6 +58,17 @@ interface ProductDao {
     @Query("SELECT * FROM product_list_items WHERE list_key = :listKey ORDER BY position")
     fun pagingSource(listKey: String): PagingSource<Int, ProductListItemEntity>
 
+    /** Versão mais recente do produto em qualquer lista (abre a tela do produto na hora). */
+    @Query(
+        "SELECT p.* FROM product_list_items p LEFT JOIN list_state s ON s.list_key = p.list_key " +
+            "WHERE p.id = :id ORDER BY s.updated_at DESC LIMIT 1",
+    )
+    fun observe(id: String): Flow<ProductListItemEntity?>
+
+    /** Primeiros itens de uma lista (vitrines da Início), sem paginação. */
+    @Query("SELECT * FROM product_list_items WHERE list_key = :listKey ORDER BY position LIMIT :limit")
+    fun observeFirst(listKey: String, limit: Int): Flow<List<ProductListItemEntity>>
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM product_list_items WHERE list_key = :listKey")
     suspend fun maxPosition(listKey: String): Int
 

@@ -77,7 +77,7 @@ import com.zereboco.app.ui.shell.LocalConnectivity
 
 /** Tela da loja: capa na cor dela, prazo, taxas e a vitrine (30 produtos por vez, salvos no aparelho). */
 @Composable
-fun StoreScreen(onBack: () -> Unit, viewModel: StoreViewModel = hiltViewModel()) {
+fun StoreScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, viewModel: StoreViewModel = hiltViewModel()) {
     val store by viewModel.store.collectAsStateWithLifecycle()
     val headerError by viewModel.headerError.collectAsStateWithLifecycle()
     val products = viewModel.products.collectAsLazyPagingItems()
@@ -112,13 +112,13 @@ fun StoreScreen(onBack: () -> Unit, viewModel: StoreViewModel = hiltViewModel())
             item(key = "capa", span = { GridItemSpan(maxLineSpan) }, contentType = "capa") {
                 StoreHeader(store = store, error = headerError, cover = cover, onBack = onBack, onRetry = viewModel::loadStore)
             }
-            productsSection(products)
+            productsSection(products, onOpenProduct)
             item(key = "fim", span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.navigationBarsPadding()) }
         }
     }
 }
 
-private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>) {
+private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>, onOpenProduct: (String, String) -> Unit) {
     val refresh = products.loadState.refresh
     val empty = products.itemCount == 0
     val full: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
@@ -147,8 +147,7 @@ private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>) {
         contentType = products.itemContentType { "produto" },
     ) { index ->
         val product = products[index] ?: return@items
-        // Detalhe do produto e carrinho chegam no lote 2.
-        ProductCard(product, onClick = null)
+        ProductCard(product, onClick = { onOpenProduct(product.id, product.storeId) })
     }
     val append = products.loadState.append
     if (!empty && (append is LoadState.Loading || append is LoadState.Error)) {

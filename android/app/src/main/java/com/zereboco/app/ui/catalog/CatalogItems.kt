@@ -119,7 +119,14 @@ fun StoreRowSkeleton(modifier: Modifier = Modifier) {
  * centavos menores, nome em até 2 linhas e unidade. Altura fixa para a grade não "pular".
  */
 @Composable
-fun ProductCard(product: Product, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun ProductCard(
+    product: Product,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    /** Nas vitrines com várias lojas: avatar e nome da loja abaixo do preço. */
+    storeName: String? = null,
+    storeColor: String? = null,
+) {
     val outOfStock = product.stockQty != null && product.stockQty <= 0
     Column(
         modifier = modifier
@@ -147,6 +154,18 @@ fun ProductCard(product: Product, onClick: (() -> Unit)?, modifier: Modifier = M
         )
         Spacer(Modifier.height(2.dp))
         PriceText(product.priceCents, style = MaterialTheme.typography.titleLarge)
+        if (storeName != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                StoreAvatar(storeName, storeColor, size = 16.dp)
+                Text(
+                    storeName,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         Text(
             product.name,
             style = MaterialTheme.typography.bodyMedium,
