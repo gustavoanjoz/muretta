@@ -48,7 +48,7 @@ def tap(text, contains=True, wait=10):
             label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
             if (text in label) if contains else (label.strip() == text):
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
-                if y1 < 120 or y2 > 1485:  # meio escondido atrás das barras: procura outro
+                if y1 < 50 or y2 > 1485:  # meio escondido atrás das barras: procura outro
                     continue
                 adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                 return True
