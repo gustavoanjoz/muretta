@@ -20,7 +20,8 @@ data class User(
     /** Iniciais para o avatar ("Maria Souza" → "MS"). */
     val initials: String
         get() {
-            val parts = name?.trim()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }.orEmpty()
+            // Só palavras que começam com letra: "Admin (teste)" vira "A", não "A(".
+            val parts = name?.trim()?.split(Regex("\\s+"))?.filter { it.firstOrNull()?.isLetter() == true }.orEmpty()
             val letters = when {
                 parts.size >= 2 -> "${parts.first().first()}${parts.last().first()}"
                 parts.size == 1 -> parts.first().take(1)

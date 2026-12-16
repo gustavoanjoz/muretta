@@ -3,6 +3,7 @@ package com.zereboco.app.ui.account
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -67,6 +67,7 @@ fun AccountScreen(
     onOpenAppearance: () -> Unit,
     onOpenServer: () -> Unit,
     onOpenStorage: () -> Unit,
+    onOpenMerchant: () -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -137,6 +138,11 @@ fun AccountScreen(
                 }
                 // Endereços funcionam sem conta (ficam no aparelho e vão para a conta quando entrar).
                 MenuRow(ZeIcons.MapPin, "Endereços", detail = address?.shortLine, onClick = onOpenAddresses)
+            }
+
+            // Lojista (role merchant no servidor) cuida dos pedidos da loja por aqui.
+            if (user?.isMerchant == true) {
+                MenuCard { MenuRow(ZeIcons.Store, "Minha loja", detail = null, onClick = onOpenMerchant) }
             }
 
             MenuCard {
@@ -302,16 +308,19 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (detail != null) {
-            Text(
-                detail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
-            )
+        // O título nunca quebra no meio ("Endere-ços"): quem encolhe é o detalhe à direita.
+        // Sem peso, o título é medido primeiro e fica inteiro; o detalhe ocupa o resto, alinhado à direita.
+        Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            if (detail != null) {
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
     }

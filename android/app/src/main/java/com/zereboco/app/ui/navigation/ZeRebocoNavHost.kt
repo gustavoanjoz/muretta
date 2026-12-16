@@ -21,6 +21,7 @@ import com.zereboco.app.ui.category.AllCategoriesScreen
 import com.zereboco.app.ui.category.CategoryScreen
 import com.zereboco.app.ui.checkout.CheckoutScreen
 import com.zereboco.app.ui.home.HomeScreen
+import com.zereboco.app.ui.merchant.MerchantScreen
 import com.zereboco.app.ui.orders.OrderDetailScreen
 import com.zereboco.app.ui.orders.OrdersScreen
 import com.zereboco.app.ui.product.ProductScreen
@@ -118,6 +119,7 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
                 onOpenServer = { navController.navigate(ServerRoute) },
                 onOpenStorage = { navController.navigate(StorageRoute) },
+                onOpenMerchant = { navController.navigate(MerchantRoute) },
             )
         }
         composable<AddressesRoute> {
@@ -129,6 +131,9 @@ fun ZeRebocoNavHost(navController: NavHostController, contentPadding: PaddingVal
         composable<AppearanceRoute> { AppearanceScreen(onBack = navController::navigateUp) }
         composable<ServerRoute> { ServerScreen(onBack = navController::navigateUp) }
         composable<StorageRoute> { StorageScreen(onBack = navController::navigateUp) }
+        composable<MerchantRoute> {
+            MerchantScreen(onBack = navController::navigateUp, onOpenOrder = { navController.navigate(OrderRoute(it, asStore = true)) })
+        }
         composable<ProfileRoute> { ProfileScreen(onBack = navController::navigateUp, onSaved = { closeWith("Dados salvos.") }) }
         composable<SignInRoute> {
             SignInScreen(

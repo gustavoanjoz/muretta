@@ -322,3 +322,28 @@ data class ReviewRequest(val rating: Int, val comment: String? = null)
 /** Mensagem do WebSocket /v1/orders/:id/live. */
 @Serializable
 data class LiveStatusDto(@SerialName("order_id") val orderId: String? = null, val status: String, val at: String? = null)
+
+// Minha loja (lojista: role merchant)
+
+@Serializable
+data class MerchantOrderDto(
+    val id: String,
+    val status: String = "placed",
+    @SerialName("total_cents") val totalCents: Int = 0,
+    @SerialName("payment_method") val paymentMethod: String? = null,
+    val vehicle: String? = null,
+    @SerialName("substitution_policy") val substitutionPolicy: String? = null,
+    @SerialName("promised_at") val promisedAt: String? = null,
+    @SerialName("delivered_at") val deliveredAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("open_issues") val openIssues: Int = 0,
+)
+
+@Serializable
+data class MerchantOrdersResponse(val orders: List<MerchantOrderDto> = emptyList())
+
+@Serializable
+data class StatusRequest(val status: String)
+
+@Serializable
+data class StoreOpenRequest(@SerialName("is_open") val isOpen: Boolean)

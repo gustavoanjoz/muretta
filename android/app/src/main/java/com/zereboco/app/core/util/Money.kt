@@ -23,9 +23,10 @@ fun moneyParts(cents: Int): MoneyParts {
     return MoneyParts("R$", sign + text.substring(0, comma), text.substring(comma))
 }
 
-/** "1,2 km" ou "850 m". */
+/** "1,2 km", "850 m" ou "Bem perto" (abaixo de 100 m, "0 m" parece erro). */
 fun formatDistance(km: Double): String =
-    if (km < 1) "${(km * 1000).roundToInt()} m"
+    if (km < 0.1) "Bem perto"
+    else if (km < 1) "${((km * 1000) / 50).roundToInt() * 50} m"
     else "%.1f km".format(java.util.Locale.ROOT, km).replace('.', ',')
 
 /** Texto sem acento e em minúsculas, para busca local. */
