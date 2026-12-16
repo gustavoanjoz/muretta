@@ -30,7 +30,10 @@ fun PriceText(
     val text = remember(cents) {
         val parts = moneyParts(cents)
         buildAnnotatedString {
-            withStyle(SpanStyle(fontSize = 0.6.em, fontWeight = FontWeight.SemiBold)) { append(parts.currency).append(' ') }
+            withStyle(SpanStyle(fontSize = 0.6.em, fontWeight = FontWeight.SemiBold)) {
+                append(parts.currency)
+                append('\u00A0')
+            }
             append(parts.main)
             withStyle(SpanStyle(fontSize = 0.6.em, fontWeight = FontWeight.SemiBold)) { append(parts.decimals) }
         }
