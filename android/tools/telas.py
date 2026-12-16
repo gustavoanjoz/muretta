@@ -48,7 +48,7 @@ def tap(text, contains=True, wait=10):
             label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
             if (text in label) if contains else (label.strip() == text):
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
-                if y1 < 120 or y2 > 1400:  # meio escondido atrás das barras: procura outro
+                if y1 < 120 or y2 > 1485:  # meio escondido atrás das barras: procura outro
                     continue
                 adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                 return True
@@ -105,12 +105,23 @@ start()
 tap('Ferramentas')
 time.sleep(5)
 shot('05-categoria')
+if tap(' por '):
+    time.sleep(3)
+    shot('05b-produto')
+    tap('Aumentar')
+    tap('Adicionar')
+    time.sleep(1)
+    shot('05c-produto-adicionado')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+swipe_up(1)
+shot('05d-inicio-vitrines')
+adb('shell', 'input', 'swipe', '360', '400', '360', '1300', '350')
 tap('Todas as categorias')
 shot('06-todas-categorias')
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-tap('Carrinho', contains=False)
-shot('07-carrinho-vazio')
+tap('Carrinho')
+shot('07-carrinho')
 tap('Início', contains=False)
 tap('Sua conta')
 shot('08-conta')
