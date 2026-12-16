@@ -1,0 +1,15 @@
+name: probe versions (temporário)
+on:
+  push:
+    branches: ['claude/project-thread-bsthor']
+    paths: ['.github/workflows/probe-versions.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for a in androidx/hilt:hilt-navigation-compose androidx/hilt:hilt-lifecycle-viewmodel-compose androidx/core:core-splashscreen androidx/core:core-ktx androidx/work:work-runtime androidx/compose:compose-bom androidx/benchmark:benchmark-macro-junit4 androidx/baselineprofile:baselineprofile-gradle-plugin androidx/profileinstaller:profileinstaller androidx/room:room-runtime androidx/paging:paging-compose androidx/navigation:navigation-compose androidx/datastore:datastore-preferences androidx/lifecycle:lifecycle-runtime-compose androidx/activity:activity-compose com/android/tools/build:gradle androidx/test/ext:junit androidx/test/uiautomator:uiautomator androidx/compose/material3:material3 androidx/test:runner androidx/webkit:webkit com/google/android/gms:play-services-location; do
+            g=${a%%:*}; n=${a##*:}
+            echo "$a: $(curl -s https://dl.google.com/dl/android/maven2/$g/$n/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -6 | tr '\n' ' ')"
+          done
+          echo; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; java -version
