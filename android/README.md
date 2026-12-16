@@ -1,0 +1,115 @@
+# Zé Reboco para Android (nativo)
+
+App Android nativo em **Kotlin + Jetpack Compose + Material Design 3** (pedido do Gustavo: M3 comum,
+M3 Expressive só se algum caso pedir). Mesmo repositório do app iOS (SwiftUI, na raiz) e do backend
+(`backend/`). Telas e fluxos seguem o app React Native (`mobile/`, PR 33), que tem paridade com o iOS.
+
+## Público e prioridades
+
+Classes C e D: aparelhos baratos (1 a 3 GB de RAM, Android 7+), internet fraca, cara ou ausente.
+Por isso a ordem de prioridade é **desempenho e infraestrutura** antes de detalhe visual:
+
+- **Offline primeiro**: tudo o que já foi baixado abre na hora, sem internet (Room).
+- **Pouco dado**: listas paginadas (20 lojas / 30 produtos por vez), cache de respostas e de fotos,
+  nada de baixar o catálogo inteiro.
+- **Pouca memória**: páginas antigas saem da memória (`PagingConfig.maxSize`), fotos decodificadas no
+  tamanho em que aparecem, RGB_565 e cache menor em aparelho de entrada (`DeviceProfile`).
+- **Rede ruim tratada como caso normal**: aviso de sem internet/conexão lenta, "Tentar de novo",
+  repetição automática de leituras e nova tentativa sozinha quando a internet volta.
+
+## Como compilar
+
+Não precisa de Android Studio para testar: o GitHub Actions gera o APK a cada push
+(`.github/workflows/android-native-build.yml`), roda os testes e o lint, e atualiza a pré-release
+**android-nativo-teste** (aba Releases). O APK é assinado com a chave de testes (`keystore/`), então
+cada build instala por cima do anterior.
+
+No PC (com o Android SDK):
+
+```bash
+cd android
+./gradlew testDebugUnitTest      # testes de unidade
+./gradlew lintRelease            # lint
+./gradlew installDebug           # instala no emulador aberto (AVD ZeReboco)
+./gradlew assembleRelease        # APK com R8 em app/build/outputs/apk/release
+```
+
+Identificador: `com.zereboco.app.nativo` (o `.debug` no build de depuração), para conviver com o APK
+do React Native (`com.zereboco.app`) no mesmo aparelho. Trocar para `com.zereboco.app` quando o
+nativo substituir o RN.
+
+## Arquitetura
+
+Um módulo (`app`), separado por pacotes. Dá para virar módulos Gradle (`core:*`, `feature:*`) sem
+reescrever, quando o tempo de build pedir.
+
+```
+core/model        modelos imutáveis (Store, Product, Category, GeoPoint)
+core/network      Retrofit + OkHttp (um cliente só), DTOs, erros (AppError), retry, servidor, rede do aparelho
+core/database     Room: cache do catálogo por lista (list_key + position) e estado de cada lista
+core/data         repositórios: o banco é a fonte única; a rede só preenche o banco (RemoteMediator)
+core/device       perfil do aparelho (pouca RAM)
+core/di           Hilt
+designsystem      tema M3 (cores, Inter + Bricolage, formas), ícones Phosphor, componentes
+ui/*              telas (Compose) e ViewModels
+```
+
+Versões em `gradle/libs.versions.toml`: AGP 9.5 (Kotlin embutido), Kotlin 2.4, Compose BOM 2026.12,
+Room 2.8, Paging 3.5, Navigation 2.10 (rotas com tipo), Hilt 2.61, OkHttp 5, Retrofit 3, Coil 3,
+kotlinx.serialization. minSdk 24, targetSdk 36.
+
+### Cache offline (Room + Paging)
+
+- Cada lista paginada tem uma chave: `nearby:<lat>,<lng>` (lojas perto do ponto, ~110 m de precisão),
+  `products:<loja>`, `products:<loja>|c=<categoria>`, `products:<loja>|q=<busca>`.
+- `OffsetRemoteMediator` busca as páginas pelo contrato da API (`offset`/`next_offset`) e grava numa
+  transação. Atualizar troca a lista só quando a página nova chegou: um erro nunca esvazia a tela.
+- Lista atualizada há pouco abre sem ir ao servidor (lojas 10 min, produtos 15 min, busca 5 min);
+  puxar para atualizar sempre vai.
+- `CacheJanitor` apaga listas sem uso há 7 dias, a cada abertura.
+- Esquemas do banco versionados em `app/schemas`. Hoje o banco é só cache (migração destrutiva
+  permitida). **Quando carrinho e endereços vierem para o Room, toda mudança precisa de migração.**
+
+### Rede
+
+- Tempos para 3G fraco: conectar 15 s, resposta parada 20 s, pedido inteiro 45 s.
+- `RetryInterceptor`: repete só GET/HEAD (falha de rede, 502/503/504), até 2 vezes, espera crescente
+  e aleatória. Nunca repete POST (pedido duplicado é pior que erro).
+- `AppError` separa **sem internet**, **conexão lenta** e **erro do servidor** (mensagens em português,
+  as mesmas do iOS e do RN). Campos novos da API são ignorados e todo opcional tem padrão.
+- `ConnectivityMonitor` (sem gastar bateria): online, lenta (< 1,5 Mbps estimados), dados móveis e
+  Economia de dados do Android.
+- Servidor em Conta > Servidor (Nuvem ou emulador `10.0.2.2:8787`); HTTP só para o servidor local.
+
+### Estados de tela (regra para toda lista)
+
+| Situação | O que aparece |
+| --- | --- |
+| Primeira carga | esqueletos (pulsam só na camada gráfica, sem recompor) |
+| Erro sem nada salvo | mensagem certa (sem internet / lenta / servidor) + Tentar de novo |
+| Erro com dados salvos | dados salvos + aviso "Mostrando o que foi salvo" + Tentar de novo |
+| Lista vazia | o que aconteceu e o que fazer (ex.: "Nenhuma loja por perto ainda") |
+| Carregando mais | rodapé com indicador; erro no rodapé com Tentar de novo |
+| Sem internet / lenta | faixa cinza acima da barra de abas (não é culpa da pessoa: sem vermelho) |
+| Internet voltou | a tela tenta de novo sozinha |
+
+### Desempenho
+
+- R8 completo + remoção de recursos sem uso; só traduções pt (`localeFilters`).
+- Ícones como vetores do Android (só os usados), sem biblioteca de ícones.
+- Ícones 3D de categoria em WebP.
+- Itens de lista com `key` e `contentType` (reaproveitamento), modelos `@Immutable`.
+- `profileinstaller`: os perfis de inicialização das bibliotecas (Compose etc.) são aplicados no
+  aparelho. Próximo passo: perfil de inicialização próprio (Baseline Profile) gerado no CI.
+- Debug: StrictMode (disco/rede na thread principal) e LeakCanary (vazamento de memória).
+
+## Lotes
+
+1. **Base e infraestrutura** (este): tema, fontes, ícones, rede, cache offline, estados de tela,
+   Início (categorias + lojas perto), loja (vitrine paginada), categoria, todas as categorias,
+   abas vazias e Conta (aparência, servidor, dados salvos).
+2. Produto (detalhe), banners e vitrines da Início, card com loja.
+3. Carrinho por loja (Room, com migrações) e Busca.
+4. Checkout, pedidos e acompanhamento ao vivo (WebSocket com volta para consulta a cada 15 s).
+5. Conta: entrar/cadastro (código de 6 caixas com SMS), endereço no mapa (OpenStreetMap), foto.
+6. Minha loja (lojista).

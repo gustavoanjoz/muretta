@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup do Android (até o 11): leva as preferências, não leva o cache do catálogo nem a sessão. -->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="datastore/sessao.preferences_pb" />
+</full-backup-content>

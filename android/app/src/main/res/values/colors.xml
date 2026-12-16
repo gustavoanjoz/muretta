@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FFFF4500</color>
+    <!-- Fundo da janela antes do Compose desenhar (M3 surface): evita piscar branco/preto ao abrir. -->
+    <color name="window_background">#FFFFF8F6</color>
+</resources>

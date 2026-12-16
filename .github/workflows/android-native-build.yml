@@ -1,0 +1,132 @@
+name: Android nativo (Kotlin)
+
+# Compila o app Android nativo (pasta android/) num computador Linux do GitHub, sem custo:
+# testes de unidade, lint (erros de layout, acessibilidade, APIs) e o APK de teste.
+# O APK é assinado com a chave de testes do repositório (android/keystore), então cada build
+# instala por cima do anterior. Cada push também atualiza a pré-release "android-nativo-teste"
+# e abre o APK num emulador de 360 dp para fotografar as telas (Início, loja, sem internet, escuro).
+
+on:
+  push:
+    branches: [main, 'claude/**', 'android/**']
+    paths: ['android/**', '.github/workflows/android-native-build.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android-native-build.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/claude/') }}
+
+      - name: Testes de unidade
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Lint
+        run: ./gradlew lintRelease
+
+      - name: Avisos do lint
+        if: always()
+        run: cat app/build/reports/lint-results-release.txt 2>/dev/null || true
+
+      - name: Compilar APK (R8)
+        run: ./gradlew assembleRelease
+
+      - name: Tamanho do APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ZeReboco-nativo.apk
+          ls -l ZeReboco-nativo.apk | awk '{printf "APK: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Relatórios (testes e lint)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-nativo-relatorios
+          path: |
+            android/app/build/reports/
+            android/app/build/test-results/
+          retention-days: 7
+
+      - name: Publicar APK (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-nativo-apk
+          path: android/ZeReboco-nativo.apk
+          retention-days: 14
+
+      - name: Atualizar pré-release android-nativo-teste
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Build de teste do app Android nativo (Kotlin). Branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
+          if gh release view android-nativo-teste >/dev/null 2>&1; then
+            gh release upload android-nativo-teste ZeReboco-nativo.apk --clobber
+            gh release edit android-nativo-teste --notes "$NOTES"
+          else
+            gh release create android-nativo-teste ZeReboco-nativo.apk --prerelease --title "Android nativo (teste)" --notes "$NOTES"
+          fi
+
+  telas:
+    needs: build
+    # Só no push (no PR o APK é o mesmo).
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar o APK do build
+        uses: actions/download-artifact@v4
+        with:
+          name: ZeReboco-nativo-apk
+
+      - name: Ligar KVM (emulador acelerado)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulador e fotos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell wm size 720x1520
+            adb shell wm density 320
+            adb install -r ZeReboco-nativo.apk
+            python3 android/tools/telas.py com.zereboco.app.nativo
+
+      - name: Guardar fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeReboco-nativo-telas
+          path: telas/
+          retention-days: 7
