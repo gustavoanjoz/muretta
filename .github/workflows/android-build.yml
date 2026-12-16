@@ -42,6 +42,10 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Grava o cache do Gradle nos builds de push; nas PRs só lê.
+          # Sem isso todo build baixa tudo do zero e fica sujeito a falhas de rede.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Instalar dependências
         run: npm ci
@@ -61,7 +65,10 @@ jobs:
       - name: Compilar APK
         working-directory: mobile/android
         # arm64 (celulares atuais) e x86_64 (emulador do PC); sem as outras para o build ficar mais rápido.
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+        # Se falhar (ex.: queda de rede ao baixar plugins do Gradle), tenta de novo uma vez após 30s.
+        run: |
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon \
+          || { echo "Falhou, tentando de novo em 30s"; sleep 30; ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon; }
 
       - name: Renomear APK
         run: cp android/app/build/outputs/apk/release/app-release.apk ZeReboco.apk
