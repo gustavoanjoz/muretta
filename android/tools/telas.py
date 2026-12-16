@@ -48,7 +48,7 @@ def tap(text, contains=True, wait=10):
             label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
             if (text in label) if contains else (label.strip() == text):
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
-                if y1 < 120 or y2 > 1485:  # meio escondido atrás das barras: procura outro
+                if y1 < 50 or y2 > 1485:  # meio escondido atrás das barras: procura outro
                     continue
                 adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
                 return True
@@ -132,6 +132,44 @@ shot('07c-busca-resultados')
 tap('Início', contains=False)
 tap('Sua conta')
 shot('08-conta')
+
+# Entrar com a conta de teste (admin / 123456) e voltar para a Conta.
+if tap('Entrar ou criar conta'):
+    time.sleep(1)
+    shot('08b-entrar')
+    tap('Continuar com e-mail ou celular')
+    time.sleep(1)
+    adb('shell', 'input', 'text', 'admin')
+    shot('08c-contato')
+    tap('Continuar', contains=False)
+    time.sleep(2)
+    adb('shell', 'input', 'text', '123456')
+    shot('08d-senha')
+    tap('Entrar', contains=False)
+    time.sleep(5)
+    shot('08e-conta-logada')
+    tap('Seus dados')
+    time.sleep(1)
+    shot('08f-seus-dados')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    time.sleep(1)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    tap('Aparência', contains=False)
+    shot('08g-aparencia')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    tap('Sair da conta')
+    tap('Sair', contains=False)
+    time.sleep(2)
+    # Cadastro até a tela do código (não confirma: não cria conta no servidor).
+    if tap('Entrar ou criar conta'):
+        tap('Continuar com e-mail ou celular')
+        time.sleep(1)
+        adb('shell', 'input', 'text', f'teste.ci.{int(time.time())}@example.com')
+        tap('Continuar', contains=False)
+        time.sleep(5)
+        shot('08h-cadastro-codigo')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 
 # Sem internet: abre com o que foi salvo; depois sem nada salvo.
 net(False)

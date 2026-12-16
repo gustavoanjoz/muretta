@@ -14,6 +14,12 @@ import kotlinx.serialization.Serializable
 @Serializable data object AllCategoriesRoute
 @Serializable data class StoreRoute(val storeId: String)
 @Serializable data class ProductRoute(val productId: String, val storeId: String)
+@Serializable data object SignInRoute
+@Serializable data class SignUpRoute(val contact: String? = null)
+@Serializable data object ProfileRoute
+@Serializable data object AppearanceRoute
+@Serializable data object ServerRoute
+@Serializable data object StorageRoute
 @Serializable data class CategoryRoute(val categoryId: String, val categoryName: String, val storeId: String?)
 
 /** Abas da barra de navegação (Início, Busca, Carrinho, Pedidos), na ordem dos apps iOS e RN. */

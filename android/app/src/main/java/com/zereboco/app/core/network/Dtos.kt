@@ -1,7 +1,18 @@
 package com.zereboco.app.core.network
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.nullable
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 
 // Formatos da API /v1 (backend/README.md). Campos novos do servidor são ignorados
 // (Json { ignoreUnknownKeys = true }), e todo campo opcional tem valor padrão, para o app
@@ -60,3 +71,69 @@ data class ProductsResponse(
 
 @Serializable
 data class ErrorBody(val error: String? = null)
+
+// Conta e entrada (/v1/auth, /v1/me)
+
+@Serializable
+data class IdentifierRequest(val identifier: String)
+
+@Serializable
+data class LookupResponse(
+    val exists: Boolean = false,
+    @SerialName("has_password") val hasPassword: Boolean? = null,
+    val kind: String? = null,
+)
+
+@Serializable
+data class PasswordLoginRequest(val identifier: String, val password: String)
+
+@Serializable
+data class SessionResponse(val token: String, @SerialName("expires_at") val expiresAt: String? = null)
+
+@Serializable
+data class EmailStartRequest(val email: String)
+
+@Serializable
+data class EmailStartResponse(val sent: Boolean = true, @SerialName("dev_code") val devCode: String? = null)
+
+@Serializable
+data class EmailVerifyRequest(val email: String, val code: String)
+
+@Serializable
+data class PasswordSetRequest(val password: String, val name: String? = null, val phone: String? = null)
+
+@Serializable
+data class UpdateMeRequest(val name: String? = null, val phone: String? = null)
+
+@Serializable
+data class UserDto(
+    val id: String,
+    val name: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    val role: String? = null,
+    // O D1 (SQLite) devolve 1/0 em vez de true/false nesse campo.
+    @Serializable(with = FlexibleBooleanSerializer::class)
+    @SerialName("has_password") val hasPassword: Boolean? = null,
+)
+
+@Serializable
+data class MeResponse(val user: UserDto)
+
+/** Aceita true/false, 1/0 e "true"/"1" (o SQLite não tem tipo booleano). */
+object FlexibleBooleanSerializer : KSerializer<Boolean?> {
+    override val descriptor = PrimitiveSerialDescriptor("FlexibleBoolean", PrimitiveKind.BOOLEAN).nullable
+
+    override fun deserialize(decoder: Decoder): Boolean? {
+        val element = (decoder as? JsonDecoder)?.decodeJsonElement() ?: return decoder.decodeBoolean()
+        val primitive = element as? JsonPrimitive ?: return null
+        if (primitive is JsonNull) return null
+        primitive.booleanOrNull?.let { return it }
+        primitive.intOrNull?.let { return it != 0 }
+        return primitive.content.equals("true", ignoreCase = true)
+    }
+
+    override fun serialize(encoder: Encoder, value: Boolean?) {
+        if (value == null) encoder.encodeNull() else encoder.encodeBoolean(value)
+    }
+}

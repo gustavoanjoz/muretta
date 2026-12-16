@@ -64,6 +64,11 @@ object ZeIcons {
     @DrawableRes val Star = R.drawable.ic_ph_star
     @DrawableRes val StarFill = R.drawable.ic_ph_star_fill
     @DrawableRes val Filter = R.drawable.ic_ph_funnel
+    @DrawableRes val Eye = R.drawable.ic_ph_eye
+    @DrawableRes val EyeSlash = R.drawable.ic_ph_eye_slash
+    @DrawableRes val Envelope = R.drawable.ic_ph_envelope
+    @DrawableRes val Google = R.drawable.ic_ph_google_logo
+    @DrawableRes val Apple = R.drawable.ic_ph_apple_logo
 }
 
 /** Ícone Phosphor com a cor do conteúdo (ou [tint]). Decorativo se [contentDescription] for null. */

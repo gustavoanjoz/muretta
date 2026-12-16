@@ -50,6 +50,13 @@ jobs:
         if: always()
         run: cat app/build/reports/lint-results-release.txt 2>/dev/null || true
 
+      - name: Esquemas do Room (para versionar e conferir migrações)
+        if: always()
+        run: |
+          for f in $(find app/schemas -name '*.json' 2>/dev/null | sort); do
+            echo "==ESQUEMA $f=="; cat "$f"; echo; echo "==FIM ESQUEMA=="
+          done
+
       - name: Compilar APK (R8)
         run: ./gradlew assembleRelease
 

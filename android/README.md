@@ -48,6 +48,7 @@ core/model        modelos imutáveis (Store, Product, Category, GeoPoint)
 core/network      Retrofit + OkHttp (um cliente só), DTOs, erros (AppError), retry, servidor, rede do aparelho
 core/database     Room: cache do catálogo por lista (list_key + position) e estado de cada lista
 core/data         repositórios: o banco é a fonte única; a rede só preenche o banco (RemoteMediator)
+core/session      sessão (token + cópia do perfil) no DataStore "sessao", fora do backup
 core/device       perfil do aparelho (pouca RAM)
 core/di           Hilt
 designsystem      tema M3 (cores, Inter + Bricolage, formas), ícones Phosphor, componentes
@@ -80,6 +81,20 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 - `ConnectivityMonitor` (sem gastar bateria): online, lenta (< 1,5 Mbps estimados), dados móveis e
   Economia de dados do Android.
 - Servidor em Conta > Servidor (Nuvem ou emulador `10.0.2.2:8787`); HTTP só para o servidor local.
+  Trocar de servidor apaga o cache e sai da conta.
+
+### Conta e sessão
+
+- `AuthInterceptor` põe o `Bearer` só nos pedidos para a API (host provisório), nunca nas fotos de
+  CDN que usam o mesmo cliente. 401 fora de `/auth/` = sessão vencida: o app sai da conta sozinho.
+- O token fica em memória depois de entrar, então o pedido seguinte já sai autenticado.
+- O perfil fica guardado com a sessão: a Conta abre sem internet e atualiza quando dá.
+- Campos booleanos que o D1 devolve como 1/0 passam por `FlexibleBooleanSerializer`.
+- Entrar: "Continuar com" (Google e Apple reservados) → e-mail ou celular → senha. Conta que não
+  existe (ou sem senha) vai para o cadastro: contato → e-mail → código de 6 caixas no e-mail
+  (preenchimento automático do Android, avança sozinho, reenviar após 30 s) → nome → celular/senha.
+- Etapas e campos sobrevivem ao Android fechar o app no meio (SavedStateHandle); a senha não.
+- Teste: `admin` / `123456` entra em admin@example.com (`Contact.testAdmin`). Apagar antes de clientes.
 
 ### Estados de tela (regra para toda lista)
 
@@ -105,11 +120,12 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 
 ## Lotes
 
-1. **Base e infraestrutura** (este): tema, fontes, ícones, rede, cache offline, estados de tela,
-   Início (categorias + lojas perto), loja (vitrine paginada), categoria, todas as categorias,
-   abas vazias e Conta (aparência, servidor, dados salvos).
-2. Produto (detalhe), banners e vitrines da Início, card com loja.
-3. Carrinho por loja (Room, com migrações) e Busca.
-4. Checkout, pedidos e acompanhamento ao vivo (WebSocket com volta para consulta a cada 15 s).
-5. Conta: entrar/cadastro (código de 6 caixas com SMS), endereço no mapa (OpenStreetMap), foto.
-6. Minha loja (lojista).
+1. **Base e infraestrutura** (PR 40): tema, fontes, ícones, rede, cache offline, estados de tela,
+   Início (categorias + lojas perto), loja (vitrine paginada), categoria, todas as categorias.
+2. **Produto e carrinho** (PR 41): detalhe do produto, carrinho de uma loja por vez no Room
+   (`usuario.db`, sem migração destrutiva), vitrines da Início.
+3. **Busca** (PR 42): servidor com sinônimos, recentes, populares, reserva sem internet.
+4. **Conta** (este): entrar, cadastro, sessão, Seus dados, Conta em menu com subtelas.
+5. Endereço: CEP (ViaCEP), localização do aparelho, mapa (OpenStreetMap); Início usa o endereço.
+6. Checkout, pedidos e acompanhamento ao vivo (WebSocket com volta para consulta a cada 15 s).
+7. Minha loja (lojista). Depois: foto do perfil, Baseline Profile, busca por foto.

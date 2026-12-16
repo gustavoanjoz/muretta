@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -64,6 +65,7 @@ import com.zereboco.app.core.model.Store
 import com.zereboco.app.core.network.toAppError
 import com.zereboco.app.designsystem.component.CategoryTile
 import com.zereboco.app.designsystem.component.ErrorMessage
+import com.zereboco.app.designsystem.component.InitialsAvatar
 import com.zereboco.app.designsystem.component.LightStatusBarIcons
 import com.zereboco.app.designsystem.component.PagingFooter
 import com.zereboco.app.designsystem.component.SectionTitle
@@ -97,6 +99,7 @@ fun HomeScreen(
 ) {
     LightStatusBarIcons()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val userInitials by viewModel.userInitials.collectAsStateWithLifecycle()
     val stores = viewModel.stores.collectAsLazyPagingItems()
     val connectivity = LocalConnectivity.current
     var userRefreshing by rememberSaveable { mutableStateOf(false) }
@@ -133,7 +136,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
-            item(key = "topo", contentType = "topo") { HomeHeader(onOpenAccount = onOpenAccount) }
+            item(key = "topo", contentType = "topo") { HomeHeader(userInitials = userInitials, onOpenAccount = onOpenAccount) }
             item(key = "categorias", contentType = "categorias") {
                 CategoryGrid(
                     categories = categories,
@@ -239,7 +242,7 @@ private fun LazyListScope.storesSection(stores: LazyPagingItems<Store>, onOpenSt
 
 /** Topo laranja da marca que se apaga até a cor do fundo. */
 @Composable
-private fun HomeHeader(onOpenAccount: () -> Unit) {
+private fun HomeHeader(userInitials: String?, onOpenAccount: () -> Unit) {
     val colors = ZeTheme.colors
     val canvas = MaterialTheme.colorScheme.surface
     val pill = Color.White.copy(alpha = 0.2f)
@@ -298,20 +301,19 @@ private fun HomeHeader(onOpenAccount: () -> Unit) {
                         )
                     }
                 }
-                Box(
-                    Modifier
-                        .size(MinTouch)
-                        .background(pill, CircleShape)
+                InitialsAvatar(
+                    initials = userInitials.orEmpty(),
+                    size = MinTouch,
+                    onBrand = true,
+                    modifier = Modifier
                         .border(1.5.dp, Color.White.copy(alpha = 0.6f), CircleShape)
+                        .clip(CircleShape)
                         .clickable(onClick = onOpenAccount)
                         .clearAndSetSemantics {
-                            contentDescription = "Sua conta"
+                            contentDescription = if (userInitials == null) "Sua conta, você não entrou" else "Sua conta"
                             role = Role.Button
                         },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ZeIcon(ZeIcons.User, contentDescription = null, size = 22.dp, tint = Color.White)
-                }
+                )
             }
             Column(Modifier.padding(horizontal = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
