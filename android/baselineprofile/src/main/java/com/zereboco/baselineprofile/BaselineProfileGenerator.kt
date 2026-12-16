@@ -1,5 +1,6 @@
 package com.zereboco.baselineprofile
 
+import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -26,18 +27,13 @@ class BaselineProfileGenerator {
 
         // Início: espera as categorias e rola até as lojas perto.
         device.wait(Until.hasObject(By.text("Categorias")), TIMEOUT)
-        val list = device.findObject(By.scrollable(true))
-        list?.setGestureMargin(device.displayWidth / 5)
-        repeat(2) { list?.fling(Direction.DOWN); device.waitForIdle() }
+        flingDown(2)
 
         // Uma loja: vitrine paginada (lista grande, imagens).
         device.findObject(By.textContains("Entrega"))?.let { store ->
             store.click()
             device.wait(Until.hasObject(By.textContains("Mínimo")), TIMEOUT)
-            device.findObject(By.scrollable(true))?.let { grid ->
-                grid.setGestureMargin(device.displayWidth / 5)
-                repeat(2) { grid.fling(Direction.DOWN); device.waitForIdle() }
-            }
+            flingDown(2)
             device.pressBack()
             device.waitForIdle()
         }
@@ -46,6 +42,22 @@ class BaselineProfileGenerator {
         device.findObject(By.text("Busca"))?.click()
         device.wait(Until.hasObject(By.textContains("Buscas populares")), TIMEOUT)
         device.waitForIdle()
+    }
+
+    /**
+     * Rola a lista da tela. A lista é buscada de novo a cada gesto: o Compose recria o nó ao
+     * carregar mais itens e o objeto antigo fica "stale".
+     */
+    private fun MacrobenchmarkScope.flingDown(times: Int) {
+        repeat(times) {
+            runCatching {
+                device.findObject(By.scrollable(true))?.run {
+                    setGestureMargin(device.displayWidth / 5)
+                    fling(Direction.DOWN)
+                }
+            }
+            device.waitForIdle()
+        }
     }
 
     private companion object {
