@@ -33,51 +33,66 @@ struct ProductDetailView: View {
     /// A folha sobe 28 pt por cima da foto.
     private let sheetOverlap: CGFloat = 28
 
+    /// Tamanho da tela e altura da barra de status + navegação, lidos antes de ignorar a área segura.
+    @State private var screenSize: CGSize = .zero
+    @State private var topInset: CGFloat = 0
+
+    private var hero: CGFloat {
+        guard screenSize.width > 0 else { return 360 }
+        return heroHeight(width: screenSize.width, screenHeight: screenSize.height) + topInset
+    }
+
     var body: some View {
-        GeometryReader { screen in
-            let hero = heroHeight(width: screen.size.width, screenHeight: screen.size.height) + screen.safeAreaInsets.top
-            let topInset = screen.safeAreaInsets.top
-            ScrollView {
-                VStack(spacing: 0) {
-                    heroImage(height: hero, topInset: topInset)
-                    content
-                        .padding(.top, Spacing.lg)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background {
-                            UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
-                                .fill(Color.canvas)
-                                .shadow(color: .black.opacity(0.08), radius: 12, y: -4)
-                                // Fundo continua até o fim da tela quando o conteúdo é curto.
-                                .padding(.bottom, -400)
-                        }
-                        .padding(.top, -sheetOverlap)
-                }
-            }
-            .onScrollGeometryChange(for: CGFloat.self) { geo in
-                geo.contentOffset.y + geo.contentInsets.top
-            } action: { _, offset in
-                scrollOffset = offset
-            }
-            .ignoresSafeArea(edges: .top)
-            .background(Color.canvas)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(product.name)
-                        .font(.inter(.headline))
-                        .lineLimit(1)
-                        .opacity(showsTitle(hero: hero) ? 1 : 0)
-                        .animation(.easeOut(duration: 0.2), value: showsTitle(hero: hero))
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: shareText) {
-                        Label("Compartilhar", systemImage: "square.and.arrow.up")
+        ScrollView {
+            VStack(spacing: 0) {
+                heroImage(height: hero, topInset: topInset)
+                content
+                    .padding(.top, Spacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
+                            .fill(Color.canvas)
+                            .shadow(color: .black.opacity(0.08), radius: 12, y: -4)
+                            // Fundo continua até o fim da tela quando o conteúdo é curto.
+                            .padding(.bottom, -400)
                     }
+                    .padding(.top, -sheetOverlap)
+            }
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { geo in
+            geo.contentOffset.y + geo.contentInsets.top
+        } action: { _, offset in
+            scrollOffset = offset
+        }
+        // A foto vai até a borda de cima da tela, atrás da barra de status e dos botões.
+        .ignoresSafeArea(.container, edges: .top)
+        .background(Color.canvas)
+        .onGeometryChange(for: EdgeInsetsAndSize.self) { geo in
+            EdgeInsetsAndSize(top: geo.safeAreaInsets.top, size: geo.size)
+        } action: { value in
+            topInset = value.top
+            screenSize = value.size
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(product.name)
+                    .font(.inter(.headline))
+                    .lineLimit(1)
+                    .opacity(showsTitle(hero: hero) ? 1 : 0)
+                    .animation(.easeOut(duration: 0.2), value: showsTitle(hero: hero))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: shareText) {
+                    Label("Compartilhar", systemImage: "square.and.arrow.up")
                 }
             }
-            // Barra transparente sobre a foto; ganha fundo quando o título aparece.
-            .toolbarBackground(showsTitle(hero: hero) ? .visible : .hidden, for: .navigationBar)
         }
+        // Barra sem fundo nem linha sobre a foto; ganha fundo quando o título aparece.
+        .toolbarBackgroundVisibility(showsTitle(hero: hero) ? .visible : .hidden, for: .navigationBar)
+        .hidesTopScrollEdge(!showsTitle(hero: hero))
         .navigationBarTitleDisplayMode(.inline)
+        // Sem a barra de abas aqui: ela flutuava por cima da barra de compra.
+        .toolbarVisibility(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom) { addToCartBar }
         // Marketplace: um carrinho é de uma loja só.
         .confirmationDialog("Começar um carrinho novo?", isPresented: $isAskingNewCart, titleVisibility: .visible) {
@@ -118,8 +133,8 @@ struct ProductDetailView: View {
                         heroSymbol
                     }
                     .padding(.horizontal, Spacing.xl)
-                    // Abaixo da barra de status e dos botões (voltar, compartilhar).
-                    .padding(.top, topInset + Spacing.sm)
+                    // Começa logo abaixo da barra de status; os botões de vidro ficam por cima da foto.
+                    .padding(.top, max(Spacing.xl, topInset * 0.6))
                     .padding(.bottom, sheetOverlap + Spacing.md)
                 } else {
                     heroSymbol
@@ -289,6 +304,23 @@ struct ProductDetailView: View {
         .padding(Spacing.md)
         .bottomBarBackground()
         .sensoryFeedback(.success, trigger: addedCount)
+    }
+}
+
+private struct EdgeInsetsAndSize: Equatable {
+    var top: CGFloat
+    var size: CGSize
+}
+
+private extension View {
+    /// iOS 26: esconde o efeito de borda (desfoque/linha) do topo enquanto a barra está sobre a foto.
+    @ViewBuilder
+    func hidesTopScrollEdge(_ hidden: Bool) -> some View {
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectHidden(hidden, for: .top)
+        } else {
+            self
+        }
     }
 }
 
