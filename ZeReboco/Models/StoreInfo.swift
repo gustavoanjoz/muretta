@@ -57,6 +57,9 @@ extension StoreInfo {
                   deliversHere: s.deliversHere ?? true, isOpen: s.isOpen, etaText: "\(s.etaMinutes) min",
                   deliveryFeeCents: s.deliveryFeeCents, minOrderCents: s.minOrderCents,
                   freeDeliveryOverCents: s.freeDeliveryOverCents, brandColorHex: s.brandColor,
-                  logoURLString: s.logoUrl ?? s.logoKey.map { client.url("img/\($0)").absoluteString })
+                  logoURLString: s.logoUrl ?? s.logoKey.map { key in
+                      // Chave do R2 ("lojas/x.jpg") vira /img/<chave>; URL completa (http/https) é usada como está.
+                      key.hasPrefix("http") ? key : client.url("img/\(key)").absoluteString
+                  })
     }
 }
