@@ -149,3 +149,9 @@ Público C e D: plano de dados pequeno, 3G/4G fraco, Wi-Fi que cai, celular simp
 - Barra de navegação transparente sobre a foto (voltar e compartilhar). O nome aparece nela, com fundo, só depois que o título da folha sai da tela.
 - Ordem: categoria, nome, preço por unidade com "N no carrinho" em verde, cartão da loja (prazo e frete, abre a loja), "Sobre o produto" com "Ler mais", "Combina com" (mesma categoria e loja, já carregados).
 - Barra fixa embaixo: quantidade + "Adicionar · total" (total anima ao mudar).
+
+## Foto da loja (regra do Gustavo, 2026-12-17)
+
+- Toda loja aparece sempre com imagem: listas, tela da loja, cartão da loja no produto, card de produto, carrinho. Sempre por `StoreAvatar(store:size:)`.
+- Com foto/logo da API (`logo_url` ou `logo_key` servido em /img/<chave>): a foto em círculo, pelo ImagePipeline.
+- Sem foto, carregando ou com falha: logo desenhado com a cor da loja em degradê e as iniciais em Bricolage (com ícone de loja a partir de 44 pt). Sem cor na API, a cor vem do nome, de uma paleta sóbria sem o laranja da marca. Nunca círculo cinza.

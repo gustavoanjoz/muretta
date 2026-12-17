@@ -204,7 +204,7 @@ struct ProductDetailView: View {
     private var storeCard: some View {
         NavigationLink(value: store) {
             HStack(spacing: Spacing.md) {
-                StoreAvatar(name: store.name, colorHex: store.brandColorHex, size: 44)
+                StoreAvatar(store: store, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(store.name)
                         .font(.inter(.subheadline, .semibold))
