@@ -92,8 +92,11 @@ struct HomeView: View {
     /// ZB · endereço · conta. Enquanto não houver foto de perfil, a conta é um ícone de usuário.
     private var topBar: some View {
         HStack(spacing: Spacing.sm) {
-            Text("ZB")
-                .font(.brand(.title2, .extraBold))
+            // Símbolo da marca (tijolo correndo) no lugar das iniciais: o nome pode mudar, o símbolo fica.
+            Image("simbolo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 52, height: 26)
                 .foregroundStyle(Color.brandYellow)
                 .accessibilityLabel("Zé Reboco")
                 .accessibilityAddTraits(.isHeader)
