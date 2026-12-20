@@ -123,7 +123,7 @@ const store: Store = {
   city: 'São Paulo',
   state: 'SP',
   cep: '04101-000',
-  logo_url: null,
+  logo_url: '/demo/loja-logo.webp',
   cover_url: null,
   brand_color: '#6331B7',
   is_open: true,
