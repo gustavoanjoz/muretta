@@ -1,6 +1,6 @@
 # Contrato da API para o portal da loja
 
-Proposta para o André conferir. O portal já usa estes formatos com dados simulados (`src/lib/api/mock.ts`); quando a rota existir no backend, basta ligar `VITE_API_URL` no build. Tipos completos em `src/lib/api/types.ts`.
+Proposta para o Andrey conferir. O portal já usa estes formatos com dados simulados (`src/lib/api/mock.ts`); quando a rota existir no backend, basta ligar `VITE_API_URL` no build. Tipos completos em `src/lib/api/types.ts`.
 
 Regras de sempre: JSON, preços em centavos, datas ISO 8601 UTC, `Authorization: Bearer <token>`, erros `{ "error": "<codigo>" }`. Todas as rotas abaixo exigem papel `merchant` (ou `admin`) e agem só sobre a loja do usuário.
 
