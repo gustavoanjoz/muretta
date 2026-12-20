@@ -5,7 +5,7 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 
 ## Direção visual
 - Estilo **minimalista/funcional**: fundo do sistema, muito espaço em branco, hierarquia por tipografia.
-- Paleta roxo + amarelo (pedido do Gustavo, 20/12/2026, no iOS; o Android ainda está em laranja): tons neutros do sistema, roxo nas áreas da marca e amarelo no botão principal (60-30-10). Símbolo (20/12/2026): bloquinho quadrado (1 por 1) de tijolos assentados, cantos redondos, inclinado e com três rastros de velocidade (`simbolo` no Assets, também no ícone do app). Nunca usar iniciais no lugar dele. O nome ainda vai mudar.
+- Paleta roxo + amarelo (pedido do Gustavo, 20/12/2026, no iOS; o Android ainda está em laranja): tons neutros do sistema, roxo nas áreas da marca e amarelo no botão principal (60-30-10). Símbolo (20/12/2026): tijolo mais largo que alto, com fiadas desencontradas, cantos levemente redondos, inclinado e com três rastros curtos de velocidade (`simbolo` no Assets, também no ícone do app). Nunca usar iniciais no lugar dele. O nome ainda vai mudar.
 - Tipografia (pedido do Gustavo, 12/12/2026), sempre com Dynamic Type (`relativeTo:`), nada de tamanho fixo em texto:
   - **Bricolage Grotesque** (`Font.brand`): marca e destaques. Títulos da barra de navegação, títulos de seção, nome do produto na tela de detalhe, faixa de entrega.
   - **Inter** (`Font.inter`): texto normal. Nome do item no card, preços, listas, formulários, botões. É a fonte padrão do app (aplicada na raiz).

@@ -96,7 +96,7 @@ struct HomeView: View {
             Image("simbolo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 46, height: 33)
+                .frame(width: 56, height: 32)
                 .foregroundStyle(Color.brandYellow)
                 .accessibilityLabel("Zé Reboco")
                 .accessibilityAddTraits(.isHeader)
