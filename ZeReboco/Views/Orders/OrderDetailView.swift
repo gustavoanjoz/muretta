@@ -154,7 +154,7 @@ private struct StatusTimeline: View {
                 HStack(alignment: .top, spacing: Spacing.md) {
                     VStack(spacing: 0) {
                         PhIcon(icon(for: step), size: 24)
-                            .foregroundStyle(step < status || status == .delivered ? Color.success : (step == status ? Color.brand : Color.secondary))
+                            .foregroundStyle(step < status || status == .delivered ? Color.success : (step == status ? Color.brandText : Color.secondary))
                             .frame(width: 28, height: 28)
                         if step != OrderStatus.steps.last {
                             Rectangle()
@@ -194,7 +194,7 @@ private struct RatingRow: View {
                     onRate(value)
                 } label: {
                     PhIcon(value <= (rating ?? 0) ? "star.fill" : "star", size: 28)
-                        .foregroundStyle(value <= (rating ?? 0) ? Color.brand : Color.secondary)
+                        .foregroundStyle(value <= (rating ?? 0) ? Color.brandText : Color.secondary)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)

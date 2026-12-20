@@ -3,10 +3,12 @@ import SwiftUI
 /// Tokens de design do Zé Reboco. Veja docs/DESIGN.md.
 ///
 /// Cores (geradas pelo Xcode a partir do Assets.xcassets):
-/// - `Color.brand` (#FF4500): ícones, tint de controles e botões com texto em negrito.
-///   Branco sobre ele dá 3,4:1, então só serve para texto grande ou em negrito.
-/// - `Color.brandText` (#C73600 claro / #FF6A33 escuro): texto laranja sobre fundo do sistema (≥ 4,5:1).
-/// - `Color.brandDeep` (#C73600): fundo de faixas com texto branco comum (5,3:1).
+/// - `Color.brand` (#6331B7): áreas cheias com texto branco (7,9:1) ou amarelo (5,7:1).
+///   Não usar em ícone ou texto sobre fundo do sistema: no escuro ele some.
+/// - `Color.brandText` (#6331B7 claro / #C4A8FF escuro): ícones e texto da marca sobre fundo do sistema.
+/// - `Color.brandDeep` (#351657): roxo escuro, para fundos e para texto sobre o amarelo.
+/// - `Color.brandYellow` (#FFD65A): botão principal (texto `brandDeep`) e destaques sobre roxo ou preto.
+///   Nunca em texto ou ícone sobre fundo claro (1,4:1 com branco).
 enum Spacing {
     static let xs: CGFloat = 4
     static let sm: CGFloat = 8
@@ -23,7 +25,7 @@ enum Radius {
 // MARK: - Cores por papel (regra 60-30-10, veja docs/DESIGN.md)
 //
 // 60%: fundo neutro (`canvas`), 30%: superfícies e texto (`surface`, primary/secondary),
-// 10%: laranja da marca só como acento (botão principal, seleção, um ícone de destaque).
+// 10%: roxo e amarelo da marca só como acento (botão principal, seleção, um ícone de destaque).
 // Estados: verde = sucesso, vermelho = erro. Tudo se adapta ao modo escuro.
 extension Color {
     /// Fundo das telas (60%).
@@ -36,7 +38,7 @@ extension Color {
     static let danger = Color(.systemRed)
 }
 
-/// Fundo com gradiente sutil: um brilho laranja bem leve no topo que some no fundo neutro.
+/// Fundo com gradiente sutil: um brilho roxo bem leve, com um toque de amarelo, no topo que some no fundo neutro.
 /// Usado em poucas telas (Início, entrada, cadastro), para não pesar.
 struct AppBackground: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -50,7 +52,7 @@ struct AppBackground: View {
             )
             .frame(height: 360)
             RadialGradient(
-                colors: [Color.orange.opacity(colorScheme == .dark ? 0.12 : 0.10), .clear],
+                colors: [Color.brandYellow.opacity(colorScheme == .dark ? 0.12 : 0.10), .clear],
                 center: .topTrailing, startRadius: 10, endRadius: 320
             )
             .frame(height: 360)

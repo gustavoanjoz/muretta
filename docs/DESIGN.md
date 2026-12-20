@@ -5,7 +5,7 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 
 ## Direção visual
 - Estilo **minimalista/funcional**: fundo do sistema, muito espaço em branco, hierarquia por tipografia.
-- Paleta "cinza industrial + laranja de segurança": tons neutros do sistema e o laranja da marca só como acento (60-30-10).
+- Paleta roxo + amarelo (pedido do Gustavo, 20/12/2026, no iOS; o Android ainda está em laranja): tons neutros do sistema, roxo nas áreas da marca e amarelo no botão principal (60-30-10). Nome, logo e símbolo ainda vão mudar.
 - Tipografia (pedido do Gustavo, 12/12/2026), sempre com Dynamic Type (`relativeTo:`), nada de tamanho fixo em texto:
   - **Bricolage Grotesque** (`Font.brand`): marca e destaques. Títulos da barra de navegação, títulos de seção, nome do produto na tela de detalhe, faixa de entrega.
   - **Inter** (`Font.inter`): texto normal. Nome do item no card, preços, listas, formulários, botões. É a fonte padrão do app (aplicada na raiz).
@@ -18,34 +18,35 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 ## Tema
 - Modo escuro de volta (13/12/2026): o app segue o iPhone por padrão e a aba Conta tem **Aparência: Automático / Claro / Escuro** (`AppAppearance`, guardado em `@AppStorage("appearance")`).
 
-## Estilo visual (inspirado no Revolut, em laranja)
-Pedido do Gustavo em 13/12/2026: mesmo jeito de app de banco moderno, com bem menos laranja.
-- **60-30-10**: 60% fundo neutro (`Color.canvas`), 30% superfícies e texto (`Color.surface`, primary/secondary), 10% laranja (`Color.brand`) só como acento: botão principal, item selecionado, um ícone de destaque por bloco.
-- O tint global do app é neutro (`.tint(.primary)`). Laranja só onde a tela pede.
-- **Estados**: verde (`Color.success`) para sucesso (entregue, frete grátis, etapas concluídas), vermelho (`Color.danger`) para erro e cancelado. Laranja = em andamento.
-- **Gradiente sutil** no fundo de poucas telas (Início, entrada, cadastro): `AppBackground`, um brilho laranja leve no topo que some no fundo neutro.
+## Estilo visual (inspirado no Revolut)
+Pedido do Gustavo em 13/12/2026: mesmo jeito de app de banco moderno, com pouca cor de marca.
+- **60-30-10**: 60% fundo neutro (`Color.canvas`), 30% superfícies e texto (`Color.surface`, primary/secondary), 10% cor da marca só como acento: botão principal (amarelo), item selecionado (roxo), um ícone de destaque por bloco.
+- O tint global do app é neutro (`.tint(.primary)`). Roxo e amarelo só onde a tela pede.
+- **Estados**: verde (`Color.success`) para sucesso (entregue, frete grátis, etapas concluídas), vermelho (`Color.danger`) para erro e cancelado. Roxo (`Color.brandText`) = em andamento.
+- **Gradiente sutil** no fundo de poucas telas (Início, entrada, cadastro): `AppBackground`, um brilho roxo leve no topo, com um toque de amarelo, que some no fundo neutro.
 - **Cartões** neutros com cantos de 20 pt (`.card()`); ícones de lista dentro de círculos suaves (`IconBadge`).
 - Não copiar marca, ícones ou imagens do Revolut: só o conceito.
 
 ### O que vimos nas telas reais (Refero e App Store, 13/12/2026)
 - **Abertura**: fundo escuro com imagem/gradiente, frases enormes em maiúsculas, barrinhas de progresso no topo (tipo stories) e dois botões lado a lado embaixo: "Entrar" (pílula escura translúcida) e "Criar conta" (pílula branca). No app: `OnboardingView`.
 - **Entrar**: título grande à esquerda ("Que bom ver você"), subtítulo cinza, campos cinza preenchidos sem borda, link de ajuda na cor de acento, botão principal em pílula (apagado quando desabilitado), divisor "ou" e, embaixo, pílulas brancas iguais para os outros jeitos de entrar (Google, Apple). Fundo cinza claro liso, sem gradiente.
-- **Início**: o número principal (saldo) enorme e centralizado sobre o fundo com gradiente, centavos menores; pílula translúcida embaixo para trocar de conta; atalhos em círculos; cartões translúcidos e blocos pequenos com ícone em círculo. No app (2026-12-13, pedido do Gustavo): topo `ZB` · pílula do endereço · botão da conta (ícone de usuário até ter foto), sobre o banner laranja que some no fundo; carrossel de 3 banners quase 16:9 (`HomeBannerCarousel`, troca a cada 5 s); sem atalhos; categorias em 2x5 com "Todas" na última casa; `PriceText` com centavos menores.
+- **Início**: o número principal (saldo) enorme e centralizado sobre o fundo com gradiente, centavos menores; pílula translúcida embaixo para trocar de conta; atalhos em círculos; cartões translúcidos e blocos pequenos com ícone em círculo. No app (2026-12-13, pedido do Gustavo): topo `ZB` · pílula do endereço · botão da conta (ícone de usuário até ter foto), sobre o banner roxo que some no fundo; carrossel de 3 banners quase 16:9 (`HomeBannerCarousel`, troca a cada 5 s); sem atalhos; categorias em 2x5 com "Todas" na última casa; `PriceText` com centavos menores.
 - **Busca** (estilo Spotify): antes de tocar no campo mostra buscas populares em pílulas, "Em alta" e "Navegar por categorias" em cartões de cor chapada com o ícone 3D grande no centro e o nome centralizado embaixo (`CategoryBrowseCard`, cor em `Category.browseColor`). Nada de nome à esquerda com ícone girado no canto: fica com cara de Spotify. Campo focado e vazio: sugestões em lista; digitando: resultados.
 - **Conta**: fora da barra de abas; abre pelo botão de usuário no topo da Início. Tela principal só com perfil e menu (ícone em círculo + título + detalhe à direita); cada opção abre a sua subtela (Seus dados, Endereços, Minha loja, Aparência, Servidor, Sobre). Nada de juntar tudo numa tela só.
 
 ## Liquid Glass (iOS 26)
 - Compilado com o Xcode 26: barras de navegação, abas, toolbars e sheets já ficam de vidro sozinhos.
-- Helpers em `Views/BrandButtonStyle.swift`, com fallback para iOS 18: `brandProminentButton()` (vidro proeminente laranja), `glassCapsule()`, `brandGlassCard()`, `bottomBarBackground()` (sem fundo no iOS 26) e `minimizeTabBarOnScroll()`.
+- Helpers em `Views/BrandButtonStyle.swift`, com fallback para iOS 18: `brandProminentButton()` (vidro proeminente amarelo, texto roxo escuro), `glassCapsule()`, `brandGlassCard()`, `bottomBarBackground()` (sem fundo no iOS 26) e `minimizeTabBarOnScroll()`.
 - Aba Busca com `role: .search` (fica separada na barra de vidro).
 - Vidro só na camada de navegação e controles; conteúdo (listas, cartões de produto) continua sólido.
 
 ## Cores e contraste (WCAG)
 | Token | Valor | Uso | Contraste |
 |---|---|---|---|
-| `Color.brand` | #FF4500 | tint, ícones, botões com texto em negrito | 3,4:1 com branco (só texto grande/negrito) |
-| `Color.brandText` | #C73600 / escuro #FF6A33 | texto laranja sobre fundo do sistema | 5,3:1 / 7,4:1 |
-| `Color.brandDeep` | #C73600 | faixas com texto branco comum | 5,3:1 |
+| `Color.brand` | #6331B7 | áreas cheias (topo da Início, pino do mapa) | 7,9:1 com branco; 5,7:1 com o amarelo |
+| `Color.brandText` | #6331B7 / escuro #C4A8FF | ícones e texto da marca sobre fundo do sistema | 7,9:1 / 8,4:1 |
+| `Color.brandDeep` | #351657 | fundos escuros e texto sobre o amarelo | 15:1 com branco; 10,7:1 com o amarelo |
+| `Color.brandYellow` | #FFD65A | botão principal, destaques sobre roxo ou preto | nunca em texto ou ícone sobre fundo claro (1,4:1) |
 
 ## Espaçamento
 Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cartão `Radius.card 16`.
@@ -69,13 +70,13 @@ Valem para toda tela nova:
 - Phosphor Icons (MIT) em `Assets.xcassets/Phosphor`, via `PhIcon` e `Label(_:ph:)` (Views/PhosphorIcon.swift). Ícones 3D das categorias continuam.
 
 ## Ajustes de 13/12/2026 (lote A)
-- **Aba selecionada** na cor da marca com contraste: `.tint(.brandText)` no TabView (#C73600 no claro, #FF6A33 no escuro); o conteúdo das abas segue com `.tint(.primary)`.
+- **Aba selecionada** na cor da marca com contraste: `.tint(.brandText)` no TabView (#6331B7 no claro, #C4A8FF no escuro); o conteúdo das abas segue com `.tint(.primary)`.
 - **Preço** (`PriceText`): "R$" bem menor e cinza, número inteiro em destaque, centavos um pouco menores.
 - **Foto de produto** com borda cinza bem fina (`Color(.separator)`, 0,5 pt), para o branco não se misturar com o fundo claro.
 - **Card de produto** mostra a loja que vende (avatar com iniciais `StoreAvatar` + nome) abaixo do preço.
 - **Login social**: Apple no padrão do botão oficial (preto no claro, branco no escuro); Google no padrão dele (fundo branco, borda cinza, "G" oficial de 4 cores, asset `google-g`).
 - **Início**: categorias, "Peça de novo" (após o 1º pedido entregue), "Para o seu projeto" (tarefas de casa que levam à categoria), "Destaques", "Até R$ 20". "Lojas perto de você" entra no fim, com o marketplace.
-- **Puxar para atualizar** em toda tela que atualiza (Início, categoria, Pedidos, Minha loja). Na Início o indicador é próprio (branco sobre o laranja), porque o nativo some atrás do banner.
+- **Puxar para atualizar** em toda tela que atualiza (Início, categoria, Pedidos, Minha loja). Na Início o indicador é próprio (branco sobre o roxo), porque o nativo some atrás do banner.
 - **Snack bar** (`SnackbarCenter`, `snackbar.show(texto, tone:)`) para avisos curtos: verde sucesso, vermelho erro, com ação opcional ("Ver carrinho").
 - **Busca em listas grandes**: toda lista longa tem campo de busca (ex.: dentro de uma categoria).
 - **Servidor**: opções prontas para tocar e botão Conectar embaixo; "Outro endereço" só para testes.
@@ -154,4 +155,4 @@ Público C e D: plano de dados pequeno, 3G/4G fraco, Wi-Fi que cai, celular simp
 
 - Toda loja aparece sempre com imagem: listas, tela da loja, cartão da loja no produto, card de produto, carrinho. Sempre por `StoreAvatar(store:size:)`.
 - Com foto/logo da API (`logo_url` ou `logo_key` servido em /img/<chave>): a foto em círculo, pelo ImagePipeline.
-- Sem foto, carregando ou com falha: logo desenhado com a cor da loja em degradê e as iniciais em Bricolage (com ícone de loja a partir de 44 pt). Sem cor na API, a cor vem do nome, de uma paleta sóbria sem o laranja da marca. Nunca círculo cinza.
+- Sem foto, carregando ou com falha: logo desenhado com a cor da loja em degradê e as iniciais em Bricolage (com ícone de loja a partir de 44 pt). Sem cor na API, a cor vem do nome, de uma paleta sóbria sem as cores da marca. Nunca círculo cinza.

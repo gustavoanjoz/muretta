@@ -72,7 +72,7 @@ struct SnackbarView: View {
                     onDismiss()
                 }
                 .font(.inter(.subheadline, .bold))
-                .foregroundStyle(Color(red: 1.0, green: 0.48, blue: 0.27))
+                .foregroundStyle(Color.brandYellow)
             }
         }
         .padding(.horizontal, Spacing.md)

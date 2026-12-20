@@ -47,7 +47,7 @@ struct StoreInfo: Identifiable, Hashable, Codable {
         etaText: SampleData.deliveryETA,
         deliveryFeeCents: SampleData.deliveryFeeCents,
         freeDeliveryOverCents: SampleData.freeDeliveryFromCents,
-        brandColorHex: "#C73600"
+        brandColorHex: "#6331B7"
     )
 }
 

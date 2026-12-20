@@ -2,7 +2,7 @@
 
 App de delivery rápido de materiais de construção (itens pequenos), começando pelo iOS nativo em SwiftUI.
 
-- Cor principal: `#FF4500`
+- Cores: roxo `#6331B7` e amarelo `#FFD65A`
 - Regra do projeto: 100% gratuito, sem custos (backend futuro na Cloudflare, plano free).
 
 ## Roadmap (um PR por lote)

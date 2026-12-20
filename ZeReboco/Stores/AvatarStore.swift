@@ -62,7 +62,7 @@ final class AvatarStore {
 struct UserAvatar: View {
     @Environment(AvatarStore.self) private var avatar
     var size: CGFloat = 44
-    /// Fundo do círculo sem foto (na Início é branco translúcido sobre o laranja).
+    /// Fundo do círculo sem foto (na Início é branco translúcido sobre o roxo).
     var placeholderFill: AnyShapeStyle = AnyShapeStyle(Color.surface)
 
     var body: some View {

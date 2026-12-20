@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Foto do produto (carregada por URL, reduzida e guardada pelo ImagePipeline) sobre fundo branco, ou um SF Symbol
-/// sobre fundo laranja claro quando não há foto ou ela não carrega.
+/// sobre fundo neutro quando não há foto ou ela não carrega.
 struct ProductThumbnail: View {
     let symbol: String
     var imageURL: URL? = nil

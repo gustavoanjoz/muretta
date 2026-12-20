@@ -66,12 +66,12 @@ private struct BannerCard: View {
     private var background: LinearGradient {
         switch slide.style {
         case .ink:
-            LinearGradient(colors: [Color(white: 0.16), Color(white: 0.06)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [.brandDeep, Color(red: 0.11, green: 0.04, blue: 0.19)], startPoint: .topLeading, endPoint: .bottomTrailing)
         case .success:
             LinearGradient(colors: [Color(red: 0.10, green: 0.55, blue: 0.33), Color(red: 0.04, green: 0.33, blue: 0.20)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         case .brand:
-            LinearGradient(colors: [.brand, .brandDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [.brandYellow, Color(red: 1.0, green: 0.77, blue: 0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)
         }
     }
 
@@ -88,7 +88,7 @@ private struct BannerCard: View {
                     .accessibilityHidden(true)
             } else if let symbol = slide.symbol {
                 PhIcon(symbol, size: 96)
-                    .foregroundStyle(slide.style == .ink ? Color.brand : .white.opacity(0.25))
+                    .foregroundStyle(slide.style == .ink ? Color.brandYellow : .white.opacity(0.25))
                     .rotationEffect(.degrees(-12))
                     .offset(x: 10, y: 10)
                     .accessibilityHidden(true)
@@ -108,7 +108,7 @@ private struct BannerCard: View {
                     .opacity(0.9)
                     .frame(maxWidth: 220, alignment: .leading)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(slide.style == .brand ? Color.brandDeep : .white)
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

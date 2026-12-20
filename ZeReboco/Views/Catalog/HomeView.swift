@@ -53,7 +53,7 @@ struct HomeView: View {
                 }
                 .padding(.bottom)
             }
-            // Puxar para atualizar. O indicador nativo some atrás do banner laranja,
+            // Puxar para atualizar. O indicador nativo some atrás do banner roxo,
             // então a tela desenha o próprio (seta que gira e depois um spinner branco).
             .refreshable {
                 isRefreshing = true
@@ -94,6 +94,7 @@ struct HomeView: View {
         HStack(spacing: Spacing.sm) {
             Text("ZB")
                 .font(.brand(.title2, .extraBold))
+                .foregroundStyle(Color.brandYellow)
                 .accessibilityLabel("Zé Reboco")
                 .accessibilityAddTraits(.isHeader)
 
@@ -337,7 +338,7 @@ struct HomeView: View {
     }
 }
 
-/// Indicador do puxar para atualizar na Início, em branco sobre o laranja:
+/// Indicador do puxar para atualizar na Início, em branco sobre o roxo:
 /// a seta gira conforme puxa e vira spinner enquanto atualiza.
 private struct PullIndicator: View {
     let progress: CGFloat
@@ -381,7 +382,7 @@ struct HomeProject: Identifiable {
     HomeView().environment(AvatarStore(persists: false)).environment(BackendStore()).environment(SnackbarCenter()).environment(OrderStore(persists: false)).environment(CartStore(persists: false)).environment(CatalogStore()).environment(AccountStore()).environment(AppRouter())
 }
 
-/// Banner laranja grande do topo da Início: laranja cheio em cima, que vai se apagando até
+/// Banner roxo grande do topo da Início: roxo cheio em cima, que vai se apagando até
 /// a cor do fundo (claro ou escuro). Estica para cima para cobrir a área da barra de status
 /// e o "puxão" da rolagem.
 private struct HeroBanner: View {
@@ -400,7 +401,7 @@ private struct HeroBanner: View {
                     ],
                     startPoint: .top, endPoint: .bottom
                 )
-                // Brilho suave para o laranja não ficar chapado.
+                // Brilho suave para o roxo não ficar chapado.
                 RadialGradient(colors: [.white.opacity(0.18), .clear], center: .topTrailing,
                                startRadius: 10, endRadius: 360)
                     .blendMode(.softLight)

@@ -59,7 +59,7 @@ struct OnboardingView: View {
                         .frame(width: 220, height: 220)
                         .overlay {
                             PhIcon(slides[page].symbol, size: 110)
-                                .foregroundStyle(Color.brand)
+                                .foregroundStyle(Color.brandYellow)
                         }
                         .id("icon\(page)")
                         .transition(.scale.combined(with: .opacity))
@@ -80,8 +80,8 @@ struct OnboardingView: View {
                         Text("Criar conta")
                             .font(.inter(.body, .semibold))
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .foregroundStyle(.black)
-                            .background(.white, in: Capsule())
+                            .foregroundStyle(Color.brandDeep)
+                            .background(Color.brandYellow, in: Capsule())
                     }
                 }
                 .buttonStyle(.plain)
@@ -116,8 +116,8 @@ struct OnboardingView: View {
     private var background: some View {
         ZStack {
             Color.black
-            RadialGradient(colors: [Color.brand.opacity(0.55), .clear], center: .bottomTrailing, startRadius: 20, endRadius: 520)
-            RadialGradient(colors: [Color.brandDeep.opacity(0.35), .clear], center: .topLeading, startRadius: 10, endRadius: 380)
+            RadialGradient(colors: [Color.brand.opacity(0.85), .clear], center: .bottomTrailing, startRadius: 20, endRadius: 520)
+            RadialGradient(colors: [Color.brand.opacity(0.35), .clear], center: .topLeading, startRadius: 10, endRadius: 380)
         }
         .ignoresSafeArea()
     }

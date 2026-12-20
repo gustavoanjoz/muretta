@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Ícone de categoria: a ilustração 3D do catálogo de assets (`categoria-<id>`)
-/// colorida, sobre o quadrado neutro `Color.surface` (o laranja fica só na interface). Sem o asset, cai para o SF Symbol da categoria.
+/// colorida, sobre o quadrado neutro `Color.surface` (a cor da marca fica só na interface). Sem o asset, cai para o SF Symbol da categoria.
 ///
 /// Os ícones foram gerados no Nano Banana 2 pelo Figma (ver docs/DESIGN.md).
 /// Para trocar, basta substituir os PNGs mantendo os mesmos nomes.

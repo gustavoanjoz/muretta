@@ -32,12 +32,12 @@ struct ZeRebocoApp: App {
                 .environment(avatar)
                 .environment(network)
                 .font(.inter())
-                // Acento neutro; o laranja entra só onde é pedido (regra 60-30-10).
+                // Acento neutro; a cor da marca entra só onde é pedido (regra 60-30-10).
                 .tint(.primary)
                 .preferredColorScheme(appearance.colorScheme)
         }
     }
 }
 
-// `Color.brand` (#FF4500) é gerado automaticamente pelo Xcode a partir de
+// `Color.brand` (#6331B7) é gerado automaticamente pelo Xcode a partir de
 // Assets.xcassets/Brand (ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS).

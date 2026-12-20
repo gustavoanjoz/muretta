@@ -224,7 +224,7 @@ struct CheckoutView: View {
                         .font(.brand(.title3))
                 } icon: {
                     PhIcon("clock.badge.checkmark.fill")
-                        .foregroundStyle(Color.brand)
+                        .foregroundStyle(Color.brandText)
                 }
                 .accessibilityLabel("Chega até \(DeliveryTime.clock(promisedAt))")
             } else if quoteKey.canQuote && account.selectedAddress != nil && quoteError == nil {

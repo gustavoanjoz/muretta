@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Cor de cada estado: laranja = em andamento (acento), verde = sucesso, vermelho = erro/cancelado.
+/// Cor de cada estado: roxo = em andamento (acento), verde = sucesso, vermelho = erro/cancelado.
 extension OrderStatus {
     var tone: Color {
         switch self {
         case .delivered: .success
         case .canceled: .danger
-        default: .brand
+        default: .brandText
         }
     }
 }
@@ -17,7 +17,7 @@ extension MerchantStage {
         case .delivered: .success
         case .canceled, .rejected: .danger
         case .unknown: .secondary
-        default: .brand
+        default: .brandText
         }
     }
 }

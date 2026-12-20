@@ -51,7 +51,7 @@ struct OTPField: View {
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isCurrent ? Color.brand : Color.clear, lineWidth: 2)
+                    .strokeBorder(isCurrent ? Color.brandText : Color.clear, lineWidth: 2)
             )
     }
 }

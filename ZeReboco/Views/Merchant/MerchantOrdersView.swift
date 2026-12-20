@@ -117,7 +117,7 @@ private struct MerchantOrderRow: View {
                             .font(.inter(.headline, .semibold))
                         Text(order.stage.title)
                             .font(.inter(.subheadline))
-                            .foregroundStyle(order.stage.tone == .brand ? Color.brandText : order.stage.tone)
+                            .foregroundStyle(order.stage.tone)
                         Text(subtitle)
                             .font(.inter(.footnote))
                             .foregroundStyle(.secondary)

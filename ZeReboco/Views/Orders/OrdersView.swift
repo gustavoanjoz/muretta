@@ -57,7 +57,7 @@ private struct OrderRow: View {
                         .font(.inter(.headline, .semibold))
                     Text(order.status.title)
                         .font(.inter(.subheadline))
-                        .foregroundStyle(order.status.tone == .brand ? Color.brandText : order.status.tone)
+                        .foregroundStyle(order.status.tone)
                     Text("\(order.itemCount) \(order.itemCount == 1 ? "item" : "itens") · \(Money.format(cents: order.totalCents))")
                         .font(.inter(.footnote))
                         .foregroundStyle(.secondary)

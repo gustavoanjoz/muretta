@@ -47,8 +47,8 @@ struct RootView: View {
                     .tint(.primary)
             }
         }
-        // Aba selecionada na cor da marca, no tom com contraste: #C73600 no claro (5,3:1 sobre branco)
-        // e #FF6A33 no escuro. O conteúdo das abas continua com o tint neutro (.primary).
+        // Aba selecionada na cor da marca, no tom com contraste: roxo #6331B7 no claro (7,9:1 sobre branco)
+        // e lilás #C4A8FF no escuro. O conteúdo das abas continua com o tint neutro (.primary).
         .tint(.brandText)
         .minimizeTabBarOnScroll()
         .environment(\.reloadCatalog, { await reloadCatalog() })

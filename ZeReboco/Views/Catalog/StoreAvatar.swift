@@ -52,9 +52,9 @@ struct StoreAvatar: View {
         return words.prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
     }
 
-    /// Cores sóbrias (sem o laranja da marca, que é só acento), escolhidas pelo nome.
+    /// Cores sóbrias (sem as cores da marca, que é só acento), escolhidas pelo nome.
     private static let palette: [String] = [
-        "#2F6B4F", "#1F5F8B", "#6B4FA0", "#9A3B3B", "#3D5A80", "#7A5C2E", "#2E7D7A", "#5B6770",
+        "#2F6B4F", "#1F5F8B", "#8C4A6B", "#9A3B3B", "#3D5A80", "#7A5C2E", "#2E7D7A", "#5B6770",
     ]
 
     private var baseColor: Color {
