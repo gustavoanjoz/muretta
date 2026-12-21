@@ -5,7 +5,7 @@ Portal onde o estabelecimento recebe pedidos, cuida do catálogo e dos dados da 
 - React 19 + Vite + TypeScript, publicado no Cloudflare Pages (grátis).
 - Design system **Lime** (design.how), instalado com `npx shadcn@latest add https://design.how/r/lime/<nome>.json`.
   Componentes em `src/components/lime/`. Exceção da marca: o verde-limão virou o **amarelo #FFD65A** (texto roxo escuro #351657),
-  o roxo **#6331B7** é a linha/foco e o roxo escuro **#30164F** é a tinta dos botões secundários. Só `tokens.css` muda; as telas usam os nomes dos tokens.
+  o roxo **#6331B7** fica só na linha de destaque e no foco. O resto é o Lime original (cinzas quentes, botões pretos). Fonte Inter no lugar da Hanken Grotesk (pedido do Gustavo). Só `tokens.css` muda.
 - Fontes servidas pelo próprio site: Inter (texto) e Bricolage Grotesque (só a marca ZB).
 - Telas em `src/app/pages/`, uma por arquivo, cada uma baixada só quando abre.
 - API: `src/lib/api/`. Sem `VITE_API_URL` o portal usa a loja simulada (12 mil produtos, pedido novo a cada 45 a 90 s). O contrato está em `CONTRATO-API.md`.

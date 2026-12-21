@@ -23,42 +23,44 @@
 
    Font: Hanken Grotesk, SIL OFL, from Google Fonts. */
 
-/* Zé Reboco: fontes servidas pelo próprio site (Inter no texto, Bricolage Grotesque só na marca), sem ida ao Google Fonts. */
+/* Zé Reboco: fiel ao Lime, com duas trocas pedidas pelo Gustavo: o verde-limão virou o amarelo da marca
+   (#FFD65A, texto roxo escuro #351657 em cima, como nos botões do app) e a fonte é a Inter, servida pelo
+   próprio site. O roxo #6331B7 fica só na linha de destaque e no anel de foco. */
 
 [data-system="lime"], .lime {
   /* == Surfaces == */
   --page: #ffffff; /* the page | app background */
-  --surface: #f6f5f9; /* warm grey: cards, wells, quiet panels | card, sidebar, table header */
-  --surface-2: #efedf4; /* a control at rest or a row on hover | secondary button, chip, hover */
-  --surface-3: #e5e2ec; /* pressed, a track | pressed control, slider and switch track */
+  --surface: #f6f5f2; /* warm grey: cards, wells, quiet panels | card, sidebar, table header */
+  --surface-2: #efeeea; /* a control at rest or a row on hover | secondary button, chip, hover */
+  --surface-3: #e6e4df; /* pressed, a track | pressed control, slider and switch track */
   --raised: #ffffff; /* a surface that floats above the page | popover, menu, dialog, sheet */
-  --field: #f6f5f9; /* the fill of a text field | input, textarea, select trigger */
-  --scrim: rgb(26 14 43 / 0.5); /* the layer behind a dialog or sheet | dialog, sheet */
+  --field: #f6f5f2; /* the fill of a text field | input, textarea, select trigger */
+  --scrim: rgb(15 15 13 / 0.5); /* the layer behind a dialog or sheet | dialog, sheet */
 
   /* == Text == */
-  --fg: #17121f; /* primary text, 17.6:1 on --surface | headings, body, labels */
-  --fg-2: #4a4458; /* secondary text, 9.0:1 on --page | descriptions, table cells */
-  --fg-3: #6b6578; /* supporting text and icons, 5.4:1 on --page and 5.0:1 on --surface | hints, captions, placeholders */
-  --fg-disabled: #a7a2b2; /* a disabled label; no contrast claim | disabled controls */
+  --fg: #0f0f0d; /* primary text, 17.6:1 on --surface | headings, body, labels */
+  --fg-2: #4a4943; /* secondary text, 9.0:1 on --page | descriptions, table cells */
+  --fg-3: #6b6a63; /* supporting text and icons, 5.4:1 on --page and 5.0:1 on --surface | hints, captions, placeholders */
+  --fg-disabled: #a6a49b; /* a disabled label; no contrast claim | disabled controls */
   --fg-inverse: #ffffff; /* text on the solid ink fill | solid button, tooltip, toast */
   --on-accent: #351657; /* text and icons on the lime in both themes, 15.6:1 on --accent | primary button, selected chip */
   --glow-accent-fg: #351657; /* text and icons on the lime glow: ink, on the light body and the calmer dark one alike (Customize turns it white for a picked hue whose dark body runs deep) | primary button, balance chip, featured card */
 
   /* == Lines == */
-  --line: #e6e3ed; /* a hairline between things; decorative | card edge, divider, table rule */
-  --line-strong: #cfcbd8; /* a hairline that must read a little more | field edge, hovered edge */
-  --control: #847e90; /* the outline of a control, 3.8:1 on --page, 3.5:1 on --surface and 3.3:1 on --surface-2, all over the minimum of WCAG 1.4.11; darkened one step from #8f8c84, which fell under it on --surface-2 | checkbox, radio, switch off, slider thumb */
+  --line: #e6e4df; /* a hairline between things; decorative | card edge, divider, table rule */
+  --line-strong: #cfcdc6; /* a hairline that must read a little more | field edge, hovered edge */
+  --control: #85827a; /* the outline of a control, 3.8:1 on --page, 3.5:1 on --surface and 3.3:1 on --surface-2, all over the minimum of WCAG 1.4.11; darkened one step from #8f8c84, which fell under it on --surface-2 | checkbox, radio, switch off, slider thumb */
 
   /* == Solid ink == */
-  --ink: #30164f; /* the ink fill: the second action beside the lime | solid button, tooltip, toast */
-  --ink-hover: #41206a; /* ink on hover | solid button */
-  --ink-active: #522a84; /* ink pressed | solid button */
+  --ink: #0f0f0d; /* the ink fill: the second action beside the lime | solid button, tooltip, toast */
+  --ink-hover: #2a2a26; /* ink on hover | solid button */
+  --ink-active: #3f3f3a; /* ink pressed | solid button */
 
-  /* == Accent: amarelo da marca (Zé Reboco), com o roxo como linha, anel de foco e tinta == */
+  /* == Accent: amarelo da marca no lugar do verde-limão == */
   --accent: #ffd65a; /* the mark: the fill of a primary action, 15.6:1 with --on-accent | primary button, selected segment, switch on, slider fill, progress */
   --accent-hover: #ffcd38; /* the mark on hover, 13.7:1 with --on-accent | primary button */
   --accent-active: #f5c01f; /* the mark pressed, 11.5:1 with --on-accent | primary button */
-  --accent-wash: #f1eafc; /* a soft highlight, 17.6:1 with --fg | selected row, highlighted option, the current answer */
+  --accent-wash: #fff4cc; /* a soft highlight, 17.6:1 with --fg | selected row, highlighted option, the current answer */
   --accent-line: #6331b7; /* olive line step, 3.95:1 on --page and 3.62:1 on --surface | focus ring, outline, icon on white */
   --ring: var(--accent-line); /* the focus ring colour | every focus-visible state */
 
@@ -76,7 +78,7 @@
   --danger-text: #b42323; /* error text, 6.6:1 on --page and 5.7:1 on --danger-tint | error message, error label */
 
   /* == Elevation: a warm ink, low alpha == */
-  --shadow-ink: 40 22 70; /* the shadow channel | every shadow */
+  --shadow-ink: 40 36 20; /* the shadow channel | every shadow */
   --shadow-card: 0 1px 2px rgb(var(--shadow-ink) / 0.06), 0 1px 1px rgb(var(--shadow-ink) / 0.04); /* a raised card | card with the raised prop */
   --shadow-menu: 0 8px 24px -6px rgb(var(--shadow-ink) / 0.16), 0 2px 6px rgb(var(--shadow-ink) / 0.06); /* a menu, popover or select popup | popover, dropdown-menu, select, combobox */
   --shadow-overlay: 0 24px 48px -12px rgb(var(--shadow-ink) / 0.24), 0 4px 12px rgb(var(--shadow-ink) / 0.08); /* a dialog or sheet | dialog, alert-dialog, sheet */
@@ -187,33 +189,33 @@
 /* The dark theme redefines the roles. The lime steps down a little in lightness and saturation so it does not glare
    on a near-black page, and black stays the text on it. */
 [data-system="lime"][data-theme="dark"], .lime[data-theme="dark"], [data-theme="dark"] [data-system="lime"], [data-theme="dark"] .lime {
-  --page: #0f0b16;
-  --surface: #1a1424;
-  --surface-2: #251d33;
-  --surface-3: #30263f;
-  --raised: #1f182b;
-  --field: #1a1424;
+  --page: #0e0e0c;
+  --surface: #1a1a17;
+  --surface-2: #262622;
+  --surface-3: #32322d;
+  --raised: #1f1f1c;
+  --field: #1a1a17;
   --scrim: rgb(0 0 0 / 0.64);
 
-  --fg: #f4f1fa; /* 15.7:1 on --surface */
-  --fg-2: #cdc6da;
-  --fg-3: #9f97ae; /* 5.3:1 on --surface-2 */
-  --fg-disabled: #5f586c;
-  --fg-inverse: #1a0e2b;
+  --fg: #f4f3ee; /* 15.7:1 on --surface */
+  --fg-2: #c9c7be;
+  --fg-3: #9a9890; /* 5.3:1 on --surface-2 */
+  --fg-disabled: #5e5d57;
+  --fg-inverse: #0f0f0d;
   --on-accent: #351657;
 
-  --line: #2d2439;
-  --line-strong: #40354f;
-  --control: #8d859c; /* 4.9:1 on --surface */
+  --line: #2e2e29;
+  --line-strong: #3f3f39;
+  --control: #8a8880; /* 4.9:1 on --surface */
 
-  --ink: #efe9fb;
-  --ink-hover: #ddd2f3;
-  --ink-active: #cbbbeb;
+  --ink: #f4f3ee;
+  --ink-hover: #e1dfd7;
+  --ink-active: #cfcdc4;
 
   --accent: #ffd65a; /* the lime a step calmer for a dark page: 12.2:1 on --page, 12.1:1 with --on-accent */
   --accent-hover: #ffdf7d;
   --accent-active: #f2c43c;
-  --accent-wash: #2c1f47; /* 12.6:1 with --fg */
+  --accent-wash: #2e2609; /* 12.6:1 with --fg */
   --accent-line: #b794f6; /* the line step is the mark on dark */
   /* A switch's white knob on the lime needs a little more lift on a dark page. */
   --shadow-thumb: 0 2px 5px rgb(0 0 0 / 0.22), 0 1px 1px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.2);
