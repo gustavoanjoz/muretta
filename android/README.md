@@ -1,4 +1,4 @@
-# Zé Reboco para Android (nativo)
+# Muretta para Android (nativo)
 
 App Android nativo em **Kotlin + Jetpack Compose + Material Design 3** (pedido do Gustavo: M3 comum,
 M3 Expressive só se algum caso pedir). Mesmo repositório do app iOS (SwiftUI, na raiz) e do backend

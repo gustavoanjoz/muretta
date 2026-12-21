@@ -8,7 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Cores do Zé Reboco no Android (Material Design 3 comum, pedido do Gustavo; ver docs/DESIGN.md).
+ * Cores da Muretta no Android (Material Design 3 comum, pedido do Gustavo; ver docs/DESIGN.md).
  *
  * Regra 60-30-10, estilo Revolut em laranja:
  * - 60%: fundo neutro (surface do esquema "Neutral" com a semente #FF4500, quase cinza);

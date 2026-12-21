@@ -282,7 +282,7 @@ private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File
                     fontSize = 24.sp,
                     modifier = Modifier.semantics {
                         heading()
-                        contentDescription = "Zé Reboco"
+                        contentDescription = "Muretta"
                     },
                 )
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {

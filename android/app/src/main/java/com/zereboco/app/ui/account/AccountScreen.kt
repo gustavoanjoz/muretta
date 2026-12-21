@@ -168,7 +168,7 @@ fun AccountScreen(
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     ZeIcon(ZeIcons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.padding(start = Spacing.md, top = Spacing.sm, bottom = Spacing.sm)) {
-                        Text("Zé Reboco para Android", style = MaterialTheme.typography.bodyLarge)
+                        Text("Muretta para Android", style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "Versão ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · versão de teste",
                             style = MaterialTheme.typography.bodySmall,
