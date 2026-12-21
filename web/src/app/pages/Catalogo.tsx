@@ -174,7 +174,7 @@ export default function Catalogo() {
           <label className="relative min-w-64 flex-1">
             <span className="sr-only">Buscar por nome, código ou código de barras</span>
             <Icon icon={Search} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-3" />
-            <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome, código ou código de barras" className="w-full ps-9" />
+            <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome, código ou código de barras…" autoFocus={params.get('busca') === '1'} className="w-full ps-9" />
           </label>
           <Select
             value={category}
