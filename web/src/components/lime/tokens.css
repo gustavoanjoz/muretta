@@ -61,6 +61,8 @@
   --accent-hover: #ffcd38; /* the mark on hover, 13.7:1 with --on-accent | primary button */
   --accent-active: #f5c01f; /* the mark pressed, 11.5:1 with --on-accent | primary button */
   --accent-wash: #fff4cc; /* a soft highlight, 17.6:1 with --fg | selected row, highlighted option, the current answer */
+  --brand-mark: #6331b7; /* Zé Reboco: símbolo do tijolo | brand symbol */
+  --brand-name: #351657; /* Zé Reboco: nome no logotipo | wordmark */
   --accent-line: #6331b7; /* olive line step, 3.95:1 on --page and 3.62:1 on --surface | focus ring, outline, icon on white */
   --ring: var(--accent-line); /* the focus ring colour | every focus-visible state */
 
@@ -129,7 +131,7 @@
   /* == Type == */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* every word | all text */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* code and keys only | code, shortcut */
-  --font-brand: "Bricolage Grotesque", var(--font-sans); /* Zé Reboco: a marca ZB, nunca texto corrido | brand mark */
+  --font-brand: "Bricolage Grotesque", var(--font-sans); /* Zé Reboco: só o logotipo, nunca texto corrido | brand mark */
   --text-xs: 12px; /* captions, counters | badge, hint */
   --text-sm: 14px; /* controls and body | button, input, menu item */
   --text-base: 16px; /* prose, large controls | message, large button */
@@ -216,6 +218,8 @@
   --accent-hover: #ffdf7d;
   --accent-active: #f2c43c;
   --accent-wash: #2e2609; /* 12.6:1 with --fg */
+  --brand-mark: #ffd65a; /* no escuro o símbolo fica amarelo */
+  --brand-name: var(--fg);
   --accent-line: #b794f6; /* the line step is the mark on dark */
   /* A switch's white knob on the lime needs a little more lift on a dark page. */
   --shadow-thumb: 0 2px 5px rgb(0 0 0 / 0.22), 0 1px 1px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.2);

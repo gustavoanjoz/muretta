@@ -251,6 +251,8 @@
   --color-accent-active: var(--accent-active);
   --color-accent-wash: var(--accent-wash);
   --color-accent-line: var(--accent-line);
+  --color-brand-mark: var(--brand-mark);
+  --color-brand-name: var(--brand-name);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
@@ -267,7 +269,7 @@
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-brand: var(--font-brand); /* Zé Reboco: só a marca ZB */
+  --font-brand: var(--font-brand); /* Zé Reboco: só o logotipo */
 
   --font-weight-normal: var(--weight-normal);
   --font-weight-medium: var(--weight-medium);

@@ -1,6 +1,7 @@
 // Barra lateral do portal, nas referências do Gustavo (Quire e Roster): painel claro solto da borda,
 // marca grande no topo, navegação com contagens à direita, um bloco do momento (pedidos de hoje por
 // etapa), as próximas entregas, os controles da loja num cartão e a conta no rodapé.
+import { BrandLogo } from './Brand';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Avatar } from '@/components/lime/ui/avatar';
 import { Button } from '@/components/lime/ui/button';
@@ -59,10 +60,9 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
   return (
     <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-3 lg:pe-0">
       <div className="flex h-full flex-col gap-6 overflow-y-auto overscroll-contain rounded-sheet border border-line bg-surface px-4 pt-5 pb-4">
-        <div className="flex items-center gap-2 ps-2">
-          <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 items-baseline gap-2 rounded-sm" aria-label="Zé Reboco, início do portal">
-            <span translate="no" className="font-brand text-2xl leading-tight font-semibold text-accent-line">ZB</span>
-            <span translate="no" className="truncate text-lg leading-tight font-semibold">Zé Reboco</span>
+        <div className="flex items-center gap-1.5 ps-1">
+          <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 rounded-sm" aria-label="Zé Reboco, início do portal">
+            <BrandLogo />
           </a>
           <Button variant="ghost" size="icon-sm" aria-label="Buscar no catálogo" onClick={() => navigate('/catalogo?busca=1')}>
             <Icon icon={Search} size={16} />
