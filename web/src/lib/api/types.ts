@@ -84,8 +84,18 @@ export interface ProductPage {
 export interface ProductQuery {
   q?: string;
   category?: string;
+  /** Várias categorias (vai como lista separada por vírgula). */
+  categories?: string[];
   status?: 'all' | 'active' | 'inactive' | 'no_stock' | 'low_stock';
-  sort?: 'name' | 'price' | 'stock' | 'updated';
+  sort?: 'name' | 'category' | 'price' | 'stock' | 'active' | 'updated';
+  dir?: 'asc' | 'desc';
+  price_min?: number; // centavos
+  price_max?: number;
+  stock_min?: number;
+  stock_max?: number;
+  has_image?: boolean;
+  /** Alterados nos últimos N dias. */
+  updated_days?: number;
   cursor?: string | null;
   limit?: number;
 }

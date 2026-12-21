@@ -224,6 +224,7 @@
   --accent-wash: #2e2609; /* 12.6:1 with --fg */
   --brand-mark: #ffd65a; /* no escuro o símbolo fica amarelo */
   --brand-name: var(--fg);
+  --switch-on: #8358e0; /* roxo um passo mais claro: #6331b7 some no fundo escuro (contraste de controle) */
   --nav-active: #ffd65a; /* no escuro inverte: fundo amarelo, ícone roxo */
   --nav-active-fg: #351657;
   --nav-active-icon: #6331b7;

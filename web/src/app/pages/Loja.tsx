@@ -6,10 +6,20 @@ import { Input } from '@/components/lime/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@/components/lime/ui/field';
 import { Switch } from '@/components/lime/ui/switch';
 import { Dropzone } from '@/components/lime/ui/dropzone';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/lime/ui/tabs';
 import { useToast } from '@/components/lime/ui/toast';
 import { Icon, Launch, Map as MapIcon, StarFilled } from '@/components/lime/icon';
 import { saveStore, useStoreInfo } from '../lib/store';
 import { centsToMoney, int, mapsUrl, maskCep, maskCnpj, maskInt, maskMoney, maskPhone, maskTime, moneyToCents } from '../lib/format';
+
+// Abas da configuração: o que muda junto fica junto. Perfil é como a loja aparece no app; Endereço é de onde
+// sai a entrega; Entrega são as regras e taxas; Horários é quando a loja recebe pedidos.
+const TABS = [
+  { id: 'perfil', label: 'Perfil', keys: ['logo', 'name', 'phone', 'cnpj'] },
+  { id: 'endereco', label: 'Endereço', keys: ['cep', 'street', 'number', 'district', 'city', 'state'] },
+  { id: 'entrega', label: 'Entrega', keys: ['radius', 'prep', 'min', 'fee', 'carFee', 'freeOver'] },
+  { id: 'horarios', label: 'Horários', keys: ['hours'] },
+] as const;
 
 const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -49,6 +59,7 @@ export default function Loja() {
   const [f, setF] = useState<Form | null>(null);
   const [pending, setPending] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [tab, setTab] = useState<string>('perfil');
 
   useEffect(() => { if (store && !f) setF(toForm(store)); }, [store, f]);
   if (!store || !f) return null;
@@ -57,6 +68,8 @@ export default function Loja() {
   const setHour = (d: number, patch: Partial<Form['hours'][number]>) =>
     setF((p) => (p ? { ...p, hours: p.hours.map((h, i) => (i === d ? { ...h, ...patch } : h)) } : p));
   const dirty = JSON.stringify(toPatch(f)) !== JSON.stringify(toPatch(toForm(store)));
+  const saved = toForm(store);
+  const tabDirty = (keys: readonly (keyof Form)[]) => keys.some((k) => JSON.stringify(f[k]) !== JSON.stringify(saved[k]));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +104,17 @@ export default function Loja() {
           </div>
         </header>
 
+        <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="gap-6">
+          <TabsList>
+            {TABS.map((t) => (
+              <TabsTrigger key={t.id} value={t.id}>
+                {t.label}
+                {tabDirty(t.keys) && <span aria-label="com mudanças não salvas" className="ms-1.5 inline-block size-1.5 rounded-full bg-accent-line" />}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+        <TabsContent value="perfil" className="flex flex-col gap-8">
         <section className="flex flex-col gap-4" aria-labelledby="foto">
           <h2 id="foto" className="font-brand text-lg font-bold">Foto da loja</h2>
           <p className="text-sm text-fg-2">Aparece na busca, no carrinho e no pedido. Toda loja precisa de foto para ir ao ar.</p>
@@ -107,11 +131,19 @@ export default function Loja() {
 
         <section className="flex flex-col gap-4" aria-labelledby="dados">
           <h2 id="dados" className="font-brand text-lg font-bold">Dados da loja</h2>
+          <p className="-mt-2 text-sm text-fg-2">O nome e o telefone aparecem para o cliente no app e no pedido.</p>
           <Field><FieldLabel>Nome no app</FieldLabel><Input value={f.name} onChange={(e) => set('name', e.target.value)} maxLength={60} required /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field><FieldLabel>Telefone</FieldLabel><Input type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', maskPhone(e.target.value))} placeholder="(11) 4002-8922" /></Field>
             <Field><FieldLabel>CNPJ</FieldLabel><Input inputMode="numeric" value={f.cnpj} onChange={(e) => set('cnpj', maskCnpj(e.target.value))} placeholder="00.000.000/0000-00" /></Field>
           </div>
+        </section>
+        </TabsContent>
+
+        <TabsContent value="endereco" className="flex flex-col gap-4">
+        <section className="flex flex-col gap-4" aria-labelledby="end">
+          <h2 id="end" className="font-brand text-lg font-bold">Endereço da loja</h2>
+          <p className="-mt-2 text-sm text-fg-2">É daqui que sai a entrega: o raio e o horário prometido ao cliente contam a partir deste endereço.</p>
           <div className="grid gap-4 sm:grid-cols-[10rem_1fr_7rem]">
             <Field><FieldLabel>CEP</FieldLabel><Input inputMode="numeric" value={f.cep} onChange={(e) => set('cep', maskCep(e.target.value))} /></Field>
             <Field><FieldLabel>Rua</FieldLabel><Input value={f.street} onChange={(e) => set('street', e.target.value)} /></Field>
@@ -132,9 +164,11 @@ export default function Loja() {
             <span className="sr-only"> (abre em outra aba)</span>
           </a>
         </section>
+        </TabsContent>
 
+        <TabsContent value="entrega">
         <section className="flex flex-col gap-4" aria-labelledby="entrega">
-          <h2 id="entrega" className="font-brand text-lg font-bold">Entrega</h2>
+          <h2 id="entrega" className="font-brand text-lg font-bold">Regras de entrega</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel>Raio de entrega (km)</FieldLabel>
@@ -151,9 +185,12 @@ export default function Loja() {
             <MoneyField label="Frete grátis acima de" value={f.freeOver} onChange={(v) => set('freeOver', v)} hint="Deixe vazio para não oferecer." />
           </div>
         </section>
+        </TabsContent>
 
+        <TabsContent value="horarios">
         <section className="flex flex-col gap-3" aria-labelledby="horarios">
-          <h2 id="horarios" className="font-brand text-lg font-bold">Horários</h2>
+          <h2 id="horarios" className="font-brand text-lg font-bold">Horários de funcionamento</h2>
+          <p className="text-sm text-fg-2">Fora desses horários a loja some do app sozinha. Para fechar agora, use a chave na barra lateral.</p>
           <ul className="flex flex-col divide-y divide-line rounded-panel bg-surface">
             {f.hours.map((h, d) => (
               <li key={d} className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2">
@@ -174,6 +211,8 @@ export default function Loja() {
             ))}
           </ul>
         </section>
+        </TabsContent>
+        </Tabs>
 
         <div className="sticky bottom-16 z-[1] flex items-center justify-end gap-3 border-t border-line bg-page py-3 lg:bottom-0">
           {dirty && <p className="me-auto text-sm text-fg-2">Você tem mudanças não salvas.</p>}

@@ -228,10 +228,19 @@ function scheduleNewOrder() {
 
 const clone = <T,>(v: T): T => structuredClone(v);
 
+const catName = new Map<string, string>();
 function filterProducts(q: ProductQuery): Product[] {
+  if (!catName.size) for (const c of categories) catName.set(c.id, c.name);
   const terms = q.q ? normalize(q.q).split(/\s+/).filter(Boolean) : [];
   let list = products.filter((p) => {
     if (q.category && p.category_id !== q.category) return false;
+    if (q.categories?.length && !q.categories.includes(p.category_id)) return false;
+    if (q.price_min != null && p.price_cents < q.price_min) return false;
+    if (q.price_max != null && p.price_cents > q.price_max) return false;
+    if (q.stock_min != null && p.stock_qty < q.stock_min) return false;
+    if (q.stock_max != null && p.stock_qty > q.stock_max) return false;
+    if (q.has_image != null && !!p.image_url !== q.has_image) return false;
+    if (q.updated_days != null && Date.parse(p.updated_at) < Date.now() - q.updated_days * 864e5) return false;
     switch (q.status) {
       case 'active': if (!p.is_active) return false; break;
       case 'inactive': if (p.is_active) return false; break;
@@ -247,11 +256,14 @@ function filterProducts(q: ProductQuery): Product[] {
   const sort = q.sort ?? 'name';
   const cmp: Record<string, (a: Product, b: Product) => number> = {
     name: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
+    category: (a, b) => (catName.get(a.category_id) ?? '').localeCompare(catName.get(b.category_id) ?? '', 'pt-BR') || a.name.localeCompare(b.name, 'pt-BR'),
     price: (a, b) => a.price_cents - b.price_cents,
     stock: (a, b) => a.stock_qty - b.stock_qty,
+    active: (a, b) => Number(b.is_active) - Number(a.is_active) || a.name.localeCompare(b.name, 'pt-BR'),
     updated: (a, b) => (a.updated_at < b.updated_at ? 1 : -1),
   };
-  list = list.slice().sort(cmp[sort]);
+  const sign = q.dir === 'desc' ? -1 : 1;
+  list = list.slice().sort((a, b) => sign * cmp[sort](a, b));
   return list;
 }
 

@@ -5,7 +5,6 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Category, Product, ProductQuery } from '@/lib/api/types';
 import { Input, fieldControl } from '@/components/lime/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@/components/lime/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/lime/ui/select';
 import { Chip } from '@/components/lime/ui/chip';
 import { Checkbox } from '@/components/lime/ui/checkbox';
 import { Switch } from '@/components/lime/ui/switch';
@@ -14,7 +13,9 @@ import { Empty, EmptyActions, EmptyDescription, EmptyTitle } from '@/components/
 import { Skeleton } from '@/components/lime/ui/skeleton';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/lime/ui/sheet';
 import { useToast } from '@/components/lime/ui/toast';
-import { Camera, Delete, Icon, Search } from '@/components/lime/icon';
+import { Camera, Delete, Filter, Icon, Search } from '@/components/lime/icon';
+import { Segmented, SegmentedItem } from '@/components/lime/ui/segmented';
+import { SortHeader, type SortState } from '../ui';
 import { cn } from '@/lib/lime/utils';
 import { api } from '../lib/store';
 import { brl, centsToMoney, int, maskInt, maskMoney, moneyToCents, UNIT_LABEL } from '../lib/format';
@@ -30,12 +31,19 @@ const STATUS: { id: Status; label: string }[] = [
   { id: 'no_stock', label: 'Sem estoque' },
   { id: 'low_stock', label: 'Estoque baixo' },
 ];
-const SORT: { value: Sort; label: string }[] = [
-  { value: 'name', label: 'Nome, de A a Z' },
-  { value: 'price', label: 'Menor preço' },
-  { value: 'stock', label: 'Menor estoque' },
-  { value: 'updated', label: 'Alterados por último' },
-];
+// Filtros avançados (painel "Filtros"). Ficam como texto para os campos com máscara.
+type Filters = { categories: string[]; priceMin: string; priceMax: string; stockMin: string; stockMax: string; image: 'all' | 'with' | 'without'; updated: 'any' | '1' | '7' | '30' };
+const NO_FILTERS: Filters = { categories: [], priceMin: '', priceMax: '', stockMin: '', stockMax: '', image: 'all', updated: 'any' };
+const UPDATED_LABEL = { any: 'Qualquer data', '1': 'Hoje', '7': 'Últimos 7 dias', '30': 'Últimos 30 dias' } as const;
+function activeFilters(f: Filters, cats: Category[]): { key: string; label: string; clear: (f: Filters) => Filters }[] {
+  const out: { key: string; label: string; clear: (f: Filters) => Filters }[] = [];
+  for (const id of f.categories) out.push({ key: `c-${id}`, label: cats.find((c) => c.id === id)?.name ?? id, clear: (x) => ({ ...x, categories: x.categories.filter((c) => c !== id) }) });
+  if (f.priceMin || f.priceMax) out.push({ key: 'price', label: f.priceMin && f.priceMax ? `R$ ${f.priceMin} a R$ ${f.priceMax}` : f.priceMin ? `A partir de R$ ${f.priceMin}` : `Até R$ ${f.priceMax}`, clear: (x) => ({ ...x, priceMin: '', priceMax: '' }) });
+  if (f.stockMin || f.stockMax) out.push({ key: 'stock', label: f.stockMin && f.stockMax ? `Estoque de ${f.stockMin} a ${f.stockMax}` : f.stockMin ? `Estoque a partir de ${f.stockMin}` : `Estoque até ${f.stockMax}`, clear: (x) => ({ ...x, stockMin: '', stockMax: '' }) });
+  if (f.image !== 'all') out.push({ key: 'img', label: f.image === 'with' ? 'Com foto' : 'Sem foto', clear: (x) => ({ ...x, image: 'all' }) });
+  if (f.updated !== 'any') out.push({ key: 'upd', label: `Alterados: ${UPDATED_LABEL[f.updated].toLowerCase()}`, clear: (x) => ({ ...x, updated: 'any' }) });
+  return out;
+}
 const PAGE = 200;
 const ROW = 64;
 const GRID = 'grid grid-cols-[2.5rem_minmax(14rem,1fr)_9rem_8rem_7rem_5rem] items-center gap-3 px-2';
@@ -60,9 +68,10 @@ export default function Catalogo() {
   const [q, setQ] = useState('');
   const query = useDeferredValue(q);
   const [debounced, setDebounced] = useState('');
-  const [category, setCategory] = useState<string>('all');
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [status, setStatus] = useState<Status>((params.get('status') as Status) || 'all');
-  const [sort, setSort] = useState<Sort>('name');
+  const [sort, setSort] = useState<SortState<Sort>>({ key: 'name', dir: 'asc' });
   const [rows, setRows] = useState<Product[] | null>(null);
   const [total, setTotal] = useState(0);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -78,11 +87,18 @@ export default function Catalogo() {
 
   const baseQuery = useMemo<ProductQuery>(() => ({
     q: debounced || undefined,
-    category: category === 'all' ? undefined : category,
+    categories: filters.categories.length ? filters.categories : undefined,
+    price_min: filters.priceMin ? moneyToCents(filters.priceMin) : undefined,
+    price_max: filters.priceMax ? moneyToCents(filters.priceMax) : undefined,
+    stock_min: filters.stockMin ? Number(filters.stockMin) : undefined,
+    stock_max: filters.stockMax ? Number(filters.stockMax) : undefined,
+    has_image: filters.image === 'all' ? undefined : filters.image === 'with',
+    updated_days: filters.updated === 'any' ? undefined : Number(filters.updated),
     status,
-    sort,
+    sort: sort.key,
+    dir: sort.dir,
     limit: PAGE,
-  }), [debounced, category, status, sort]);
+  }), [debounced, filters, status, sort]);
 
   // Troca de filtro: busca do zero e descarta respostas antigas que cheguem atrasadas.
   useEffect(() => {
@@ -160,7 +176,9 @@ export default function Catalogo() {
 
   const allLoaded = rows?.length ?? 0;
   const allChecked = allLoaded > 0 && selected.size === allLoaded;
-  const filtered = !!debounced || category !== 'all' || status !== 'all';
+  const chips = activeFilters(filters, cats);
+  const filtered = !!debounced || chips.length > 0 || status !== 'all';
+  const clearAll = () => { setQ(''); setFilters(NO_FILTERS); setStatus('all'); navigate('/catalogo', true); };
 
   return (
     <main className="mx-auto flex h-0 min-h-[36rem] w-full max-w-7xl flex-1 flex-col gap-4 px-4 pt-6 pb-4 sm:px-6 lg:px-8 lg:pt-8 lg:pb-6">
@@ -176,21 +194,9 @@ export default function Catalogo() {
             <Icon icon={Search} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-3" />
             <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome, código ou código de barras…" autoFocus={params.get('busca') === '1'} className="w-full ps-9" />
           </label>
-          <Select
-            value={category}
-            onValueChange={(v) => setCategory(String(v))}
-            items={[{ value: 'all', label: 'Todas as categorias' }, ...cats.map((c) => ({ value: c.id, label: c.name }))]}
-          >
-            <SelectTrigger aria-label="Categoria" className="min-w-52" />
-            <SelectContent>
-              <SelectItem value="all">Todas as categorias</SelectItem>
-              {cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={sort} onValueChange={(v) => setSort(v as Sort)} items={SORT}>
-            <SelectTrigger aria-label="Ordenar" className="min-w-52" />
-            <SelectContent>{SORT.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
-          </Select>
+          <Button variant="outline" onClick={() => setFiltersOpen(true)} icon={<Icon icon={Filter} />}>
+            Filtros{chips.length > 0 && <span className="ms-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-nav-active px-1.5 text-[11px] font-semibold text-nav-active-fg tabular-nums">{chips.length}</span>}
+          </Button>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Situação">
           {STATUS.map((s) => (
@@ -198,6 +204,11 @@ export default function Catalogo() {
               {s.label}
             </Chip>
           ))}
+          {chips.length > 0 && <span aria-hidden="true" className="mx-1 w-px self-stretch bg-line" />}
+          {chips.map((c) => (
+            <Chip key={c.key} pressed onPressedChange={() => setFiltersOpen(true)} onRemove={() => setFilters(c.clear)} removeLabel={`Tirar filtro ${c.label}`}>{c.label}</Chip>
+          ))}
+          {chips.length > 1 && <Button variant="link" size="sm" className="ms-1" onClick={() => setFilters(NO_FILTERS)}>Limpar filtros</Button>}
         </div>
       </div>
 
@@ -224,11 +235,11 @@ export default function Catalogo() {
                   disabled={!rows?.length}
                 />
               </span>
-              <span role="columnheader">Produto</span>
-              <span role="columnheader">Categoria</span>
-              <span role="columnheader" className="text-end">Preço</span>
-              <span role="columnheader" className="text-end">Estoque</span>
-              <span role="columnheader" className="text-center">No app</span>
+              <SortHeader label="Produto" k="name" sort={sort} onSort={setSort} />
+              <SortHeader label="Categoria" k="category" sort={sort} onSort={setSort} />
+              <SortHeader label="Preço" k="price" sort={sort} onSort={setSort} align="end" />
+              <SortHeader label="Estoque" k="stock" sort={sort} onSort={setSort} align="end" />
+              <SortHeader label="No app" k="active" sort={sort} onSort={setSort} align="center" />
             </div>
 
             {!rows ? (
@@ -238,7 +249,7 @@ export default function Catalogo() {
                 <EmptyTitle>Nenhum produto encontrado</EmptyTitle>
                 <EmptyDescription>Tente outro nome, ou limpe os filtros.</EmptyDescription>
                 <EmptyActions>
-                  <Button variant="outline" onClick={() => { setQ(''); setCategory('all'); setStatus('all'); navigate('/catalogo', true); }}>Limpar filtros</Button>
+                  <Button variant="outline" onClick={clearAll}>Limpar filtros</Button>
                 </EmptyActions>
               </Empty>
             ) : (
@@ -258,6 +269,11 @@ export default function Catalogo() {
         </div>
       </div>
 
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent>
+          {filtersOpen && <FilterPanel value={filters} cats={cats} onApply={(f) => { setFilters(f); setFiltersOpen(false); }} />}
+        </SheetContent>
+      </Sheet>
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent>
           {editing && <EditProduct key={editing.id} p={rows?.find((r) => r.id === editing.id) ?? editing} cats={cats} onSave={async (change) => { await patch(editing, change, 'Produto salvo'); setSheetOpen(false); }} />}
@@ -467,5 +483,68 @@ function ProductPhoto({ src, error, onPick, onRemove }: { src: string | null; er
       </div>
       {error && <p className="text-sm text-danger-text">{error}</p>}
     </div>
+  );
+}
+
+/** Painel de filtros: edita uma cópia e só aplica ao confirmar, para não refazer a busca a cada tecla. */
+function FilterPanel({ value, cats, onApply }: { value: Filters; cats: Category[]; onApply: (f: Filters) => void }) {
+  const [f, setF] = useState<Filters>(value);
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
+  const toggleCat = (id: string, on: boolean) => set('categories', on ? [...f.categories, id] : f.categories.filter((c) => c !== id));
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onApply(f); }} className="contents">
+      <SheetHeader>
+        <SheetTitle>Filtros</SheetTitle>
+        <SheetDescription>Combine quantos quiser. A situação (no app, pausados…) fica nos botões acima da tabela.</SheetDescription>
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-6">
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Categorias</legend>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+            {cats.map((c) => (
+              <label key={c.id} className="flex h-8 cursor-pointer items-center gap-2 text-sm">
+                <Checkbox checked={f.categories.includes(c.id)} onCheckedChange={(on) => toggleCat(c.id, !!on)} />
+                {c.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Preço (R$)</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <Input inputMode="numeric" aria-label="Preço mínimo" placeholder="De" value={f.priceMin} onChange={(e) => set('priceMin', maskMoney(e.target.value))} className="tabular-nums" />
+            <Input inputMode="numeric" aria-label="Preço máximo" placeholder="Até" value={f.priceMax} onChange={(e) => set('priceMax', maskMoney(e.target.value))} className="tabular-nums" />
+          </div>
+        </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Estoque (unidades)</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <Input inputMode="numeric" aria-label="Estoque mínimo" placeholder="De" value={f.stockMin} onChange={(e) => set('stockMin', maskInt(e.target.value))} className="tabular-nums" />
+            <Input inputMode="numeric" aria-label="Estoque máximo" placeholder="Até" value={f.stockMax} onChange={(e) => set('stockMax', maskInt(e.target.value))} className="tabular-nums" />
+          </div>
+        </fieldset>
+        <div className="flex flex-col gap-2">
+          <span id="f-img" className="text-sm font-medium">Foto</span>
+          <Segmented aria-labelledby="f-img" value={f.image} onValueChange={(v) => set('image', v as Filters['image'])} fill>
+            <SegmentedItem value="all">Todos</SegmentedItem>
+            <SegmentedItem value="with">Com foto</SegmentedItem>
+            <SegmentedItem value="without">Sem foto</SegmentedItem>
+          </Segmented>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="f-upd" className="text-sm font-medium">Alterados</span>
+          <Segmented aria-labelledby="f-upd" value={f.updated} onValueChange={(v) => set('updated', v as Filters['updated'])} fill>
+            <SegmentedItem value="any">Sempre</SegmentedItem>
+            <SegmentedItem value="1">Hoje</SegmentedItem>
+            <SegmentedItem value="7">7 dias</SegmentedItem>
+            <SegmentedItem value="30">30 dias</SegmentedItem>
+          </Segmented>
+        </div>
+      </SheetBody>
+      <SheetFooter>
+        <Button type="button" variant="outline" size="lg" onClick={() => setF(NO_FILTERS)}>Limpar</Button>
+        <Button type="submit" size="lg" className="flex-1">Ver produtos</Button>
+      </SheetFooter>
+    </form>
   );
 }

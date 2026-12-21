@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { Order, OrderStatus } from '@/lib/api/types';
 import { Button } from '@/components/lime/ui/button';
 import { Badge } from '@/components/lime/ui/badge';
@@ -14,11 +14,15 @@ import { Empty, EmptyDescription, EmptyTitle } from '@/components/lime/ui/empty'
 import { Skeleton } from '@/components/lime/ui/skeleton';
 import { Separator } from '@/components/lime/ui/separator';
 import { useToast } from '@/components/lime/ui/toast';
-import { Icon, Launch, Location, Map as MapIcon, Phone, VolumeMute } from '@/components/lime/icon';
+import { Icon, Launch, Location, Map as MapIcon, Phone, Search, VolumeMute } from '@/components/lime/icon';
+import { Input } from '@/components/lime/ui/input';
+import { Chip } from '@/components/lime/ui/chip';
+import { Segmented, SegmentedItem } from '@/components/lime/ui/segmented';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/lime/ui/select';
 import { api, enableSound, setOrderStatus, useActiveOrders, useNow, useSound } from '../lib/store';
 import { brl, hhmm, mapsUrl, minutesLeft, PAYMENT_LABEL, shortDate, since, STATUS_LABEL, SUBSTITUTION_LABEL, UNIT_LABEL } from '../lib/format';
 import { navigate, useLocation } from '../lib/router';
-import { ProductThumb } from '../ui';
+import { ariaSort, ProductThumb, SortButton, type SortState } from '../ui';
 
 const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string; done: string }>> = {
   placed: { to: 'accepted', label: 'Aceitar pedido', done: 'Pedido aceito. O cliente já foi avisado.' },
@@ -278,33 +282,103 @@ function OrderDetail({ order: o }: { order: Order }) {
   );
 }
 
+type HistSort = 'code' | 'customer' | 'created' | 'status' | 'payment' | 'total';
+const HIST_STATUS = [
+  { id: 'all', label: 'Todos' },
+  { id: 'delivered', label: 'Entregues' },
+  { id: 'canceled', label: 'Cancelados' },
+  { id: 'rejected', label: 'Recusados' },
+] as const;
+
 function History() {
   const [list, setList] = useState<Order[] | null>(null);
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState<(typeof HIST_STATUS)[number]['id']>('all');
+  const [days, setDays] = useState<'1' | '7' | '30' | 'all'>('all');
+  const [payment, setPayment] = useState<string>('all');
+  const [sort, setSort] = useState<SortState<HistSort>>({ key: 'created', dir: 'desc' });
   useEffect(() => { api.orders('history').then(setList); }, []);
-  if (!list) return <Skeleton shape="block" className="h-96" />;
+
+  const rows = useMemo(() => {
+    if (!list) return null;
+    const term = q.trim().toLowerCase().replace(/^#/, '');
+    const since = days === 'all' ? 0 : Date.now() - Number(days) * 864e5;
+    const val: Record<HistSort, (o: Order) => string | number> = {
+      code: (o) => Number(o.code), customer: (o) => o.customer_name, created: (o) => o.created_at,
+      status: (o) => STATUS_LABEL[o.status], payment: (o) => PAYMENT_LABEL[o.payment_method], total: (o) => o.total_cents,
+    };
+    const sign = sort.dir === 'asc' ? 1 : -1;
+    return list
+      .filter((o) => (status === 'all' || o.status === status)
+        && (payment === 'all' || o.payment_method === payment)
+        && (!since || Date.parse(o.created_at) >= since)
+        && (!term || String(o.code).includes(term) || o.customer_name.toLowerCase().includes(term)))
+      .sort((a, b) => {
+        const x = val[sort.key](a), y = val[sort.key](b);
+        return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR'));
+      });
+  }, [list, q, status, days, payment, sort]);
+
+  if (!list || !rows) return <Skeleton shape="block" className="h-96" />;
   if (!list.length) return <Empty><EmptyTitle>Sem pedidos ainda</EmptyTitle><EmptyDescription>Os pedidos entregues e cancelados ficam aqui.</EmptyDescription></Empty>;
+  const revenue = rows.filter((o) => o.status === 'delivered').reduce((t, o) => t + o.total_cents, 0);
+  const head = (label: string, k: HistSort, end = false) => (
+    <TableHead aria-sort={ariaSort(sort, k)} className={end ? 'text-end' : undefined}><SortButton label={label} k={k} sort={sort} onSort={setSort} /></TableHead>
+  );
   return (
-    <Table>
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead>Pedido</TableHead>
-          <TableHead>Cliente</TableHead>
-          <TableHead>Quando</TableHead>
-          <TableHead>Situação</TableHead>
-          <TableHead className="text-end">Total</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody className="[&_tr]:[content-visibility:auto] [&_tr]:[contain-intrinsic-size:auto_48px]">
-        {list.map((o) => (
-          <TableRow key={o.id}>
-            <TableCell className="font-medium tabular-nums">#{o.code}</TableCell>
-            <TableCell>{o.customer_name}</TableCell>
-            <TableCell className="text-fg-2 tabular-nums">{shortDate(o.created_at)}, {hhmm(o.created_at)}</TableCell>
-            <TableCell><Status status={statusDot(o.status)} label={STATUS_LABEL[o.status]} /></TableCell>
-            <TableCell className="text-end tabular-nums">{brl(o.total_cents)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative min-w-56 flex-1">
+          <span className="sr-only">Buscar por número do pedido ou cliente</span>
+          <Icon icon={Search} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-3" />
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Número do pedido ou cliente…" className="w-full ps-9" />
+        </label>
+        <Segmented value={days} onValueChange={(v) => setDays(v as typeof days)} aria-label="Período">
+          <SegmentedItem value="1">Hoje</SegmentedItem>
+          <SegmentedItem value="7">7 dias</SegmentedItem>
+          <SegmentedItem value="30">30 dias</SegmentedItem>
+          <SegmentedItem value="all">Tudo</SegmentedItem>
+        </Segmented>
+        <Select value={payment} onValueChange={(v) => setPayment(String(v))} items={[{ value: 'all', label: 'Todos os pagamentos' }, ...Object.entries(PAYMENT_LABEL).map(([value, label]) => ({ value, label }))]}>
+          <SelectTrigger aria-label="Pagamento" className="min-w-48" />
+          <SelectContent>
+            <SelectItem value="all">Todos os pagamentos</SelectItem>
+            {Object.entries(PAYMENT_LABEL).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Situação">
+        {HIST_STATUS.map((s) => <Chip key={s.id} pressed={status === s.id} onPressedChange={() => setStatus(s.id)}>{s.label}</Chip>)}
+        <p className="ms-auto text-sm text-fg-2 tabular-nums">{rows.length} {rows.length === 1 ? 'pedido' : 'pedidos'} · {brl(revenue)} entregues</p>
+      </div>
+      {rows.length === 0 ? (
+        <Empty><EmptyTitle>Nenhum pedido com esses filtros</EmptyTitle><EmptyDescription>Mude o período ou a situação.</EmptyDescription></Empty>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {head('Pedido', 'code')}
+              {head('Cliente', 'customer')}
+              {head('Quando', 'created')}
+              {head('Situação', 'status')}
+              {head('Pagamento', 'payment')}
+              {head('Total', 'total', true)}
+            </TableRow>
+          </TableHeader>
+          <TableBody className="[&_tr]:[content-visibility:auto] [&_tr]:[contain-intrinsic-size:auto_48px]">
+            {rows.map((o) => (
+              <TableRow key={o.id}>
+                <TableCell className="font-medium tabular-nums">#{o.code}</TableCell>
+                <TableCell>{o.customer_name}</TableCell>
+                <TableCell className="text-fg-2 tabular-nums">{shortDate(o.created_at)}, {hhmm(o.created_at)}</TableCell>
+                <TableCell><Status status={statusDot(o.status)} label={STATUS_LABEL[o.status]} /></TableCell>
+                <TableCell className="text-fg-2">{PAYMENT_LABEL[o.payment_method]}</TableCell>
+                <TableCell className="text-end tabular-nums">{brl(o.total_cents)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </div>
   );
 }
