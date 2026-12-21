@@ -1,38 +1,65 @@
-import type {CarbonIconType} from '@carbon/icons-react';
+import type {Icon as PhosphorIcon, IconProps as PhosphorProps} from '@phosphor-icons/react';
+import {forwardRef} from 'react';
 import {cn} from '@/lib/lime/utils';
 
 // The one place Lime imports icons from. Components import from here, never from the icon package, so
 // the set can be swapped in one file.
 //
-// IBM Carbon (@carbon/icons-react). One weight, so there is nothing to
-// pick: pass a size. 16 and 20 in UI, 24 and 32 for empty states. Carbon draws at 16, 20, 24 and 32;
-// 12 shows the 16 artwork scaled down.
-// To use another glyph, add its Carbon name to this list.
+// Zé Reboco: Phosphor Icons (@phosphor-icons/react), pedido do Gustavo. Os nomes exportados seguem os do
+// Carbon que o Lime usava, então os componentes não mudam. Regra: item selecionado usa o ícone preenchido
+// (<Icon filled />); o resto usa o traço normal.
+import {
+  Plus, ArrowDown, ArrowRight, ArrowUp, Paperclip, Check, CheckCircle, CaretDown, CaretRight, CaretUpDown, CaretUp,
+  X, Copy, XCircle, Image, Info, List, Play, Receipt, ArrowsClockwise, MagnifyingGlass, PaperPlaneRight, Minus,
+  Clock, UploadSimple, Wallet, PiggyBank, Warning, CaretLeft, ArrowLeft, Pause, DotsThree, Folder, Star, Trash,
+  Coffee, ShoppingBag, Bell, Lock, ArrowCounterClockwise, PencilSimple, CircleDashed, MapPin, SquaresFour, Truck,
+  Package, Storefront, Sun, Moon, CircleHalf, SpeakerHigh, SpeakerSlash, Phone, Money, SignOut, Cube, Printer, User,
+  Timer, PushPin, EyeSlash, Funnel, Receipt as ReceiptIcon, ArrowSquareOut, Camera, MapTrifold, ClipboardText
+} from '@phosphor-icons/react';
+
+function filledByDefault(Glyph: PhosphorIcon, name: string): PhosphorIcon {
+  const C = forwardRef<SVGSVGElement, PhosphorProps>((p, ref) => <Glyph ref={ref} weight="fill" {...p} />);
+  C.displayName = name;
+  return C as PhosphorIcon;
+}
+
 export {
-  Add, ArrowDown, ArrowRight, ArrowUp, Attachment, Checkmark, CheckmarkFilled, ChevronDown, ChevronRight,
-  ChevronSort, ChevronUp, Close, Copy, ErrorFilled, Image, Information, Menu, Play, Receipt, Renew, Search,
-  Send, Subtract, Time, Upload, Wallet, PiggyBank, Warning, WarningFilled, ChevronLeft, ArrowLeft, Pause,
-  OverflowMenuHorizontal, Folder, Star, Add as Plus, Delete, Cafe, ShoppingBag, Notification, Locked, Undo, Edit, CircleDash,
-  Location,
+  Plus as Add, ArrowDown, ArrowRight, ArrowUp, Paperclip as Attachment, Check as Checkmark, CaretDown as ChevronDown,
+  CaretRight as ChevronRight, CaretUpDown as ChevronSort, CaretUp as ChevronUp, X as Close, Copy, Image,
+  Info as Information, List as Menu, Play, Receipt, ArrowsClockwise as Renew, MagnifyingGlass as Search,
+  PaperPlaneRight as Send, Minus as Subtract, Clock as Time, UploadSimple as Upload, Wallet, PiggyBank, Warning,
+  CaretLeft as ChevronLeft, ArrowLeft, Pause, DotsThree as OverflowMenuHorizontal, Folder, Star, Plus, Trash as Delete,
+  Coffee as Cafe, ShoppingBag, Bell as Notification, Lock as Locked, ArrowCounterClockwise as Undo, PencilSimple as Edit,
+  CircleDashed as CircleDash, MapPin as Location,
   // Zé Reboco: ícones do portal da loja.
-  Dashboard, DeliveryTruck, Catalog, Store, Light, Asleep, Contrast, VolumeUp, VolumeMute, Phone, Money, Logout,
-  Box, Printer, User, StarFilled, Timer, Pin, ViewOff, Filter
-} from '@carbon/icons-react';
+  SquaresFour as Dashboard, Truck as DeliveryTruck, Package as Catalog, Storefront as Store, Sun as Light,
+  Moon as Asleep, CircleHalf as Contrast, SpeakerHigh as VolumeUp, SpeakerSlash as VolumeMute, Phone, Money,
+  SignOut as Logout, Cube as Box, Printer, User, Timer, PushPin as Pin, EyeSlash as ViewOff, Funnel as Filter,
+  ReceiptIcon as Orders, ArrowSquareOut as Launch, Camera, MapTrifold as Map, ClipboardText as Clipboard
+};
 
-export type LimeIcon = CarbonIconType;
+export const CheckmarkFilled = filledByDefault(CheckCircle, 'CheckmarkFilled');
+export const ErrorFilled = filledByDefault(XCircle, 'ErrorFilled');
+export const WarningFilled = filledByDefault(Warning, 'WarningFilled');
+export const StarFilled = filledByDefault(Star, 'StarFilled');
 
-type IconProps = Omit<React.ComponentProps<CarbonIconType>, 'size'> & {
-  /** The Carbon icon, imported from this file. */
+export type LimeIcon = PhosphorIcon;
+
+type IconProps = Omit<PhosphorProps, 'size' | 'weight'> & {
+  /** The icon, imported from this file. */
   icon: LimeIcon;
-  /** px. 12, 16, 20, 24 or 32. 12 shows the 16 artwork. */
-  size?: 12 | 16 | 20 | 24 | 32;
+  /** px. 12, 14, 16, 18, 20, 24 or 32. */
+  size?: 12 | 14 | 16 | 18 | 20 | 24 | 32;
+  /** Selected state: draws the filled glyph. */
+  filled?: boolean;
   /** Accessible name. Without one the icon is decorative and hidden from assistive tech. */
   label?: string;
 };
 
-export function Icon({icon: Glyph, size = 16, label, className, ...props}: IconProps) {
+export function Icon({icon: Glyph, size = 16, filled, label, className, ...props}: IconProps) {
   return <Glyph
     size={size}
+    {...(filled === undefined ? {} : {weight: filled ? 'fill' : 'regular'})}
     aria-hidden={label ? undefined : true}
     aria-label={label}
     role={label ? 'img' : undefined}

@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/lime/ui/skeleton';
 import { ErrorState } from '@/components/lime/ui/error-state';
 import { DeliveryTruck, Icon } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
-import { navigate, onLinkClick, useLocation } from './lib/router';
+import { navigate, onLinkClick, pageOf, useLocation } from './lib/router';
 import { NAV, Sidebar } from './Sidebar';
 import { boot, useActiveOrders, useSound } from './lib/store';
 
@@ -44,7 +44,7 @@ export function App() {
 function Shell({ ready }: { ready: boolean }) {
   const { path } = useLocation();
   return (
-    <div className="lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <Sidebar path={path} ready={ready} />
       <div className="flex min-h-dvh min-w-0 flex-col pb-20 lg:pb-0">
         {ready && <NewOrderStrip path={path} />}
@@ -58,10 +58,11 @@ function Shell({ ready }: { ready: boolean }) {
 }
 
 function Page({ path }: { path: string }) {
-  if (path === '/pedidos') return <Pedidos />;
-  if (path === '/catalogo') return <Catalogo />;
-  if (path === '/loja') return <Loja />;
-  return <Resumo />;
+  const page = pageOf(path);
+  if (page === 'resumo') return <Resumo />;
+  if (page === 'catalogo') return <Catalogo />;
+  if (page === 'loja') return <Loja />;
+  return <Pedidos />;
 }
 
 function PageSkeleton() {
@@ -84,7 +85,7 @@ function BottomNav({ path }: { path: string }) {
   return (
     <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
       {NAV.map((n) => {
-        const current = path === n.href;
+        const current = pageOf(path) === n.page;
         return (
           <a
             key={n.href}
@@ -93,9 +94,9 @@ function BottomNav({ path }: { path: string }) {
             aria-current={current ? 'page' : undefined}
             className={cn('relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', current ? 'text-fg' : 'text-fg-3')}
           >
-            <Icon icon={n.icon} size={20} className={current ? 'text-accent-line' : undefined} />
+            <Icon icon={n.icon} size={20} filled={current} className={current ? 'text-accent-line' : undefined} />
             {n.label}
-            {n.href === '/pedidos' && waiting > 0 && (
+            {n.page === 'pedidos' && waiting > 0 && (
               <span className="absolute top-1.5 left-1/2 ms-2 rounded-control bg-accent px-1.5 text-xs leading-snug text-on-accent tabular-nums">{waiting}</span>
             )}
           </a>
@@ -109,7 +110,7 @@ function BottomNav({ path }: { path: string }) {
 function NewOrderStrip({ path }: { path: string }) {
   const waiting = useWaiting();
   const sound = useSound();
-  if (path === '/pedidos' || !waiting) return null;
+  if (pageOf(path) === 'pedidos' || !waiting) return null;
   return (
     <div role="status" className="flex items-center gap-3 border-b border-line bg-accent-wash px-4 py-2 sm:px-6 lg:px-8">
       <Icon icon={DeliveryTruck} size={20} className="text-accent-line" />
@@ -117,7 +118,7 @@ function NewOrderStrip({ path }: { path: string }) {
         {waiting === 1 ? '1 pedido novo esperando você aceitar' : `${waiting} pedidos novos esperando você aceitar`}
         {sound === 'blocked' && <span className="font-normal text-fg-2"> · clique em qualquer lugar para ligar o som</span>}
       </p>
-      <Button variant="solid" size="sm" onClick={() => navigate('/pedidos')}>Ver pedidos</Button>
+      <Button variant="primary" size="sm" onClick={() => navigate('/')}>Ver pedidos</Button>
     </div>
   );
 }

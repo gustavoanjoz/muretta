@@ -28,3 +28,12 @@ export function onLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {
   e.preventDefault();
   navigate(href);
 }
+
+/** Tela de cada endereço. Pedidos é a primeira guia e abre em "/" (e em qualquer endereço desconhecido). */
+export type PageKey = 'pedidos' | 'resumo' | 'catalogo' | 'loja';
+export function pageOf(path: string): PageKey {
+  if (path === '/resumo') return 'resumo';
+  if (path === '/catalogo') return 'catalogo';
+  if (path === '/loja') return 'loja';
+  return 'pedidos';
+}

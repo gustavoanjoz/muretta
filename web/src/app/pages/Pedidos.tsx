@@ -14,9 +14,9 @@ import { Empty, EmptyDescription, EmptyTitle } from '@/components/lime/ui/empty'
 import { Skeleton } from '@/components/lime/ui/skeleton';
 import { Separator } from '@/components/lime/ui/separator';
 import { useToast } from '@/components/lime/ui/toast';
-import { Icon, Location, Phone, VolumeMute } from '@/components/lime/icon';
+import { Icon, Launch, Location, Map as MapIcon, Phone, VolumeMute } from '@/components/lime/icon';
 import { api, enableSound, setOrderStatus, useActiveOrders, useNow, useSound } from '../lib/store';
-import { brl, hhmm, minutesLeft, PAYMENT_LABEL, shortDate, since, STATUS_LABEL, SUBSTITUTION_LABEL, UNIT_LABEL } from '../lib/format';
+import { brl, hhmm, mapsUrl, minutesLeft, PAYMENT_LABEL, shortDate, since, STATUS_LABEL, SUBSTITUTION_LABEL, UNIT_LABEL } from '../lib/format';
 import { navigate, useLocation } from '../lib/router';
 import { ProductThumb } from '../ui';
 
@@ -48,7 +48,7 @@ export default function Pedidos() {
   const current = (openId && orders?.find((o) => o.id === openId)) || null;
   useEffect(() => { if (current) setShown(current); }, [current]);
 
-  const open = (id: string | null) => navigate(id ? `/pedidos?id=${id}` : '/pedidos', true);
+  const open = (id: string | null) => navigate(id ? `/?id=${id}` : '/', true);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-8">
@@ -152,7 +152,7 @@ const OrderCard = memo(function OrderCard({ order: o, onOpen }: { order: Order; 
         </span>
       </button>
       {next && (
-        <Button variant="solid" size="sm" className="self-start" pending={pending} onClick={advance}>{next.label}</Button>
+        <Button variant={o.status === 'placed' ? 'primary' : 'solid'} size="sm" className="self-start" pending={pending} onClick={advance}>{next.label}</Button>
       )}
     </Card>
   );
@@ -196,6 +196,15 @@ function OrderDetail({ order: o }: { order: Order }) {
               {a.reference && <><br />Referência: {a.reference}</>}
             </span>
           </p>
+          <a
+            href={mapsUrl([`${a.street}, ${a.number}`, a.district, a.city])}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-8 w-fit items-center gap-2 rounded-control border border-line px-3 text-sm font-medium hover:bg-surface-2"
+          >
+            <Icon icon={MapIcon} className="text-accent-line" />Ver no Google Maps<Icon icon={Launch} size={14} className="text-fg-3" />
+            <span className="sr-only"> (abre em outra aba)</span>
+          </a>
           <a href={`tel:${o.customer_phone.replace(/\D/g, '')}`} className="flex items-center gap-2 text-sm text-fg-2 underline-offset-4 hover:underline">
             <Icon icon={Phone} className="text-fg-3" />{o.customer_phone}
           </a>

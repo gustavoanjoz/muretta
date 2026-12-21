@@ -96,3 +96,9 @@ export const centsToMoney = (c: number | null | undefined) =>
   c == null ? '' : (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const maskInt = (v: string, max = 6) => digits(v).slice(0, max);
+
+/** Link do Google Maps para um endereço (abre o app do Maps no celular). */
+export function mapsUrl(parts: (string | null | undefined)[]): string {
+  const q = parts.filter(Boolean).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}

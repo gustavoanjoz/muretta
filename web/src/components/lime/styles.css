@@ -253,6 +253,10 @@
   --color-accent-line: var(--accent-line);
   --color-brand-mark: var(--brand-mark);
   --color-brand-name: var(--brand-name);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-fg: var(--nav-active-fg);
+  --color-nav-active-icon: var(--nav-active-icon);
+  --color-tab-line: var(--tab-line);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);

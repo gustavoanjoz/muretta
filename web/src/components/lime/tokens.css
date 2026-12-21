@@ -62,7 +62,11 @@
   --accent-active: #f5c01f; /* the mark pressed, 11.5:1 with --on-accent | primary button */
   --accent-wash: #fff4cc; /* a soft highlight, 17.6:1 with --fg | selected row, highlighted option, the current answer */
   --brand-mark: #6331b7; /* Zé Reboco: símbolo do tijolo | brand symbol */
-  --brand-name: #351657; /* Zé Reboco: nome no logotipo | wordmark */
+  --brand-name: #6331b7; /* Zé Reboco: nome no logotipo, mesmo roxo do símbolo | wordmark */
+  --nav-active: #6331b7; /* item selecionado do menu: fundo roxo… */
+  --nav-active-fg: #ffffff;
+  --nav-active-icon: #ffd65a; /* …com ícone amarelo */
+  --tab-line: #6331b7; /* barra das abas: roxo no claro */
   --accent-line: #6331b7; /* olive line step, 3.95:1 on --page and 3.62:1 on --surface | focus ring, outline, icon on white */
   --ring: var(--accent-line); /* the focus ring colour | every focus-visible state */
 
@@ -220,7 +224,11 @@
   --accent-wash: #2e2609; /* 12.6:1 with --fg */
   --brand-mark: #ffd65a; /* no escuro o símbolo fica amarelo */
   --brand-name: var(--fg);
-  --accent-line: #b794f6; /* the line step is the mark on dark */
+  --nav-active: #ffd65a; /* no escuro inverte: fundo amarelo, ícone roxo */
+  --nav-active-fg: #351657;
+  --nav-active-icon: #6331b7;
+  --tab-line: #ffd65a; /* barra das abas: amarelo no escuro */
+  --accent-line: #ffd65a; /* Zé Reboco: detalhes amarelos no escuro (antes lilás #b794f6) */ /* the line step is the mark on dark */
   /* A switch's white knob on the lime needs a little more lift on a dark page. */
   --shadow-thumb: 0 2px 5px rgb(0 0 0 / 0.22), 0 1px 1px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.2);
 

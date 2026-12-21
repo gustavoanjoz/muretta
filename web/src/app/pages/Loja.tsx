@@ -7,9 +7,9 @@ import { Field, FieldDescription, FieldLabel } from '@/components/lime/ui/field'
 import { Switch } from '@/components/lime/ui/switch';
 import { Dropzone } from '@/components/lime/ui/dropzone';
 import { useToast } from '@/components/lime/ui/toast';
-import { Icon, StarFilled } from '@/components/lime/icon';
+import { Icon, Launch, Map as MapIcon, StarFilled } from '@/components/lime/icon';
 import { saveStore, useStoreInfo } from '../lib/store';
-import { centsToMoney, int, maskCep, maskCnpj, maskInt, maskMoney, maskPhone, maskTime, moneyToCents } from '../lib/format';
+import { centsToMoney, int, mapsUrl, maskCep, maskCnpj, maskInt, maskMoney, maskPhone, maskTime, moneyToCents } from '../lib/format';
 
 const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -122,6 +122,15 @@ export default function Loja() {
             <Field><FieldLabel>Cidade</FieldLabel><Input value={f.city} onChange={(e) => set('city', e.target.value)} /></Field>
             <Field><FieldLabel>UF</FieldLabel><Input value={f.state} onChange={(e) => set('state', e.target.value.replace(/[^a-z]/gi, '').slice(0, 2).toUpperCase())} /></Field>
           </div>
+          <a
+            href={mapsUrl([`${f.street}, ${f.number}`, f.district, f.city, f.state, f.cep])}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-8 w-fit items-center gap-2 rounded-control border border-line px-3 text-sm font-medium hover:bg-surface-2"
+          >
+            <Icon icon={MapIcon} className="text-accent-line" />Conferir endereço no Google Maps<Icon icon={Launch} size={14} className="text-fg-3" />
+            <span className="sr-only"> (abre em outra aba)</span>
+          </a>
         </section>
 
         <section className="flex flex-col gap-4" aria-labelledby="entrega">

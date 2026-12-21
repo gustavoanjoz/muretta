@@ -1,6 +1,7 @@
-// Barra lateral do portal, nas referências do Gustavo (Quire e Roster): painel claro solto da borda,
-// marca grande no topo, navegação com contagens à direita, um bloco do momento (pedidos de hoje por
-// etapa), as próximas entregas, os controles da loja num cartão e a conta no rodapé.
+// Barra lateral do portal, nas referências do Gustavo (Quire e Roster): coluna fixa colada na borda (não
+// flutuante), marca no topo, navegação compacta com contagens à direita, pedidos de hoje por etapa, próximas
+// entregas, controles da loja e a conta no rodapé. Item selecionado: fundo roxo com ícone amarelo preenchido
+// (no escuro, o contrário).
 import { BrandLogo } from './Brand';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Avatar } from '@/components/lime/ui/avatar';
@@ -9,24 +10,24 @@ import { Switch } from '@/components/lime/ui/switch';
 import { Skeleton } from '@/components/lime/ui/skeleton';
 import { useToast } from '@/components/lime/ui/toast';
 import {
-  Catalog, ChevronSort, Dashboard, DeliveryTruck, Icon, Search, Store as StoreIcon, VolumeMute, VolumeUp, type LimeIcon,
+  Catalog, ChevronSort, Dashboard, Icon, Orders, Search, Store as StoreIcon, VolumeMute, VolumeUp, type LimeIcon,
 } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
 import type { OrderStatus } from '@/lib/api/types';
-import { navigate, onLinkClick } from './lib/router';
+import { navigate, onLinkClick, pageOf, type PageKey } from './lib/router';
 import { api, disableSound, enableSound, saveStore, useActiveOrders, useSound, useStoreInfo } from './lib/store';
 import { hhmm, int } from './lib/format';
 
-export const NAV: { href: string; label: string; icon: LimeIcon }[] = [
-  { href: '/', label: 'Resumo', icon: Dashboard },
-  { href: '/pedidos', label: 'Pedidos', icon: DeliveryTruck },
-  { href: '/catalogo', label: 'Catálogo', icon: Catalog },
-  { href: '/loja', label: 'Loja', icon: StoreIcon },
+export const NAV: { href: string; page: PageKey; label: string; icon: LimeIcon }[] = [
+  { href: '/', page: 'pedidos', label: 'Pedidos', icon: Orders },
+  { href: '/resumo', page: 'resumo', label: 'Resumo', icon: Dashboard },
+  { href: '/catalogo', page: 'catalogo', label: 'Catálogo', icon: Catalog },
+  { href: '/loja', page: 'loja', label: 'Loja', icon: StoreIcon },
 ];
 
 export const PRELOAD: Record<string, () => Promise<unknown>> = {
-  '/': () => import('./pages/Resumo'),
-  '/pedidos': () => import('./pages/Pedidos'),
+  '/': () => import('./pages/Pedidos'),
+  '/resumo': () => import('./pages/Resumo'),
   '/catalogo': () => import('./pages/Catalogo'),
   '/loja': () => import('./pages/Loja'),
 };
@@ -57,31 +58,29 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
   const totalToday = stageCounts.reduce((a, b) => a + b, 0) + (delivered ?? 0);
   const next = (orders ?? []).filter((o) => o.status !== 'placed').slice().sort((a, b) => (a.promised_at < b.promised_at ? -1 : 1)).slice(0, 3);
 
+  const page = pageOf(path);
   return (
-    <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-3 lg:pe-0">
-      <div className="flex h-full flex-col gap-6 overflow-y-auto overscroll-contain rounded-sheet border border-line bg-surface px-4 pt-5 pb-4">
-        <div className="flex items-center gap-1.5 ps-1">
-          <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 rounded-sm" aria-label="Zé Reboco, início do portal">
-            <BrandLogo />
-          </a>
-          <Button variant="ghost" size="icon-sm" aria-label="Buscar no catálogo" onClick={() => navigate('/catalogo?busca=1')}>
-            <Icon icon={Search} size={16} />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-label={sound === 'on' ? 'Desligar som dos pedidos' : 'Ligar som dos pedidos'}
-            aria-pressed={sound === 'on'}
-            onClick={() => (sound === 'on' ? disableSound() : enableSound())}
-          >
-            <Icon icon={sound === 'on' ? VolumeUp : VolumeMute} size={16} />
-          </Button>
-        </div>
+    <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-e lg:border-line lg:bg-surface">
+      <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line ps-4 pe-2">
+        <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 rounded-sm" aria-label="Zé Reboco, início do portal">
+          <BrandLogo />
+        </a>
+        <IconButton label="Buscar no catálogo" onClick={() => navigate('/catalogo?busca=1')}>
+          <Icon icon={Search} size={16} />
+        </IconButton>
+        <IconButton
+          label={sound === 'on' ? 'Desligar som dos pedidos' : 'Ligar som dos pedidos'}
+          pressed={sound === 'on'}
+          onClick={() => (sound === 'on' ? disableSound() : enableSound())}
+        >
+          <Icon icon={sound === 'on' ? VolumeUp : VolumeMute} size={16} />
+        </IconButton>
+      </div>
 
-        <nav aria-label="Principal" className="flex flex-col gap-0.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-2.5 py-3">
+        <nav aria-label="Principal" className="flex flex-col gap-px">
           {NAV.map((n) => {
-            const current = path === n.href;
-            const count = n.href === '/pedidos' ? waiting : n.href === '/catalogo' ? catalog : null;
+            const current = page === n.page;
             return (
               <a
                 key={n.href}
@@ -90,29 +89,35 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
                 onPointerEnter={() => PRELOAD[n.href]?.()}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium',
-                  current ? 'bg-surface-3 text-fg' : 'text-fg-2 hover:bg-surface-2 hover:text-fg',
+                  'flex h-8 items-center gap-2.5 rounded-control px-2.5 text-[13px] font-medium',
+                  current ? 'bg-nav-active text-nav-active-fg' : 'text-fg-2 hover:bg-surface-2 hover:text-fg',
                 )}
               >
-                <Icon icon={n.icon} size={20} className={current ? 'text-fg' : 'text-fg-3'} />
+                <Icon icon={n.icon} size={18} filled={current} className={current ? 'text-nav-active-icon' : 'text-fg-3'} />
                 <span className="flex-1">{n.label}</span>
-                {n.href === '/pedidos' && ready && waiting > 0 ? (
-                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-ink px-1.5 text-xs font-semibold text-fg-inverse tabular-nums">
+                {n.page === 'pedidos' && ready && waiting > 0 ? (
+                  <span className={cn(
+                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                    current ? 'bg-nav-active-icon text-nav-active' : 'bg-accent text-on-accent',
+                  )}>
                     {waiting}<span className="sr-only"> pedidos novos</span>
                   </span>
-                ) : count != null && n.href === '/catalogo' ? (
-                  <span className="text-sm font-normal text-fg-3 tabular-nums">{int(count)}</span>
+                ) : n.page === 'catalogo' && catalog != null ? (
+                  <span className={cn('text-xs font-normal tabular-nums', current ? 'opacity-80' : 'text-fg-3')}>{int(catalog)}</span>
                 ) : null}
               </a>
             );
           })}
         </nav>
 
-        <section aria-labelledby="sb-hoje" className="flex flex-col gap-3 border-t border-line pt-5">
-          <h2 id="sb-hoje" className="px-2 text-sm font-semibold">Pedidos de hoje</h2>
-          {!orders || delivered == null ? <Skeleton shape="block" className="h-28" /> : (
+        <section aria-labelledby="sb-hoje" className="flex flex-col gap-2">
+          <h2 id="sb-hoje" className="flex items-baseline justify-between px-2.5 text-xs font-medium text-fg-3">
+            Pedidos de hoje
+            {orders && delivered != null && <span className="tabular-nums">{totalToday}</span>}
+          </h2>
+          {!orders || delivered == null ? <Skeleton shape="block" className="mx-2.5 h-24" /> : (
             <>
-              <div className="mx-2 flex h-2 gap-0.5" aria-hidden="true">
+              <div className="mx-2.5 flex h-1.5 gap-0.5" aria-hidden="true">
                 {totalToday === 0 ? <span className="flex-1 rounded-full bg-surface-3" /> : (
                   <>
                     {STAGES.map((s, i) => stageCounts[i] > 0 && (
@@ -122,20 +127,20 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
                   </>
                 )}
               </div>
-              <ul className="flex flex-col">
+              <ul className="flex flex-col gap-px">
                 {STAGES.map((s, i) => (
                   <li key={s.id}>
-                    <a href="/pedidos" onClick={onLinkClick} className="flex h-9 items-center gap-3 rounded-md px-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg">
-                      <span aria-hidden="true" className={cn('size-2 rounded-full', s.dot)} />
+                    <a href="/" onClick={onLinkClick} className="flex h-7 items-center gap-2.5 rounded-control px-2.5 text-[13px] text-fg-2 hover:bg-surface-2 hover:text-fg">
+                      <span aria-hidden="true" className={cn('size-1.5 rounded-full', s.dot)} />
                       <span className="flex-1">{s.label}</span>
-                      <span className="tabular-nums">{stageCounts[i]}</span>
+                      <span className="text-xs tabular-nums">{stageCounts[i]}</span>
                     </a>
                   </li>
                 ))}
-                <li className="flex h-9 items-center gap-3 px-2 text-sm text-fg-2">
-                  <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+                <li className="flex h-7 items-center gap-2.5 px-2.5 text-[13px] text-fg-2">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
                   <span className="flex-1">Entregues</span>
-                  <span className="tabular-nums">{delivered}</span>
+                  <span className="text-xs tabular-nums">{delivered}</span>
                 </li>
               </ul>
             </>
@@ -143,31 +148,46 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
         </section>
 
         {next.length > 0 && (
-          <section aria-labelledby="sb-prox" className="flex flex-col gap-2">
-            <h2 id="sb-prox" className="px-2 text-sm font-semibold">Próximas entregas</h2>
-            <ul className="flex flex-col">
+          <section aria-labelledby="sb-prox" className="flex flex-col gap-1">
+            <h2 id="sb-prox" className="px-2.5 pb-1 text-xs font-medium text-fg-3">Próximas entregas</h2>
+            <ul className="flex flex-col gap-px">
               {next.map((o) => (
                 <li key={o.id}>
-                  <a href={`/pedidos?id=${o.id}`} onClick={onLinkClick} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2">
-                    <Avatar size="sm" name={o.customer_name} />
+                  <a href={`/?id=${o.id}`} onClick={onLinkClick} className="flex items-center gap-2.5 rounded-control px-2.5 py-1.5 hover:bg-surface-2">
+                    <Avatar size="xs" name={o.customer_name} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{o.customer_name}</span>
-                      <span className="block truncate text-xs text-fg-3">#{o.code} · {o.address.district}</span>
+                      <span className="block truncate text-[13px] font-medium leading-tight">{o.customer_name}</span>
+                      <span className="block truncate text-xs leading-tight text-fg-3">#{o.code} · {o.address.district}</span>
                     </span>
-                    <time dateTime={o.promised_at} className="text-sm text-fg-2 tabular-nums">{hhmm(o.promised_at)}</time>
+                    <time dateTime={o.promised_at} className="text-xs text-fg-2 tabular-nums">{hhmm(o.promised_at)}</time>
                   </a>
                 </li>
               ))}
             </ul>
           </section>
         )}
+      </div>
 
-        <div className="mt-auto flex flex-col gap-3">
-          <StoreCard />
-          <AccountRow />
-        </div>
+      <div className="flex shrink-0 flex-col gap-1 border-t border-line p-2.5">
+        <StoreCard />
+        <AccountRow />
       </div>
     </aside>
+  );
+}
+
+/** Botão de ícone compacto (28px) para o topo da barra. */
+function IconButton({ label, pressed, onClick, children }: { label: string; pressed?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className="inline-flex size-7 items-center justify-center rounded-control text-fg-2 hover:bg-surface-2 hover:text-fg aria-pressed:text-accent-line"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -175,7 +195,7 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
 function StoreCard() {
   const store = useStoreInfo();
   const toast = useToast();
-  if (!store) return <Skeleton shape="block" className="h-16" />;
+  if (!store) return <Skeleton shape="block" className="h-10" />;
   const toggle = async (open: boolean) => {
     await saveStore({ is_open: open });
     toast.show(open
@@ -183,10 +203,11 @@ function StoreCard() {
       : { title: 'Loja fechada. Ela some do app até você abrir.', action: { label: 'Desfazer', onClick: () => saveStore({ is_open: true }) } });
   };
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-panel border border-line bg-page px-4 py-3">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 hover:bg-surface-2">
+      <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', store.is_open ? 'bg-success' : 'bg-fg-3')} />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{store.is_open ? 'Loja aberta' : 'Loja fechada'}</span>
-        <span className="block text-xs text-fg-3">{store.is_open ? `Separação em ${store.prep_minutes} min` : 'Não aparece no app'}</span>
+        <span className="block text-[13px] leading-tight font-medium">{store.is_open ? 'Loja aberta' : 'Loja fechada'}</span>
+        <span className="block text-xs leading-tight text-fg-3">{store.is_open ? `Separação em ${store.prep_minutes} min` : 'Não aparece no app'}</span>
       </span>
       <Switch checked={store.is_open} onCheckedChange={toggle} />
     </label>
@@ -211,12 +232,12 @@ function AccountRow() {
     <button
       type="button"
       onClick={() => { setWanted(true); setOpenNow(true); }}
-      className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-start hover:bg-surface-2"
+      className="flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-start hover:bg-surface-2"
     >
-      <Avatar size="md" src={store.logo_url ?? undefined} name={store.name} />
+      <Avatar size="sm" src={store.logo_url ?? undefined} name={store.name} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{store.name}</span>
-        <span className="block truncate text-xs text-fg-3">Marina Kodama · dona</span>
+        <span className="block truncate text-[13px] leading-tight font-medium">{store.name}</span>
+        <span className="block truncate text-xs leading-tight text-fg-3">Marina Kodama · dona</span>
       </span>
       <Icon icon={ChevronSort} size={16} className="text-fg-3" />
     </button>

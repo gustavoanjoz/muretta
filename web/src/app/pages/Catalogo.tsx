@@ -14,7 +14,7 @@ import { Empty, EmptyActions, EmptyDescription, EmptyTitle } from '@/components/
 import { Skeleton } from '@/components/lime/ui/skeleton';
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/lime/ui/sheet';
 import { useToast } from '@/components/lime/ui/toast';
-import { Icon, Search } from '@/components/lime/icon';
+import { Camera, Delete, Icon, Search } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
 import { api } from '../lib/store';
 import { brl, centsToMoney, int, maskInt, maskMoney, moneyToCents, UNIT_LABEL } from '../lib/format';
@@ -366,6 +366,8 @@ function EditProduct({ p, cats, onSave }: { p: Product; cats: Category[]; onSave
   const [price, setPrice] = useState(centsToMoney(p.price_cents));
   const [stock, setStock] = useState(String(p.stock_qty));
   const [active, setActive] = useState(p.is_active);
+  const [image, setImage] = useState<string | null>(p.image_url);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const catName = cats.find((c) => c.id === p.category_id)?.name;
 
@@ -373,7 +375,7 @@ function EditProduct({ p, cats, onSave }: { p: Product; cats: Category[]; onSave
     e.preventDefault();
     setPending(true);
     try {
-      await onSave({ name: name.trim() || p.name, price_cents: moneyToCents(price) || p.price_cents, stock_qty: Number(stock || '0'), is_active: active });
+      await onSave({ name: name.trim() || p.name, price_cents: moneyToCents(price) || p.price_cents, stock_qty: Number(stock || '0'), is_active: active, image_url: image });
     } finally {
       setPending(false);
     }
@@ -386,9 +388,20 @@ function EditProduct({ p, cats, onSave }: { p: Product; cats: Category[]; onSave
         <SheetDescription>{catName} · Cód. {p.sku}</SheetDescription>
       </SheetHeader>
       <SheetBody className="flex flex-col gap-5">
-        <div className="flex justify-center rounded-panel border border-line bg-page p-4">
-          <ProductThumb src={p.image_url} size={96} className="border-0" />
-        </div>
+        <ProductPhoto
+          src={image}
+          error={imageError}
+          onPick={(file) => {
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+              setImageError('Use uma foto JPG, PNG ou WebP de até 5 MB.');
+              return;
+            }
+            setImageError(null);
+            // Prévia local na hora; com a API real, o arquivo sobe ao salvar.
+            setImage(URL.createObjectURL(file));
+          }}
+          onRemove={() => setImage(null)}
+        />
         <Field>
           <FieldLabel>Nome no app</FieldLabel>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
@@ -416,5 +429,43 @@ function EditProduct({ p, cats, onSave }: { p: Product; cats: Category[]; onSave
         <Button type="submit" size="lg" className="flex-1" pending={pending}>Salvar produto</Button>
       </SheetFooter>
     </form>
+  );
+}
+
+/** Foto do produto no editor: prévia grande, trocar (clique ou arrastar) e remover. */
+function ProductPhoto({ src, error, onPick, onRemove }: { src: string | null; error: string | null; onPick: (f: File) => void; onRemove: () => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) onPick(f); }}
+        className={cn('flex items-center gap-4 rounded-panel border bg-page p-3', over ? 'border-accent-line bg-accent-wash' : 'border-line')}
+      >
+        <ProductThumb src={src} size={96} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <p className="text-sm font-medium">Foto do produto</p>
+          <p className="text-xs text-fg-3">JPG, PNG ou WebP, até 5 MB. Fundo branco fica melhor. Arraste a foto aqui ou escolha.</p>
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-raised px-3 text-sm font-medium hover:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-accent-line">
+              <Icon icon={Camera} />{src ? 'Trocar foto' : 'Escolher foto'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }}
+              />
+            </label>
+            {src && (
+              <button type="button" onClick={onRemove} className="inline-flex h-8 items-center gap-2 rounded-control px-3 text-sm font-medium text-fg-2 hover:bg-surface-2 hover:text-danger-text">
+                <Icon icon={Delete} />Remover
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      {error && <p className="text-sm text-danger-text">{error}</p>}
+    </div>
   );
 }

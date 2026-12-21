@@ -47,7 +47,7 @@ function SegmentedItem({className, children, ...props}: RadioPrimitive.Root.Prop
       className={mergeClass([
         'inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 font-medium whitespace-nowrap text-fg-2 select-none',
         'transition-[background-color,color,box-shadow] duration-(--dur-fast) ease-out',
-        'hover:not-data-disabled:not-data-checked:text-fg data-checked:bg-raised data-checked:text-fg data-checked:shadow-card',
+        'hover:not-data-disabled:not-data-checked:text-fg data-checked:bg-nav-active data-checked:text-nav-active-fg data-checked:shadow-card',
         'data-disabled:cursor-not-allowed data-disabled:text-fg-disabled',
         size === 'sm' ? 'text-xs' : 'text-sm',
       ], className)}

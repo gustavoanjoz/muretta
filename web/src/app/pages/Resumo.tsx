@@ -73,7 +73,7 @@ export default function Resumo() {
                     title={`#${o.code} · ${o.customer_name}`}
                     description={`${STATUS_LABEL[o.status]} · ${since(o.created_at, now)}`}
                     trailing={<span className="text-sm tabular-nums text-fg">{brl(o.total_cents)}</span>}
-                    onClick={() => navigate(`/pedidos?id=${o.id}`)}
+                    onClick={() => navigate(`/?id=${o.id}`)}
                     chevron
                   />
                 ))}
