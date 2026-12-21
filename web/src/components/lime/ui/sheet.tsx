@@ -128,7 +128,7 @@ function SheetHeader({className, showClose = true, children, ...props}: SheetHea
 }
 
 function SheetTitle({className, ...props}: DrawerPrimitive.Title.Props) {
-  return <DrawerPrimitive.Title data-slot="sheet-title" className={mergeClass('title-overlay', className)} {...props}/>;
+  return <DrawerPrimitive.Title data-slot="sheet-title" className={mergeClass('title-overlay font-brand font-bold', className)} {...props}/>;
 }
 
 function SheetDescription({className, ...props}: DrawerPrimitive.Description.Props) {

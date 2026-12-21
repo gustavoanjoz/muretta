@@ -165,7 +165,7 @@ export default function Catalogo() {
   return (
     <main className="mx-auto flex h-0 min-h-[36rem] w-full max-w-7xl flex-1 flex-col gap-4 px-4 pt-6 pb-4 sm:px-6 lg:px-8 lg:pt-8 lg:pb-6">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">Catálogo</h1>
+        <h1 className="font-brand text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">Catálogo</h1>
         <p className="text-sm text-fg-2 tabular-nums">{rows ? `${int(total)} ${total === 1 ? 'produto' : 'produtos'}${filtered ? ' encontrados' : ''}` : ' '}</p>
       </header>
 

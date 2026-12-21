@@ -83,7 +83,7 @@ export default function Loja() {
         <header className="flex items-center gap-4">
           <Avatar size="lg" src={f.logo ?? undefined} name={f.name || store.name} />
           <div className="min-w-0">
-            <h1 className="truncate text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{store.name}</h1>
+            <h1 className="truncate font-brand text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">{store.name}</h1>
             <p className="flex items-center gap-1 text-sm text-fg-2">
               {store.rating != null && <><Icon icon={StarFilled} className="text-accent-line" /><span className="tabular-nums">{store.rating.toLocaleString('pt-BR')}</span> · {int(store.reviews)} avaliações · </>}
               {store.is_open ? 'aberta agora' : 'fechada'}
@@ -92,7 +92,7 @@ export default function Loja() {
         </header>
 
         <section className="flex flex-col gap-4" aria-labelledby="foto">
-          <h2 id="foto" className="text-lg font-semibold">Foto da loja</h2>
+          <h2 id="foto" className="font-brand text-lg font-bold">Foto da loja</h2>
           <p className="text-sm text-fg-2">Aparece na busca, no carrinho e no pedido. Toda loja precisa de foto para ir ao ar.</p>
           <Dropzone
             accept="image/jpeg,image/png,image/webp"
@@ -106,7 +106,7 @@ export default function Loja() {
         </section>
 
         <section className="flex flex-col gap-4" aria-labelledby="dados">
-          <h2 id="dados" className="text-lg font-semibold">Dados da loja</h2>
+          <h2 id="dados" className="font-brand text-lg font-bold">Dados da loja</h2>
           <Field><FieldLabel>Nome no app</FieldLabel><Input value={f.name} onChange={(e) => set('name', e.target.value)} maxLength={60} required /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field><FieldLabel>Telefone</FieldLabel><Input type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', maskPhone(e.target.value))} placeholder="(11) 4002-8922" /></Field>
@@ -134,7 +134,7 @@ export default function Loja() {
         </section>
 
         <section className="flex flex-col gap-4" aria-labelledby="entrega">
-          <h2 id="entrega" className="text-lg font-semibold">Entrega</h2>
+          <h2 id="entrega" className="font-brand text-lg font-bold">Entrega</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel>Raio de entrega (km)</FieldLabel>
@@ -153,7 +153,7 @@ export default function Loja() {
         </section>
 
         <section className="flex flex-col gap-3" aria-labelledby="horarios">
-          <h2 id="horarios" className="text-lg font-semibold">Horários</h2>
+          <h2 id="horarios" className="font-brand text-lg font-bold">Horários</h2>
           <ul className="flex flex-col divide-y divide-line rounded-panel bg-surface">
             {f.hours.map((h, d) => (
               <li key={d} className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2">

@@ -53,7 +53,7 @@ export default function Pedidos() {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">Pedidos</h1>
+        <h1 className="font-brand text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">Pedidos</h1>
         {sound !== 'on' && (
           <Button variant="outline" size="sm" onClick={() => enableSound()} icon={<Icon icon={VolumeMute} />}>Ligar som dos pedidos</Button>
         )}
@@ -71,7 +71,7 @@ export default function Pedidos() {
                 const list = orders.filter((o) => c.statuses.includes(o.status));
                 return (
                   <section key={c.id} className="flex flex-col gap-3" aria-labelledby={`col-${c.id}`}>
-                    <h2 id={`col-${c.id}`} className="flex items-center gap-2 text-lg font-semibold">
+                    <h2 id={`col-${c.id}`} className="flex items-center gap-2 font-brand text-lg font-bold">
                       {c.title}
                       <span className="text-sm font-normal tabular-nums text-fg-3">{list.length}</span>
                     </h2>

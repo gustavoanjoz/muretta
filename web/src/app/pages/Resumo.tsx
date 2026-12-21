@@ -47,7 +47,7 @@ export default function Resumo() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{greeting(now)}, {store?.name ?? 'equipe'}</h1>
+        <h1 className="font-brand text-2xl leading-tight font-bold tracking-tight sm:text-[1.75rem]">{greeting(now)}, {store?.name ?? 'equipe'}</h1>
         <p className="text-sm text-fg-2">
           {orders.length === 0
             ? 'Nenhum pedido em andamento agora.'
@@ -58,7 +58,7 @@ export default function Resumo() {
       <div className="grid gap-8 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-8">
           <section className="flex flex-col gap-3" aria-labelledby="agora">
-            <h2 id="agora" className="text-lg font-semibold">Agora</h2>
+            <h2 id="agora" className="font-brand text-lg font-bold">Agora</h2>
             {orders.length === 0 ? (
               <Empty className="rounded-panel bg-surface">
                 <EmptyTitle>Tudo em dia</EmptyTitle>
@@ -86,7 +86,7 @@ export default function Resumo() {
 
           <section className="flex flex-col gap-4" aria-labelledby="vendas">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="vendas" className="text-lg font-semibold">Vendas</h2>
+              <h2 id="vendas" className="font-brand text-lg font-bold">Vendas</h2>
               <Segmented value={days} onValueChange={(v) => setDays(v as keyof typeof PERIODS)} size="sm" aria-label="Período">
                 <SegmentedItem value="1">Hoje</SegmentedItem>
                 <SegmentedItem value="7">7 dias</SegmentedItem>
@@ -127,7 +127,7 @@ export default function Resumo() {
 
         <div className="flex flex-col gap-8">
           <section className="flex flex-col gap-3" aria-labelledby="atencao">
-            <h2 id="atencao" className="text-lg font-semibold">Catálogo pede atenção</h2>
+            <h2 id="atencao" className="font-brand text-lg font-bold">Catálogo pede atenção</h2>
             {!stock ? <Skeleton shape="block" className="h-36" /> : (
               <List variant="grouped">
                 <ListItem leading={<ListIcon icon={Warning} tone="danger" />} title="Sem estoque" description="Não aparecem para o cliente" trailing={<span className="text-sm tabular-nums">{int(stock.none)}</span>} onClick={() => navigate('/catalogo?status=no_stock')} chevron />
@@ -138,7 +138,7 @@ export default function Resumo() {
           </section>
 
           <section className="flex flex-col gap-3" aria-labelledby="top">
-            <h2 id="top" className="text-lg font-semibold">Mais vendidos</h2>
+            <h2 id="top" className="font-brand text-lg font-bold">Mais vendidos</h2>
             {!m ? <Skeleton shape="block" className="h-56" /> : m.top_products.length === 0 ? (
               <p className="text-sm text-fg-2">Ainda sem vendas neste período.</p>
             ) : (

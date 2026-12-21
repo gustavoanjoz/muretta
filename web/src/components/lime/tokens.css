@@ -89,7 +89,7 @@
   --shadow-menu: 0 8px 24px -6px rgb(var(--shadow-ink) / 0.16), 0 2px 6px rgb(var(--shadow-ink) / 0.06); /* a menu, popover or select popup | popover, dropdown-menu, select, combobox */
   --shadow-overlay: 0 24px 48px -12px rgb(var(--shadow-ink) / 0.24), 0 4px 12px rgb(var(--shadow-ink) / 0.08); /* a dialog or sheet | dialog, alert-dialog, sheet */
   --thumb: #ffffff; /* the knob of a switch, white | switch */
-  --switch-on: var(--accent); /* a switch's track when on | switch */
+  --switch-on: #6331b7; /* Zé Reboco: trilho roxo nos dois temas (o amarelo sumia no claro) | switch */
   --switch-on-thumb: var(--thumb); /* a switch's knob when on: white on the lime | switch */
   --shadow-thumb: 0 2px 5px rgb(var(--shadow-ink) / 0.1), 0 1px 1px rgb(var(--shadow-ink) / 0.07), 0 0 0 0.5px rgb(var(--shadow-ink) / 0.1); /* the knob's lift, like a phone's switch: a soft drop, a contact shadow and a hairline edge | switch */
 
