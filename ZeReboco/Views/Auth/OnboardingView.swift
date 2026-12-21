@@ -32,8 +32,10 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 progressBars
                 HStack {
-                    Text("Zé Reboco")
+                    // Logo: Bricolage ExtraBold inclinada 8° (a fonte não tem itálico).
+                    Text("Muretta")
                         .font(.brand(.headline, .extraBold))
+                        .transformEffect(CGAffineTransform(a: 1, b: 0, c: -0.1405, d: 1, tx: 0, ty: 0))
                     Spacer()
                     Button("Agora não") { dismiss() }
                         .font(.inter(.subheadline, .semibold))

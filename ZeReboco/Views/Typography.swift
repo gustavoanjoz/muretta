@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import CoreText
 
-/// Tipografia do Zé Reboco (veja docs/DESIGN.md).
+/// Tipografia da Muretta (veja docs/DESIGN.md).
 ///
 /// - `Font.brand`: Bricolage Grotesque, para a marca e destaques (títulos, nome do produto, seções).
 /// - `Font.inter`: Inter, para o texto normal (nome do item no card, preços, listas, formulários).

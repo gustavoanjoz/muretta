@@ -10,7 +10,7 @@ enum LocationService {
 
         var errorDescription: String? {
             switch self {
-            case .denied: "Sem permissão de localização. Libere em Ajustes > Zé Reboco > Localização."
+            case .denied: "Sem permissão de localização. Libere em Ajustes > Muretta > Localização."
             case .unavailable: "Não conseguimos achar sua localização agora. Tente de novo ou digite o CEP."
             case .notFound: "Não achamos um endereço para essa localização. Digite o CEP."
             }

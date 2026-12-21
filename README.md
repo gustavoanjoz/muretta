@@ -1,4 +1,4 @@
-# Zé Reboco
+# Muretta (antigo Zé Reboco)
 
 App de delivery rápido de materiais de construção (itens pequenos), começando pelo iOS nativo em SwiftUI.
 

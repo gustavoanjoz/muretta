@@ -111,7 +111,7 @@ struct ProductDetailView: View {
     }
 
     private var shareText: String {
-        "\(product.name) por \(product.formattedPrice) na \(store.name), no Zé Reboco."
+        "\(product.name) por \(product.formattedPrice) na \(store.name), na Muretta."
     }
 
     // MARK: Foto

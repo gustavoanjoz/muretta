@@ -1,4 +1,4 @@
-# Design do Zé Reboco
+# Design da Muretta
 
 Referência: skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), adaptada ao iOS.
 Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as diretrizes da Apple.

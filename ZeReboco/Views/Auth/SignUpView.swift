@@ -60,7 +60,7 @@ struct SignUpView: View {
                 .disabled(isWorking || !canContinue)
 
                 if step == .finish {
-                    Text("Ao criar a conta, você concorda com os termos de uso e a política de privacidade do Zé Reboco.")
+                    Text("Ao criar a conta, você concorda com os termos de uso e a política de privacidade da Muretta.")
                         .font(.inter(.footnote))
                         .foregroundStyle(.secondary)
                 }

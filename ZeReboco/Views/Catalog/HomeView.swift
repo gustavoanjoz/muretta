@@ -98,7 +98,7 @@ struct HomeView: View {
                 .scaledToFit()
                 .frame(width: 56, height: 32)
                 .foregroundStyle(Color.brandYellow)
-                .accessibilityLabel("Zé Reboco")
+                .accessibilityLabel("Muretta")
                 .accessibilityAddTraits(.isHeader)
 
             Button {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tokens de design do Zé Reboco. Veja docs/DESIGN.md.
+/// Tokens de design da Muretta. Veja docs/DESIGN.md.
 ///
 /// Cores (geradas pelo Xcode a partir do Assets.xcassets):
 /// - `Color.brand` (#6331B7): áreas cheias com texto branco (7,9:1) ou amarelo (5,7:1).
