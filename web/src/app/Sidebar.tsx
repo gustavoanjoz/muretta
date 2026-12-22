@@ -62,7 +62,7 @@ export function Sidebar({ path, ready }: { path: string; ready: boolean }) {
   return (
     <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-e lg:border-line lg:bg-surface">
       <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line ps-4 pe-2">
-        <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 rounded-sm" aria-label="Zé Reboco, início do portal">
+        <a href="/" onClick={onLinkClick} className="flex min-w-0 flex-1 rounded-sm" aria-label="Muretta, início do portal">
           <BrandLogo />
         </a>
         <IconButton label="Buscar no catálogo" onClick={() => navigate('/catalogo?busca=1')}>

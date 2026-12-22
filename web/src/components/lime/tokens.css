@@ -23,7 +23,7 @@
 
    Font: Hanken Grotesk, SIL OFL, from Google Fonts. */
 
-/* Zé Reboco: fiel ao Lime, com duas trocas pedidas pelo Gustavo: o verde-limão virou o amarelo da marca
+/* Muretta: fiel ao Lime, com duas trocas pedidas pelo Gustavo: o verde-limão virou o amarelo da marca
    (#FFD65A, texto roxo escuro #351657 em cima, como nos botões do app) e a fonte é a Inter, servida pelo
    próprio site. O roxo #6331B7 fica só na linha de destaque e no anel de foco. */
 
@@ -61,8 +61,8 @@
   --accent-hover: #ffcd38; /* the mark on hover, 13.7:1 with --on-accent | primary button */
   --accent-active: #f5c01f; /* the mark pressed, 11.5:1 with --on-accent | primary button */
   --accent-wash: #fff4cc; /* a soft highlight, 17.6:1 with --fg | selected row, highlighted option, the current answer */
-  --brand-mark: #6331b7; /* Zé Reboco: símbolo do tijolo | brand symbol */
-  --brand-name: #6331b7; /* Zé Reboco: nome no logotipo, mesmo roxo do símbolo | wordmark */
+  --brand-mark: #6331b7; /* Muretta: símbolo do tijolo | brand symbol */
+  --brand-name: #6331b7; /* Muretta: nome no logotipo, mesmo roxo do símbolo | wordmark */
   --nav-active: #6331b7; /* item selecionado do menu: fundo roxo… */
   --nav-active-fg: #ffffff;
   --nav-active-icon: #ffd65a; /* …com ícone amarelo */
@@ -89,7 +89,7 @@
   --shadow-menu: 0 8px 24px -6px rgb(var(--shadow-ink) / 0.16), 0 2px 6px rgb(var(--shadow-ink) / 0.06); /* a menu, popover or select popup | popover, dropdown-menu, select, combobox */
   --shadow-overlay: 0 24px 48px -12px rgb(var(--shadow-ink) / 0.24), 0 4px 12px rgb(var(--shadow-ink) / 0.08); /* a dialog or sheet | dialog, alert-dialog, sheet */
   --thumb: #ffffff; /* the knob of a switch, white | switch */
-  --switch-on: #6331b7; /* Zé Reboco: trilho roxo nos dois temas (o amarelo sumia no claro) | switch */
+  --switch-on: #6331b7; /* Muretta: trilho roxo nos dois temas (o amarelo sumia no claro) | switch */
   --switch-on-thumb: var(--thumb); /* a switch's knob when on: white on the lime | switch */
   --shadow-thumb: 0 2px 5px rgb(var(--shadow-ink) / 0.1), 0 1px 1px rgb(var(--shadow-ink) / 0.07), 0 0 0 0.5px rgb(var(--shadow-ink) / 0.1); /* the knob's lift, like a phone's switch: a soft drop, a contact shadow and a hairline edge | switch */
 
@@ -135,7 +135,7 @@
   /* == Type == */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* every word | all text */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* code and keys only | code, shortcut */
-  --font-brand: "Bricolage Grotesque", var(--font-sans); /* Zé Reboco: só o logotipo, nunca texto corrido | brand mark */
+  --font-brand: "Bricolage Grotesque", var(--font-sans); /* Muretta: só o logotipo, nunca texto corrido | brand mark */
   --text-xs: 12px; /* captions, counters | badge, hint */
   --text-sm: 14px; /* controls and body | button, input, menu item */
   --text-base: 16px; /* prose, large controls | message, large button */
@@ -229,7 +229,7 @@
   --nav-active-fg: #351657;
   --nav-active-icon: #6331b7;
   --tab-line: #ffd65a; /* barra das abas: amarelo no escuro */
-  --accent-line: #ffd65a; /* Zé Reboco: detalhes amarelos no escuro (antes lilás #b794f6) */ /* the line step is the mark on dark */
+  --accent-line: #ffd65a; /* Muretta: detalhes amarelos no escuro (antes lilás #b794f6) */ /* the line step is the mark on dark */
   /* A switch's white knob on the lime needs a little more lift on a dark page. */
   --shadow-thumb: 0 2px 5px rgb(0 0 0 / 0.22), 0 1px 1px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.2);
 

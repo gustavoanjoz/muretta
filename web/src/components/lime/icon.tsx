@@ -5,7 +5,7 @@ import {cn} from '@/lib/lime/utils';
 // The one place Lime imports icons from. Components import from here, never from the icon package, so
 // the set can be swapped in one file.
 //
-// Zé Reboco: Phosphor Icons (@phosphor-icons/react), pedido do Gustavo. Os nomes exportados seguem os do
+// Muretta: Phosphor Icons (@phosphor-icons/react), pedido do Gustavo. Os nomes exportados seguem os do
 // Carbon que o Lime usava, então os componentes não mudam. Regra: item selecionado usa o ícone preenchido
 // (<Icon filled />); o resto usa o traço normal.
 import {
@@ -31,7 +31,7 @@ export {
   CaretLeft as ChevronLeft, ArrowLeft, Pause, DotsThree as OverflowMenuHorizontal, Folder, Star, Plus, Trash as Delete,
   Coffee as Cafe, ShoppingBag, Bell as Notification, Lock as Locked, ArrowCounterClockwise as Undo, PencilSimple as Edit,
   CircleDashed as CircleDash, MapPin as Location,
-  // Zé Reboco: ícones do portal da loja.
+  // Muretta: ícones do portal da loja.
   SquaresFour as Dashboard, Truck as DeliveryTruck, Package as Catalog, Storefront as Store, Sun as Light,
   Moon as Asleep, CircleHalf as Contrast, SpeakerHigh as VolumeUp, SpeakerSlash as VolumeMute, Phone, Money,
   SignOut as Logout, Cube as Box, Printer, User, Timer, PushPin as Pin, EyeSlash as ViewOff, Funnel as Filter,
