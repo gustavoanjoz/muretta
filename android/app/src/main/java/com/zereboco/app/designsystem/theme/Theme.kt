@@ -46,9 +46,15 @@ fun Appearance.isDark(): Boolean = when (this) {
 /** Tema do app: segue o modo escuro do celular, ou a escolha em Conta > Aparência. */
 @Composable
 fun ZeRebocoTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalZeColors provides if (dark) DarkZeColors else LightZeColors) {
+    val look = rememberAccessibilityLook()
+    val zeColors = if (dark) DarkZeColors else LightZeColors
+    val scheme = if (dark) DarkColors else LightColors
+    CompositionLocalProvider(
+        LocalAccessibilityLook provides look,
+        LocalZeColors provides if (look.highContrast) zeColors.highContrast(dark) else zeColors,
+    ) {
         MaterialTheme(
-            colorScheme = if (dark) DarkColors else LightColors,
+            colorScheme = if (look.highContrast) scheme.highContrast(dark) else scheme,
             typography = ZeTypography,
             shapes = ZeShapes,
             content = content,

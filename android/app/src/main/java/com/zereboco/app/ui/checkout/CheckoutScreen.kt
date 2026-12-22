@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zereboco.app.designsystem.theme.isLargeText
 import com.zereboco.app.core.model.PaymentMethod
 import com.zereboco.app.core.model.Quote
 import com.zereboco.app.core.model.SubstitutionPolicy
@@ -146,8 +147,8 @@ fun CheckoutScreen(
                     ) {
                         ZeIcon(ZeIcons.MapPinFill, contentDescription = null, tint = ZeTheme.colors.brand)
                         Column(Modifier.weight(1f)) {
-                            Text(address!!.shortLine, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(address!!.detailLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(address!!.shortLine, style = MaterialTheme.typography.bodyLarge, maxLines = if (isLargeText()) 4 else 1, overflow = TextOverflow.Ellipsis)
+                            Text(address!!.detailLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (isLargeText()) 4 else 1, overflow = TextOverflow.Ellipsis)
                         }
                         Text("Trocar", style = MaterialTheme.typography.labelLarge, color = ZeTheme.colors.brandText)
                     }

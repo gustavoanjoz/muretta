@@ -63,6 +63,10 @@ def wait_text(text, wait=25):
             return True
         time.sleep(1)
     print(f'!! não apareceu "{text}"', flush=True)
+    # O app saiu da frente? Mostra o motivo (falha, ANR ou morto pelo sistema).
+    log = adb('logcat', '-d', '-b', 'main,system,crash', '-v', 'time')
+    wanted = ('AndroidRuntime', 'ANR in', 'am_crash', 'Force finishing', 'has died', 'Killing')
+    print('\n'.join([l for l in log.splitlines() if any(w in l for w in wanted) and (PKG in l or 'AndroidRuntime' in l)][-60:]), flush=True)
     return False
 
 def start(clear=False):
@@ -90,7 +94,9 @@ adb('shell', 'am', 'force-stop', PKG)
 print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity'), flush=True)
 
 start(clear=True)
-wait_text('Lojas perto de você')
+if not wait_text('Categorias'):
+    start()  # emulador recém-ligado: tenta mais uma vez
+    wait_text('Categorias')
 time.sleep(4)
 shot('01-inicio')
 swipe_up(2)
@@ -226,6 +232,47 @@ if tap('Entrega R$'):
     time.sleep(5)
     shot('13-escuro-loja')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
+
+# Acessibilidade: maior fonte do Android, texto em negrito e contraste alto.
+adb('shell', 'settings', 'put', 'system', 'font_scale', '2.0')
+adb('shell', 'settings', 'put', 'secure', 'font_weight_adjustment', '300')
+adb('shell', 'settings', 'put', 'secure', 'high_text_contrast_enabled', '1')
+adb('shell', 'settings', 'put', 'secure', 'contrast_level', '1.0')
+time.sleep(3)
+start()
+wait_text('Categorias')
+time.sleep(4)
+shot('14-fonte-maxima-inicio')
+swipe_up(2)
+shot('14b-fonte-maxima-vitrines')
+start()
+if tap('Todas as categorias') or tap('Ferramentas'):
+    time.sleep(2)
+    shot('14c-fonte-maxima-categorias')
+    if tap('Ferramentas'):
+        time.sleep(5)
+        shot('14d-fonte-maxima-categoria')
+        if tap(' por '):
+            time.sleep(3)
+            shot('14e-fonte-maxima-produto')
+            tap('Adicionar')
+start()
+tap('Carrinho', contains=False)
+time.sleep(2)
+shot('14f-fonte-maxima-carrinho')
+tap('Início', contains=False)
+tap('Sua conta')
+time.sleep(1)
+shot('14g-fonte-maxima-conta')
+adb('shell', 'settings', 'put', 'system', 'font_scale', '1.3')
+time.sleep(3)
+start()
+time.sleep(4)
+shot('15-fonte-grande-inicio')
+adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0')
+adb('shell', 'settings', 'put', 'secure', 'font_weight_adjustment', '0')
+adb('shell', 'settings', 'put', 'secure', 'high_text_contrast_enabled', '0')
+adb('shell', 'settings', 'put', 'secure', 'contrast_level', '0.0')
 
 # Erros do app no log (falhas e avisos do StrictMode não existem no release; só falhas).
 print(adb('logcat', '-d', '-s', 'AndroidRuntime:E'), flush=True)

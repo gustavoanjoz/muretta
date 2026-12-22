@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.store
 
+import com.zereboco.app.ui.catalog.productGridCells
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -103,7 +103,7 @@ fun StoreScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, vie
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
+            columns = productGridCells(),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Spacing.md, end = Spacing.md, bottom = Spacing.xl),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
