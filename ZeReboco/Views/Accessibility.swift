@@ -62,6 +62,59 @@ private struct BoldTextRefresh: ViewModifier {
     }
 }
 
+/// "Rótulo ... valor" das listas, com o valor no cinza do app (o do iOS é claro demais).
+/// Com texto grande, o valor vai para baixo do rótulo se não couber ao lado.
+struct MutedLabeledContentStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                configuration.label
+                Spacer(minLength: Spacing.sm)
+                configuration.content.foregroundStyle(Color.muted)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                configuration.label
+                configuration.content.foregroundStyle(Color.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Título de seção no cinza do app: `Section(muted: "Itens") { ... }`.
+extension Section where Parent == MutedSectionHeader, Content: View, Footer == EmptyView {
+    init(muted title: String, @ViewBuilder content: () -> Content) {
+        self.init(content: content, header: { MutedSectionHeader(title: title) })
+    }
+}
+
+struct MutedSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title).foregroundStyle(Color.muted)
+    }
+}
+
+/// Fundo das barras fixas do rodapé. No iOS 26 o botão de vidro flutua sobre o conteúdo; com texto
+/// grande ou "Aumentar Contraste" a barra ganha fundo, senão o texto de trás atrapalha a leitura.
+struct BottomBarBackground: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private var floats: Bool {
+        guard #available(iOS 26.0, *) else { return false }
+        return !dynamicTypeSize.isLarge && contrast == .standard
+    }
+
+    func body(content: Content) -> some View {
+        content.background {
+            if !floats { Color.canvas.ignoresSafeArea(edges: .bottom) }
+        }
+    }
+}
+
 /// Seletor lado a lado no tamanho comum; menu nos tamanhos de acessibilidade,
 /// porque o texto do seletor segmentado do iOS não cresce.
 private struct AdaptiveSegmentedPicker: ViewModifier {

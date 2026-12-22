@@ -15,6 +15,7 @@ struct CartView: View {
                         Label("Carrinho vazio", ph: "cart", size: 56)
                     } description: {
                         Text("Adicione produtos pelo Início ou pela Busca.")
+                            .foregroundStyle(Color.muted)
                     } actions: {
                         Button("Ver produtos") { router.selectedTab = .home }
                             .brandProminentButton()
@@ -73,14 +74,14 @@ struct CartView: View {
                 }
             }
 
-            Section("Itens") {
+            Section(muted: "Itens") {
                 ForEach(cart.items) { item in
                     CartItemRow(item: item)
                 }
                 .onDelete { cart.remove(atOffsets: $0) }
             }
 
-            Section("Resumo") {
+            Section(muted: "Resumo") {
                 LabeledContent("Subtotal", value: Money.format(cents: cart.subtotalCents))
                 LabeledContent("Entrega",
                                value: cart.deliveryFeeCents == 0 ? "Grátis" : Money.format(cents: cart.deliveryFeeCents))
@@ -120,7 +121,7 @@ private struct CartItemRow: View {
                     ProductThumbnail(symbol: item.product.symbol, imageURL: item.product.imageURL, size: 48)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(item.product.name)
-                            .lineLimit(dynamicTypeSize.isLarge ? nil : 2)
+                            .lineLimit(dynamicTypeSize.isLarge ? nil : 3)
                         Text(Money.format(cents: item.totalCents))
                             .font(.inter(.subheadline, .semibold))
                     }

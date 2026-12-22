@@ -15,6 +15,7 @@ struct OrdersView: View {
                         Label("Nenhum pedido ainda", ph: "shippingbox", size: 56)
                     } description: {
                         Text("Seus pedidos aparecem aqui para você acompanhar a entrega.")
+                            .foregroundStyle(Color.muted)
                     } actions: {
                         Button("Ver produtos") { router.selectedTab = .home }
                             .brandProminentButton()
@@ -22,12 +23,12 @@ struct OrdersView: View {
                 } else {
                     List {
                         if !orders.activeOrders.isEmpty {
-                            Section("Em andamento") {
+                            Section(muted: "Em andamento") {
                                 ForEach(orders.activeOrders) { OrderRow(order: $0) }
                             }
                         }
                         if !orders.pastOrders.isEmpty {
-                            Section("Anteriores") {
+                            Section(muted: "Anteriores") {
                                 ForEach(orders.pastOrders) { OrderRow(order: $0) }
                             }
                         }

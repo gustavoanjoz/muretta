@@ -265,7 +265,7 @@ struct AddressFormView: View {
     }
 
     private func field(_ title: String, text: Binding<String>, field: Field) -> some View {
-        TextField(title, text: text)
+        TextField(title, text: text, prompt: Text(title).foregroundStyle(Color.muted))
             .focused($focused, equals: field)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 48)

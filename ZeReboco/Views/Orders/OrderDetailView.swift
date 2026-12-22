@@ -51,12 +51,12 @@ struct OrderDetailView: View {
                 }
 
                 if let storeName = order.storeName {
-                    Section("Loja") {
+                    Section(muted: "Loja") {
                         Label(storeName, ph: "storefront")
                     }
                 }
 
-                Section("Entrega") {
+                Section(muted: "Entrega") {
                     Label(order.address, ph: "mappin.and.ellipse")
                     if !order.notes.isEmpty {
                         Label(order.notes, ph: "text.bubble")
@@ -70,7 +70,7 @@ struct OrderDetailView: View {
                     }
                 }
 
-                Section("Itens") {
+                Section(muted: "Itens") {
                     ForEach(order.items) { item in
                         LabeledContent {
                             Text(Money.format(cents: item.totalCents))
@@ -80,7 +80,7 @@ struct OrderDetailView: View {
                     }
                 }
 
-                Section("Valores") {
+                Section(muted: "Valores") {
                     LabeledContent("Subtotal", value: Money.format(cents: order.subtotalCents))
                     LabeledContent("Entrega",
                                    value: order.deliveryFeeCents == 0 ? "Grátis" : Money.format(cents: order.deliveryFeeCents))
@@ -246,6 +246,7 @@ private struct ReportIssueView: View {
                         .lineLimit(3...6)
                 } footer: {
                     Text("Envio de foto chega quando o armazenamento de imagens estiver ligado.")
+                        .foregroundStyle(Color.muted)
                 }
 
                 if let errorMessage {

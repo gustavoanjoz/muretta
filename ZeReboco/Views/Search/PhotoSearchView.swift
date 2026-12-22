@@ -70,6 +70,7 @@ struct PhotoSearchView: View {
                                 Label("Não achei esse produto", ph: "camera.fill")
                             } description: {
                                 Text("Tente de mais perto, com a embalagem ou o nome virado para a câmera.")
+                                    .foregroundStyle(Color.muted)
                             } actions: {
                                 Button("Tirar outra foto") {
                                     dismiss()
@@ -79,7 +80,7 @@ struct PhotoSearchView: View {
                             }
                         }
                     } else {
-                        Section("Pode ser um destes") {
+                        Section(muted: "Pode ser um destes") {
                             ForEach(products) { product in
                                 NavigationLink(value: product) { ProductRow(product: product) }
                             }

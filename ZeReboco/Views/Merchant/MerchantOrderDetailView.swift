@@ -22,12 +22,12 @@ struct MerchantOrderDetailView: View {
                     .foregroundStyle(Color.muted)
             }
             if let order {
-                Section("Status") {
+                Section(muted: "Status") {
                     Label(stage.title, ph: stage.symbol)
                         .foregroundStyle(stage.tone)
                 }
 
-                Section("Itens para separar") {
+                Section(muted: "Itens para separar") {
                     ForEach(order.items) { item in
                         LabeledContent {
                             Text(Money.format(cents: item.unitPriceCents * item.qty))
@@ -37,7 +37,7 @@ struct MerchantOrderDetailView: View {
                     }
                 }
 
-                Section("Entregar em") {
+                Section(muted: "Entregar em") {
                     let a = order.deliveryAddress
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("\(a.street), \(a.number)" + (a.complement.map { $0.isEmpty ? "" : " · \($0)" } ?? ""))
@@ -48,7 +48,7 @@ struct MerchantOrderDetailView: View {
                     .textSelection(.enabled)
                 }
 
-                Section("Pagamento na entrega") {
+                Section(muted: "Pagamento na entrega") {
                     LabeledContent("Forma", value: PaymentMethod(apiValue: order.paymentMethod)?.title ?? order.paymentMethod)
                     if let change = order.changeForCents {
                         LabeledContent("Troco para", value: Money.format(cents: change))
@@ -63,7 +63,7 @@ struct MerchantOrderDetailView: View {
                 }
 
                 if let notes = order.notes, !notes.isEmpty {
-                    Section("Observações do cliente") { Text(notes) }
+                    Section(muted: "Observações do cliente") { Text(notes) }
                 }
 
                 if let stop = stage.stop {

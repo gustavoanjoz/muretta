@@ -113,7 +113,9 @@ struct AccountView: View {
             } else {
                 Text("Você não entrou")
                     .font(.brand(.title2, .bold))
-                Button("Entrar ou criar conta") { isShowingWelcome = true }
+                Button { isShowingWelcome = true } label: {
+                    Text("Entrar ou criar conta").fixedSize(horizontal: false, vertical: true)
+                }
                     .brandProminentButton()
                     .padding(.top, Spacing.xs)
             }
@@ -232,6 +234,7 @@ struct AppearanceView: View {
                 .labelsHidden()
             } footer: {
                 Text("Automático segue o modo claro ou escuro do iPhone.")
+                    .foregroundStyle(Color.muted)
             }
         }
         .navigationTitle("Aparência")
@@ -298,7 +301,7 @@ struct ServerSettingsView: View {
             }
 
             if backend.isOnline {
-                Section("Sessão") {
+                Section(muted: "Sessão") {
                     if backend.isLoggedIn {
                         LabeledContent("Sessão na API", value: backend.email ?? "")
                     } else {

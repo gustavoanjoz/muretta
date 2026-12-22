@@ -36,6 +36,7 @@ struct ErrorStateView: View {
             Label(heading, ph: icon)
         } description: {
             Text(message)
+                .foregroundStyle(Color.muted)
         } actions: {
             Button {
                 isRetrying = true

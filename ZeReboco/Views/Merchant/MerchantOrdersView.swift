@@ -36,7 +36,7 @@ struct MerchantOrdersView: View {
             }
 
             if !finishedOrders.isEmpty {
-                Section("Finalizados") {
+                Section(muted: "Finalizados") {
                     ForEach(finishedOrders) { order in
                         MerchantOrderRow(order: order, isBusy: false) { _ in }
                     }
@@ -53,6 +53,7 @@ struct MerchantOrdersView: View {
                 Text("Loja")
             } footer: {
                 Text("Com a loja fechada, os clientes não conseguem fazer pedidos.")
+                    .foregroundStyle(Color.muted)
             }
         }
         .navigationTitle("Minha loja")

@@ -33,6 +33,7 @@ struct ZeRebocoApp: App {
                 .environment(network)
                 .refreshesOnBoldText()
                 .font(.inter())
+                .labeledContentStyle(MutedLabeledContentStyle())
                 // Acento neutro; a cor da marca entra só onde é pedido (regra 60-30-10).
                 .tint(.primary)
                 .preferredColorScheme(appearance.colorScheme)

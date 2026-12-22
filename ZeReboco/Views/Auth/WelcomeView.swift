@@ -118,7 +118,8 @@ struct WelcomeView: View {
     }
 
     @ViewBuilder private var identifierContent: some View {
-        TextField("E-mail ou celular com DDD", text: $identifier)
+        TextField("E-mail ou celular com DDD", text: $identifier,
+                  prompt: Text("E-mail ou celular com DDD").foregroundStyle(Color.muted))
             .textContentType(.username)
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
@@ -143,7 +144,7 @@ struct WelcomeView: View {
             .frame(height: 0)
             .opacity(0)
             .accessibilityHidden(true)
-        SecureField("Senha", text: $password)
+        SecureField("Senha", text: $password, prompt: Text("Senha").foregroundStyle(Color.muted))
             .textContentType(.password)
             .focused($focused, equals: .password)
             .submitLabel(.go)

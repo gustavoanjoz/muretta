@@ -107,14 +107,14 @@ private struct SearchContent: View {
     /// Campo focado e vazio: sugestões de busca e categorias em lista.
     private var suggestionList: some View {
         List {
-            Section("Sugestões") {
+            Section(muted: "Sugestões") {
                 ForEach(catalog.searchSuggestions, id: \.self) { term in
                     Button { query = term } label: {
                         Label(term, ph: "magnifyingglass").foregroundStyle(.primary)
                     }
                 }
             }
-            Section("Categorias") {
+            Section(muted: "Categorias") {
                 ForEach(catalog.categories) { category in
                     NavigationLink(value: category) {
                         Label {
