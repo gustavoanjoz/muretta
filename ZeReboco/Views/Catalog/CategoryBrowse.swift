@@ -10,11 +10,11 @@ extension Category {
     var browseColor: Color {
         switch id {
         case "ferramentas": Color(red: 0.73, green: 0.18, blue: 0.18)
-        case "eletrica": Color(red: 0.62, green: 0.45, blue: 0.02)
+        case "eletrica": Color(red: 0.54, green: 0.39, blue: 0.02)
         case "hidraulica": Color(red: 0.10, green: 0.38, blue: 0.75)
         case "tintas": Color(red: 0.49, green: 0.23, blue: 0.72)
         case "ferragens": Color(red: 0.30, green: 0.36, blue: 0.43)
-        case "iluminacao": Color(red: 0.80, green: 0.38, blue: 0.05)
+        case "iluminacao": Color(red: 0.72, green: 0.33, blue: 0.04)
         case "casa": Color(red: 0.13, green: 0.50, blue: 0.32)
         case "utilidades": Color(red: 0.05, green: 0.47, blue: 0.52)
         case "jardim": Color(red: 0.33, green: 0.47, blue: 0.10)
@@ -35,7 +35,7 @@ struct CategoryBrowseCard: View {
                 if UIImage(named: category.imageName) != nil {
                     Image(category.imageName).resizable().scaledToFit()
                 } else {
-                    PhIcon(category.symbol, size: 36).foregroundStyle(.white)
+                    PhIcon(category.symbol, size: 36, fixedSize: true).foregroundStyle(.white)
                 }
             }
             .frame(width: 64, height: 64)
@@ -44,7 +44,7 @@ struct CategoryBrowseCard: View {
                 .font(.brand(.headline, .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
         }
         .padding(.vertical, Spacing.md)
         .padding(.horizontal, Spacing.sm)

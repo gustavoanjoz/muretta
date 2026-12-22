@@ -3,6 +3,7 @@ import SwiftUI
 /// Linha de produto para listas (categoria, busca).
 struct ProductRow: View {
     let product: Product
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.md) {
@@ -10,7 +11,7 @@ struct ProductRow: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(product.name)
                     .font(.inter(.body))
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isLarge ? nil : 2)
                 PriceText(cents: product.priceCents, style: .subheadline)
                     .font(.inter(.subheadline, .semibold))
             }

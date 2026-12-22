@@ -5,6 +5,7 @@ struct CartView: View {
     @Environment(CartStore.self) private var cart
     @Environment(AppRouter.self) private var router
     @State private var isCheckingOut = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -47,10 +48,11 @@ struct CartView: View {
                         HStack(spacing: Spacing.md) {
                             StoreAvatar(store: store, size: 44)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(store.name).font(.inter(.subheadline, .semibold)).lineLimit(1)
+                                Text(store.name).font(.inter(.subheadline, .semibold))
+                                    .lineLimit(dynamicTypeSize.isLarge ? nil : 1)
                                 Text("Entrega em \(store.etaText)")
                                     .font(.inter(.caption))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.muted)
                             }
                         }
                     }
@@ -94,11 +96,13 @@ struct CartView: View {
                 isCheckingOut = true
             } label: {
                 Text("Finalizar pedido · \(Money.format(cents: cart.totalCents))")
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .brandProminentButton()
             .padding(Spacing.md)
             .bottomBarBackground()
+            .floatingBarTypeSize()
         }
     }
 }
@@ -106,15 +110,17 @@ struct CartView: View {
 private struct CartItemRow: View {
     @Environment(CartStore.self) private var cart
     let item: CartItem
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
+        // Texto grande: quantidade embaixo, para o nome do produto usar a largura toda.
+        AdaptiveStack(spacing: Spacing.md) {
             NavigationLink(value: item.product) {
                 HStack(spacing: Spacing.md) {
                     ProductThumbnail(symbol: item.product.symbol, imageURL: item.product.imageURL, size: 48)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(item.product.name)
-                            .lineLimit(2)
+                            .lineLimit(dynamicTypeSize.isLarge ? nil : 2)
                         Text(Money.format(cents: item.totalCents))
                             .font(.inter(.subheadline, .semibold))
                     }
@@ -122,7 +128,7 @@ private struct CartItemRow: View {
             }
             .buttonStyle(.plain)
 
-            Spacer(minLength: 0)
+            if !dynamicTypeSize.isLarge { Spacer(minLength: 0) }
 
             QuantityStepper(quantity: Binding(
                 get: { item.quantity },

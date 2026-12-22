@@ -36,7 +36,7 @@ struct PhotoSearchView: View {
                             Text(headline).font(.brand(.headline))
                             Text(isReading ? "Olhando a foto e a embalagem…" : "Toque num termo para buscar por ele.")
                                 .font(.inter(.footnote))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                         }
                         if isReading { Spacer(); ProgressView() }
                     }
@@ -52,7 +52,7 @@ struct PhotoSearchView: View {
                                             .font(.inter(.subheadline, .medium))
                                             .foregroundStyle(.primary)
                                             .padding(.horizontal, Spacing.md)
-                                            .frame(minHeight: 36)
+                                            .frame(minHeight: 44)
                                             .background(Color.surface, in: Capsule())
                                     }
                                     .buttonStyle(.plain)

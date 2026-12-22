@@ -31,6 +31,7 @@ struct ZeRebocoApp: App {
                 .environment(snackbar)
                 .environment(avatar)
                 .environment(network)
+                .refreshesOnBoldText()
                 .font(.inter())
                 // Acento neutro; a cor da marca entra só onde é pedido (regra 60-30-10).
                 .tint(.primary)

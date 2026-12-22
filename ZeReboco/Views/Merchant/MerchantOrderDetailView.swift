@@ -19,7 +19,7 @@ struct MerchantOrderDetailView: View {
             if let errorMessage {
                 Label(errorMessage, ph: "exclamationmark.triangle")
                     .font(.inter(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
             if let order {
                 Section("Status") {
@@ -43,7 +43,7 @@ struct MerchantOrderDetailView: View {
                         Text("\(a.street), \(a.number)" + (a.complement.map { $0.isEmpty ? "" : " · \($0)" } ?? ""))
                         Text("\(a.district) · \(a.city)/\(a.state) · CEP \(a.cep)")
                             .font(.inter(.footnote))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                     }
                     .textSelection(.enabled)
                 }
@@ -99,6 +99,7 @@ struct MerchantOrderDetailView: View {
                 .disabled(isBusy)
                 .padding(Spacing.md)
                 .bottomBarBackground()
+                .floatingBarTypeSize()
             }
         }
     }

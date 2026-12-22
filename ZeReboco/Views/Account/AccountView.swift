@@ -5,6 +5,7 @@ import PhotosUI
 /// para não juntar tudo numa tela só. Não é mais aba: abre pelo botão de usuário no topo da Início,
 /// dentro da pilha de navegação dela.
 struct AccountView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AuthStore.self) private var auth
     @Environment(BackendStore.self) private var backend
     @Environment(AccountStore.self) private var account
@@ -63,11 +64,11 @@ struct AccountView: View {
                 isChoosingPhoto = true
             } label: {
                 UserAvatar(size: 88)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .overlay(alignment: .bottomTrailing) {
                         Circle().fill(Color.primary)
                             .frame(width: 28, height: 28)
-                            .overlay { PhIcon("camera.fill", size: 14).foregroundStyle(Color(.systemBackground)) }
+                            .overlay { PhIcon("camera.fill", size: 14, fixedSize: true).foregroundStyle(Color(.systemBackground)) }
                             .overlay { Circle().strokeBorder(Color.canvas, lineWidth: 2) }
                     }
             }
@@ -108,7 +109,7 @@ struct AccountView: View {
                     .font(.brand(.title2, .bold))
                 Text(session.contact)
                     .font(.inter(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             } else {
                 Text("Você não entrou")
                     .font(.brand(.title2, .bold))
@@ -145,10 +146,12 @@ struct AccountView: View {
         } label: {
             HStack(spacing: Spacing.md) {
                 IconBadge(symbol: symbol, size: 36)
-                Text(title).font(.inter(.body, .medium))
-                Spacer()
-                if let detail {
-                    Text(detail).font(.inter(.subheadline)).foregroundStyle(.secondary)
+                AdaptiveStack(spacing: Spacing.xs) {
+                    Text(title).font(.inter(.body, .medium))
+                    if let detail {
+                        Text(detail).font(.inter(.subheadline)).foregroundStyle(Color.muted)
+                            .frame(maxWidth: .infinity, alignment: dynamicTypeSize.isLarge ? .leading : .trailing)
+                    }
                 }
             }
         }
@@ -328,7 +331,7 @@ struct ServerSettingsView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.inter(.body, .medium)).foregroundStyle(.primary)
-                    Text(detail).font(.inter(.caption)).foregroundStyle(.secondary)
+                    Text(detail).font(.inter(.caption)).foregroundStyle(Color.muted)
                 }
                 Spacer()
                 if choice == tag {

@@ -142,7 +142,7 @@ private struct SearchContent: View {
                                         .font(.inter(.subheadline, .medium))
                                         .foregroundStyle(.primary)
                                         .padding(.horizontal, Spacing.md)
-                                        .frame(minHeight: 36)
+                                        .frame(minHeight: 44)
                                         .background(Color.surface, in: Capsule())
                                 }
                                 .buttonStyle(.plain)

@@ -76,7 +76,7 @@ struct WelcomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(title).font(.brand(.largeTitle, .extraBold))
-            Text(subtitle).font(.inter(.subheadline)).foregroundStyle(.secondary)
+            Text(subtitle).font(.inter(.subheadline)).foregroundStyle(Color.muted)
         }
     }
 
@@ -104,6 +104,8 @@ struct WelcomeView: View {
         } label: {
             Label("Continuar com e-mail ou celular", ph: "envelope")
                 .font(.inter(.body, .semibold))
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.xs)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(.primary)
                 .background(Color.surface, in: Capsule())
@@ -111,7 +113,7 @@ struct WelcomeView: View {
         .buttonStyle(.plain)
         Text("Teste: usuário admin, senha 123456.")
             .font(.inter(.footnote))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(Color.muted)
             .frame(maxWidth: .infinity)
     }
 
@@ -298,6 +300,7 @@ extension View {
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 50)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
+            .highContrastBorder(cornerRadius: Radius.field)
     }
 }
 

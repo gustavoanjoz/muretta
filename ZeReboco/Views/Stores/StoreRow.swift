@@ -3,6 +3,7 @@ import SwiftUI
 /// Linha de loja na lista "Lojas perto de você": avatar, nome, bairro e distância, prazo e taxa.
 struct StoreRow: View {
     let store: StoreInfo
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.md) {
@@ -12,17 +13,19 @@ struct StoreRow: View {
                 Text(store.name)
                     .font(.inter(.body, .semibold))
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isLarge ? nil : 1)
+                    .multilineTextAlignment(.leading)
                 if !store.placeLine.isEmpty {
                     Text(store.placeLine)
                         .font(.inter(.footnote))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .foregroundStyle(Color.muted)
+                        .lineLimit(dynamicTypeSize.isLarge ? nil : 1)
+                        .multilineTextAlignment(.leading)
                 }
                 StoreStatusLine(store: store)
             }
             Spacer(minLength: 0)
-            PhIcon("chevron.right", size: 12).foregroundStyle(.tertiary)
+            PhIcon("chevron.right", size: 12).foregroundStyle(Color.muted)
         }
         .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
@@ -33,23 +36,24 @@ struct StoreRow: View {
 /// "35 min · Entrega R$ 6,99", ou o motivo de não dar para pedir (fechada, não entrega aqui).
 struct StoreStatusLine: View {
     let store: StoreInfo
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Group {
             if !store.isOpen {
                 Label("Fechada agora", ph: "clock", size: 13)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             } else if !store.deliversHere {
                 Label("Não entrega no seu endereço", ph: "exclamationmark.circle", size: 13)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             } else {
-                HStack(spacing: Spacing.xs) {
+                AdaptiveStack(spacing: Spacing.xs) {
                     Label(store.etaText, ph: "clock", size: 13)
-                    Text("·")
+                    if !dynamicTypeSize.isLarge { Text("·") }
                     Text(store.deliveryFeeCents == 0 ? "Entrega grátis" : "Entrega \(Money.format(cents: store.deliveryFeeCents))")
-                        .foregroundStyle(store.deliveryFeeCents == 0 ? AnyShapeStyle(Color.success) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(store.deliveryFeeCents == 0 ? AnyShapeStyle(Color.success) : AnyShapeStyle(Color.muted))
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
             }
         }
         .font(.inter(.footnote, .medium))

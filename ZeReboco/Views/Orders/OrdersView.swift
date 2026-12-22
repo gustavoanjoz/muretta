@@ -60,7 +60,7 @@ private struct OrderRow: View {
                         .foregroundStyle(order.status.tone)
                     Text("\(order.itemCount) \(order.itemCount == 1 ? "item" : "itens") · \(Money.format(cents: order.totalCents))")
                         .font(.inter(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             .accessibilityElement(children: .combine)

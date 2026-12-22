@@ -33,9 +33,22 @@ extension Color {
     /// Cartões e linhas sobre o fundo (30%).
     static let surface = Color(.secondarySystemGroupedBackground)
     /// Sucesso: entregue, confirmado, frete grátis.
-    static let success = Color(.systemGreen)
+    static let success = adaptive(light: 0x17713A, dark: 0x30D158, lightHigh: 0x0B5227, darkHigh: 0x6EE08F)
     /// Erro e ações destrutivas.
-    static let danger = Color(.systemRed)
+    static let danger = adaptive(light: 0xC2201C, dark: 0xFF6F66, lightHigh: 0x8F0F0F, darkHigh: 0xFF9C95)
+    /// Texto e ícones secundários. Mais escuro que o `.secondary` do iOS, que fica em 3,1:1 a 3,4:1 no claro.
+    static let muted = adaptive(light: 0x5C5C63, dark: 0xB4B4BB, lightHigh: 0x3A3A40, darkHigh: 0xD6D6DC)
+
+    /// Cor que muda com o modo escuro e com "Aumentar Contraste" do iPhone.
+    private static func adaptive(light: UInt32, dark: UInt32, lightHigh: UInt32, darkHigh: UInt32) -> Color {
+        Color(UIColor { traits in
+            let isDark = traits.userInterfaceStyle == .dark
+            let isHigh = traits.accessibilityContrast == .high
+            let hex = isDark ? (isHigh ? darkHigh : dark) : (isHigh ? lightHigh : light)
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
 }
 
 /// Fundo com gradiente sutil: um brilho roxo bem leve, com um toque de amarelo, no topo que some no fundo neutro.
@@ -66,6 +79,7 @@ extension View {
     func card(padding: CGFloat = Spacing.md) -> some View {
         self.padding(padding)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .highContrastBorder(cornerRadius: Radius.card)
     }
 
     /// Fundo com gradiente sutil (também esconde o fundo padrão de List e Form).

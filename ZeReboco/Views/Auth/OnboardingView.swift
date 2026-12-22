@@ -5,6 +5,9 @@ import SwiftUI
 /// (passam sozinhas) e, embaixo, "Entrar" e "Criar conta" lado a lado.
 struct OnboardingView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var page = 0
     @State private var destination: Destination?
 
@@ -39,38 +42,41 @@ struct OnboardingView: View {
                     Spacer()
                     Button("Agora não") { dismiss() }
                         .font(.inter(.subheadline, .semibold))
+                        .frame(minHeight: 44)
                 }
                 .foregroundStyle(.white)
+                .floatingBarTypeSize()
 
                 Text(slides[page].title.uppercased())
                     .font(.brand(.largeTitle, .extraBold))
                     .foregroundStyle(.white)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.5)
                     .id(page)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
                 Text(slides[page].subtitle)
                     .font(.inter(.body, .medium))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white.opacity(0.9))
 
-                Spacer()
+                Spacer(minLength: 0)
 
-                HStack {
+                // Com texto grande não sobra lugar para o desenho: a frase vem primeiro.
+                if !dynamicTypeSize.isLarge { HStack {
                     Spacer()
                     Circle()
                         .fill(.white.opacity(0.08))
                         .frame(width: 220, height: 220)
                         .overlay {
-                            PhIcon(slides[page].symbol, size: 110)
+                            PhIcon(slides[page].symbol, size: 110, fixedSize: true)
                                 .foregroundStyle(Color.brandYellow)
                         }
                         .id("icon\(page)")
                         .transition(.scale.combined(with: .opacity))
                     Spacer()
-                }
+                } }
 
-                Spacer()
+                Spacer(minLength: 0)
 
-                HStack(spacing: Spacing.sm) {
+                AdaptiveStack {
                     Button { destination = .login } label: {
                         Text("Entrar")
                             .font(.inter(.body, .semibold))
@@ -87,15 +93,17 @@ struct OnboardingView: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .floatingBarTypeSize()
             }
             .padding(Spacing.md)
         }
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         .onTapGesture { advance() }
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(4))
+        .task(id: autoAdvances) {
+            while autoAdvances, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(6))
+                guard !Task.isCancelled else { return }
                 advance()
             }
         }
@@ -111,8 +119,12 @@ struct OnboardingView: View {
         if auth.isSignedIn { dismiss() }
     }
 
+    /// Passa sozinho só para quem não pediu outra coisa: com texto grande, VoiceOver ou
+    /// "Reduzir Movimento", a pessoa troca de frase no toque, no tempo dela.
+    private var autoAdvances: Bool { !reduceMotion && !voiceOver && !dynamicTypeSize.isLarge }
+
     private func advance() {
-        withAnimation(.easeInOut(duration: 0.35)) { page = (page + 1) % slides.count }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { page = (page + 1) % slides.count }
     }
 
     private var background: some View {

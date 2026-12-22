@@ -4,14 +4,19 @@ import SwiftUI
 struct ProductCard: View {
     let product: Product
     @Environment(CatalogStore.self) private var catalog
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .subheadline) private var scaledWidth: CGFloat = 120
+
+    /// O card alarga com o texto, até caber um card inteiro e um pedaço do próximo.
+    private var width: CGFloat { min(max(120, scaledWidth), 240) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            ProductThumbnail(symbol: product.symbol, imageURL: product.imageURL, size: 120)
+            ProductThumbnail(symbol: product.symbol, imageURL: product.imageURL, size: width)
             Text(product.name)
                 .font(.inter(.subheadline))
                 .foregroundStyle(.primary)
-                .lineLimit(3, reservesSpace: true)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 5 : 3, reservesSpace: true)
                 .multilineTextAlignment(.leading)
             PriceText(cents: product.priceCents, style: .body)
                 .foregroundStyle(.primary)
@@ -21,11 +26,12 @@ struct ProductCard: View {
                 StoreAvatar(store: store, size: 18)
                 Text(store.name)
                     .font(.inter(.caption2, .medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(dynamicTypeSize.isLarge ? 2 : 1, reservesSpace: true)
+                    .multilineTextAlignment(.leading)
             }
         }
-        .frame(width: 120, alignment: .leading)
+        .frame(width: width, alignment: .leading)
         .card(padding: Spacing.sm)
         .accessibilityElement(children: .combine)
     }

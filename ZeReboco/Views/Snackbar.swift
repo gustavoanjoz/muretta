@@ -25,7 +25,7 @@ final class SnackbarCenter {
         UIAccessibility.post(notification: .announcement, argument: text)
         hideTask?.cancel()
         hideTask = Task {
-            try? await Task.sleep(for: .seconds(actionTitle == nil ? 2.5 : 4))
+            try? await Task.sleep(for: .seconds(actionTitle == nil ? 4 : 6))
             guard !Task.isCancelled else { return }
             dismiss()
         }
@@ -59,13 +59,15 @@ struct SnackbarView: View {
     }
 
     var body: some View {
-        HStack(spacing: Spacing.sm) {
-            PhIcon(symbol, size: 20).foregroundStyle(tone)
-            Text(message.text)
-                .font(.inter(.subheadline, .medium))
-                .foregroundStyle(.white)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        AdaptiveStack {
+            HStack(spacing: Spacing.sm) {
+                PhIcon(symbol, size: 20).foregroundStyle(tone)
+                Text(message.text)
+                    .font(.inter(.subheadline, .medium))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let title = message.actionTitle {
                 Button(title) {
                     message.action?()
@@ -73,10 +75,13 @@ struct SnackbarView: View {
                 }
                 .font(.inter(.subheadline, .bold))
                 .foregroundStyle(Color.brandYellow)
+                .frame(minHeight: 44)
             }
         }
         .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
         .frame(minHeight: 52)
+        .floatingBarTypeSize()
         .background(Color(white: 0.13), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         .padding(.horizontal, Spacing.md)

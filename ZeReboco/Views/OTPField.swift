@@ -47,11 +47,13 @@ struct OTPField: View {
         let isCurrent = isFocused && index == min(chars.count, length - 1)
         return Text(digit)
             .font(.brand(.title, .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isCurrent ? Color.brandText : Color.clear, lineWidth: 2)
+                    .strokeBorder(isCurrent ? Color.brandText : Color.muted.opacity(0.5), lineWidth: isCurrent ? 2 : 1)
             )
     }
 }

@@ -147,6 +147,9 @@ struct OrderDetailView: View {
 /// O estado não depende só da cor: etapas feitas têm ícone de check e a atual tem texto em negrito.
 private struct StatusTimeline: View {
     let status: OrderStatus
+    @ScaledMetric(relativeTo: .body) private var dynamicScale: CGFloat = 1
+
+    private var iconBox: CGFloat { 28 * IconScale.capped(dynamicScale) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -154,17 +157,17 @@ private struct StatusTimeline: View {
                 HStack(alignment: .top, spacing: Spacing.md) {
                     VStack(spacing: 0) {
                         PhIcon(icon(for: step), size: 24)
-                            .foregroundStyle(step < status || status == .delivered ? Color.success : (step == status ? Color.brandText : Color.secondary))
-                            .frame(width: 28, height: 28)
+                            .foregroundStyle(step < status || status == .delivered ? Color.success : (step == status ? Color.brandText : Color.muted))
+                            .frame(width: iconBox, height: iconBox)
                         if step != OrderStatus.steps.last {
                             Rectangle()
-                                .fill(step < status ? Color.success : Color(.separator))
+                                .fill(step < status ? Color.success : Color.muted.opacity(0.5))
                                 .frame(width: 2, height: Spacing.lg)
                         }
                     }
                     Text(step.title)
                         .font(.inter(.body, step == status ? .semibold : .regular))
-                        .foregroundStyle(step <= status ? Color.primary : Color.secondary)
+                        .foregroundStyle(step <= status ? Color.primary : Color.muted)
                         .padding(.top, Spacing.xs)
                 }
                 .accessibilityElement(children: .ignore)
@@ -193,8 +196,8 @@ private struct RatingRow: View {
                 Button {
                     onRate(value)
                 } label: {
-                    PhIcon(value <= (rating ?? 0) ? "star.fill" : "star", size: 28)
-                        .foregroundStyle(value <= (rating ?? 0) ? Color.brandText : Color.secondary)
+                    PhIcon(value <= (rating ?? 0) ? "star.fill" : "star", size: 32, fixedSize: true)
+                        .foregroundStyle(value <= (rating ?? 0) ? Color.brandText : Color.muted)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)

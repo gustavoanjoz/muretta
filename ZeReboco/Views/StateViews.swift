@@ -63,8 +63,11 @@ struct OfflineBanner: View {
             .font(.inter(.footnote, .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
             .frame(minHeight: 36)
-            .background(Color(white: 0.15), in: Capsule())
+            .background(Color(white: 0.15), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.horizontal, Spacing.md)
+            .floatingBarTypeSize()
             .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
             .accessibilityAddTraits(.isStaticText)
     }

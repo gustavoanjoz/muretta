@@ -16,17 +16,22 @@ struct PriceText: View {
         return (currency, String(number[..<comma]), String(number[comma...]))
     }
 
+    /// Um texto só, para o preço encolher inteiro quando a fonte é grande e o espaço é pouco (nunca cortar).
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            if !parts.currency.isEmpty {
-                Text(parts.currency + " ")
+        let main = Text(parts.main).font(.inter(style, weight))
+        let decimals = Text(parts.decimals).font(.inter(Self.smaller(style), weight))
+        Group {
+            if parts.currency.isEmpty {
+                Text("\(main)\(decimals)")
+            } else {
+                let currency = Text(parts.currency + " ")
                     .font(.inter(Self.smaller(Self.smaller(style)), .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
+                Text("\(currency)\(main)\(decimals)")
             }
-            Text(parts.main).font(.inter(style, weight))
-            Text(parts.decimals).font(.inter(Self.smaller(style), weight))
         }
-        .accessibilityElement(children: .ignore)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
         .accessibilityLabel(Money.format(cents: cents))
     }
 
