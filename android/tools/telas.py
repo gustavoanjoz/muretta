@@ -63,6 +63,10 @@ def wait_text(text, wait=25):
             return True
         time.sleep(1)
     print(f'!! não apareceu "{text}"', flush=True)
+    # O app saiu da frente? Mostra o motivo (falha, ANR ou morto pelo sistema).
+    log = adb('logcat', '-d', '-b', 'main,system,crash', '-v', 'time')
+    wanted = ('AndroidRuntime', 'ANR in', 'am_crash', 'Force finishing', 'has died', 'Killing')
+    print('\n'.join([l for l in log.splitlines() if any(w in l for w in wanted) and (PKG in l or 'AndroidRuntime' in l)][-60:]), flush=True)
     return False
 
 def start(clear=False):
@@ -90,7 +94,9 @@ adb('shell', 'am', 'force-stop', PKG)
 print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity'), flush=True)
 
 start(clear=True)
-wait_text('Lojas perto de você')
+if not wait_text('Categorias'):
+    start()  # emulador recém-ligado: tenta mais uma vez
+    wait_text('Categorias')
 time.sleep(4)
 shot('01-inicio')
 swipe_up(2)

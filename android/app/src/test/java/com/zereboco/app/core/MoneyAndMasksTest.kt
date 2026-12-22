@@ -12,12 +12,12 @@ import org.junit.Test
 
 class MoneyAndMasksTest {
     @Test fun money() {
-        assertEquals("R$ 0,00", formatMoney(0))
-        assertEquals("R$ 0,05", formatMoney(5))
-        assertEquals("R$ 18,90", formatMoney(1890))
-        assertEquals("R$ 1.234,56", formatMoney(123456))
-        assertEquals("R$ 1.000.000,00", formatMoney(100000000))
-        assertEquals("-R$ 2,50", formatMoney(-250))
+        assertEquals("R$\u00A00,00", formatMoney(0))
+        assertEquals("R$\u00A00,05", formatMoney(5))
+        assertEquals("R$\u00A018,90", formatMoney(1890))
+        assertEquals("R$\u00A01.234,56", formatMoney(123456))
+        assertEquals("R$\u00A01.000.000,00", formatMoney(100000000))
+        assertEquals("-R$\u00A02,50", formatMoney(-250))
     }
 
     @Test fun moneyPartsSplitsCents() {
@@ -47,7 +47,7 @@ class MoneyAndMasksTest {
     @Test fun otherMasks() {
         assertEquals("01310-100", Masks.cep("01310100"))
         assertEquals("0131", Masks.cep("0131"))
-        assertEquals("R$ 12,34", Masks.money("1234"))
+        assertEquals("R$\u00A012,34", Masks.money("1234"))
         assertEquals("", Masks.money("000"))
         assertEquals("SP", Masks.uf("s p 1"))
         assertEquals("123456", Masks.digits("12a34b5678", 6))

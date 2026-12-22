@@ -153,7 +153,7 @@ private fun StoreHeader(store: CartStore, onClick: () -> Unit) {
     ) {
         StoreAvatar(store.name, store.brandColor, size = 40.dp)
         Column(Modifier.weight(1f)) {
-            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = if (isLargeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (store.isOpen) "Entrega em ${store.etaMinutes} min" else "Loja fechada agora",
                 style = MaterialTheme.typography.bodySmall,

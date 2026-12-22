@@ -196,7 +196,8 @@ fun ProductCard(
             product.name,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = if (isLargeText()) 4 else 2,
-            minLines = if (isLargeText()) 4 else 2,
+            // Reserva as linhas só onde há cartões lado a lado; com uma coluna sobraria um vão.
+            minLines = if (isHugeText() && storeName == null) 1 else if (isLargeText()) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
