@@ -9,6 +9,7 @@ import CoreLocation
 ///    Quando o mapa para, a rua e o bairro são atualizados pelo ponto do pino.
 /// 3. Número, complemento, referência, tipo de local (Outro pede um apelido) e quem recebe.
 struct AddressFormView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AccountStore.self) private var account
     @Environment(\.dismiss) private var dismiss
 
@@ -112,7 +113,7 @@ struct AddressFormView: View {
                 if isResolvingPin {
                     ProgressView().tint(.white)
                 } else {
-                    PhIcon(address.symbol, size: 20).foregroundStyle(.white)
+                    PhIcon(address.symbol, size: 20, fixedSize: true).foregroundStyle(.white)
                 }
             }
             .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
@@ -139,7 +140,7 @@ struct AddressFormView: View {
                 .padding(Spacing.md)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: step == .start ? 300 : 440)
+            .frame(maxHeight: step == .start && !dynamicTypeSize.isLarge ? 300 : 440)
             .fixedSize(horizontal: false, vertical: step == .start)
         }
         .background(Color.canvas, in: UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous))
@@ -165,13 +166,14 @@ struct AddressFormView: View {
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: 52)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+        .highContrastBorder(cornerRadius: Radius.field)
         if let cepError {
             Label(cepError, ph: "exclamationmark.circle").font(.inter(.footnote)).foregroundStyle(Color.danger)
         }
 
         HStack {
             Rectangle().fill(Color(.separator)).frame(height: 1)
-            Text("ou").font(.inter(.footnote)).foregroundStyle(.secondary)
+            Text("ou").font(.inter(.footnote)).foregroundStyle(Color.muted)
             Rectangle().fill(Color(.separator)).frame(height: 1)
         }
 
@@ -201,10 +203,10 @@ struct AddressFormView: View {
                     .font(.inter(.body, .semibold))
                 Text([address.neighborhood, address.city, address.state].filter { !$0.isEmpty }.joined(separator: ", "))
                     .font(.inter(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 Text("Pino no lugar errado? Arraste o mapa.")
                     .font(.inter(.caption))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color.muted)
             }
             Spacer(minLength: 0)
             if isNew {
@@ -213,10 +215,10 @@ struct AddressFormView: View {
             }
         }
 
-        HStack(spacing: Spacing.sm) {
+        AdaptiveStack {
             field("Número", text: $address.number, field: .number)
                 .keyboardType(.numbersAndPunctuation)
-                .frame(width: 110)
+                .frame(maxWidth: dynamicTypeSize.isLarge ? .infinity : 110)
             field("Complemento (opcional)", text: $address.complement, field: .complement)
                 .textContentType(.streetAddressLine2)
         }
@@ -227,12 +229,12 @@ struct AddressFormView: View {
             Picker("Tipo de local", selection: $address.placeType.animation()) {
                 ForEach(PlaceType.allCases) { Text($0.title).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmentedStyle()
             if address.placeType == .outro {
                 field("Apelido (ex.: Casa da mãe, Sítio)", text: $nickname, field: .nickname)
             } else if address.placeType == .obra {
                 Text("Em obra, diga na referência onde o entregador chega (portão, caçamba, mestre de obras).")
-                    .font(.inter(.caption)).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(Color.muted)
             }
         }
 
@@ -242,7 +244,7 @@ struct AddressFormView: View {
                 Text("Eu").tag(false)
                 Text("Outra pessoa").tag(true)
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmentedStyle()
             if someoneElseReceives {
                 field("Nome de quem recebe", text: $address.recipientName, field: .recipientName)
                     .textContentType(.name)
@@ -263,11 +265,12 @@ struct AddressFormView: View {
     }
 
     private func field(_ title: String, text: Binding<String>, field: Field) -> some View {
-        TextField(title, text: text)
+        TextField(title, text: text, prompt: Text(title).foregroundStyle(Color.muted))
             .focused($focused, equals: field)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: 48)
             .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+            .highContrastBorder(cornerRadius: Radius.field)
     }
 
     private var canSave: Bool {

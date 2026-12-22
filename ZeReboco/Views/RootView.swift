@@ -24,6 +24,15 @@ struct RootView: View {
         "\(backend.baseURLString)|\(account.selectedAddress?.id.uuidString ?? "")"
     }
 
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    /// Lupa da aba Busca: a única aba com ícone de contorno, então é a que engrossa.
+    private var searchIcon: String {
+        let isHeavy = legibilityWeight == .bold || contrast == .increased
+        return isHeavy ? Phosphor.bolder("ph-magnifying-glass") : "ph-magnifying-glass"
+    }
+
     var body: some View {
         @Bindable var router = router
         TabView(selection: $router.selectedTab) {
@@ -42,7 +51,7 @@ struct RootView: View {
             }
             .badge(orders.activeOrders.count)
             // No iOS 26 a aba de busca fica separada, à direita da barra de vidro.
-            Tab("Busca", image: "ph-magnifying-glass", value: AppTab.search, role: .search) {
+            Tab("Busca", image: searchIcon, value: AppTab.search, role: .search) {
                 SearchView()
                     .tint(.primary)
             }

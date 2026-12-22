@@ -22,15 +22,8 @@ extension View {
         }
     }
 
-    /// Fundo de barras fixas no rodapé. No iOS 26 não há fundo: o botão de vidro flutua sobre o conteúdo.
-    @ViewBuilder
-    func bottomBarBackground() -> some View {
-        if #available(iOS 26.0, *) {
-            self
-        } else {
-            background(.bar)
-        }
-    }
+    /// Fundo de barras fixas no rodapé (veja `BottomBarBackground`).
+    func bottomBarBackground() -> some View { modifier(BottomBarBackground()) }
 
     /// Cápsula de vidro interativo (seletor de quantidade).
     @ViewBuilder
@@ -73,6 +66,8 @@ private struct BrandButtonLabel: ViewModifier {
         let color = isEnabled ? Color.brandDeep : Color.secondary
         content
             .foregroundStyle(color)
+            .multilineTextAlignment(.center)
+            .floatingBarTypeSize()
             .progressViewStyle(BrandButtonSpinner(color: color))
     }
 }

@@ -71,7 +71,7 @@ struct UserAvatar: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Circle().fill(placeholderFill)
-                    .overlay { PhIcon("person.fill", size: size * 0.45) }
+                    .overlay { PhIcon("person.fill", size: size * 0.45, fixedSize: true) }
             }
         }
         .frame(width: size, height: size)

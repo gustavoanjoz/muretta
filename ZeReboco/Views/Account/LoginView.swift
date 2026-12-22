@@ -36,6 +36,7 @@ struct LoginView: View {
                     Text("E-mail")
                 } footer: {
                     Text("Vamos mandar um código de 6 números. Sem senha.")
+                        .foregroundStyle(Color.muted)
                 }
 
                 if codeSent {

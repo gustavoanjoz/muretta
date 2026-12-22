@@ -41,8 +41,8 @@ struct ProductThumbnail: View {
             .fill(Color(.tertiarySystemFill))
             .frame(width: size, height: size)
             .overlay {
-                PhIcon(symbol, size: size * 0.42)
-                    .foregroundStyle(.secondary)
+                PhIcon(symbol, size: size * 0.42, fixedSize: true)
+                    .foregroundStyle(Color.muted)
             }
     }
 }

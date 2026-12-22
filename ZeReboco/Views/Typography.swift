@@ -8,6 +8,7 @@ import CoreText
 /// - `Font.inter`: Inter, para o texto normal (nome do item no card, preços, listas, formulários).
 ///
 /// As duas usam `relativeTo:` e por isso acompanham o Dynamic Type do iPhone.
+/// Com "Texto em Negrito" ligado, cada peso sobe um degrau (`bolder`).
 /// Os arquivos ficam em ZeReboco/Fonts (instâncias estáticas das fontes variáveis do
 /// Google Fonts, licença OFL) e são registrados em tempo de execução por `AppFonts.register()`.
 enum AppFonts {
@@ -15,6 +16,8 @@ enum AppFonts {
         case semibold = "BricolageGrotesque-SemiBold"
         case bold = "BricolageGrotesque-Bold"
         case extraBold = "BricolageGrotesque-ExtraBold"
+
+        var bolder: Brand { self == .semibold ? .bold : .extraBold }
     }
 
     enum Text: String {
@@ -22,6 +25,8 @@ enum AppFonts {
         case medium = "Inter-Medium"
         case semibold = "Inter-SemiBold"
         case bold = "Inter-Bold"
+
+        var bolder: Text { self == .regular ? .semibold : .bold }
     }
 
     /// Registra as fontes do pacote do app. Chamar uma vez, antes da primeira tela.
@@ -50,17 +55,18 @@ enum AppFonts {
         }
     }
 
-    /// Títulos da barra de navegação em Bricolage Grotesque, escalando com o Dynamic Type.
+    /// Títulos da barra de navegação em Bricolage Grotesque, escalando com o Dynamic Type
+    /// até o que cabe na barra (que tem altura fixa).
     private static func configureNavigationBar() {
         let appearance = UINavigationBar.appearance()
         if let large = UIFont(name: Brand.extraBold.rawValue, size: 34) {
             appearance.largeTitleTextAttributes = [
-                .font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)
+                .font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large, maximumPointSize: 44)
             ]
         }
         if let inline = UIFont(name: Brand.bold.rawValue, size: 17) {
             appearance.titleTextAttributes = [
-                .font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline)
+                .font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline, maximumPointSize: 24)
             ]
         }
     }
@@ -69,11 +75,13 @@ enum AppFonts {
 extension Font {
     /// Fonte de marca/destaque (Bricolage Grotesque).
     static func brand(_ style: TextStyle = .title3, _ weight: AppFonts.Brand = .bold) -> Font {
-        .custom(weight.rawValue, size: AppFonts.size(for: style), relativeTo: style)
+        let weight = UIAccessibility.isBoldTextEnabled ? weight.bolder : weight
+        return .custom(weight.rawValue, size: AppFonts.size(for: style), relativeTo: style)
     }
 
     /// Fonte de texto normal (Inter).
     static func inter(_ style: TextStyle = .body, _ weight: AppFonts.Text = .regular) -> Font {
-        .custom(weight.rawValue, size: AppFonts.size(for: style), relativeTo: style)
+        let weight = UIAccessibility.isBoldTextEnabled ? weight.bolder : weight
+        return .custom(weight.rawValue, size: AppFonts.size(for: style), relativeTo: style)
     }
 }

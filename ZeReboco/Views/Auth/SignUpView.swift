@@ -40,7 +40,7 @@ struct SignUpView: View {
                     .font(.brand(.title, .extraBold))
                 Text(subtitle)
                     .font(.inter(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
 
                 fields
 
@@ -62,7 +62,7 @@ struct SignUpView: View {
                 if step == .finish {
                     Text("Ao criar a conta, você concorda com os termos de uso e a política de privacidade da Muretta.")
                         .font(.inter(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             .padding(Spacing.md)
@@ -150,7 +150,7 @@ struct SignUpView: View {
             HStack {
                 Text(usesServerCode ? "Servidor de teste: código \(expectedCode)." : "Modo de teste: código \(expectedCode).")
                     .font(.inter(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 Spacer()
                 Button("Usar código") { code = expectedCode }
                     .font(.inter(.footnote, .semibold))

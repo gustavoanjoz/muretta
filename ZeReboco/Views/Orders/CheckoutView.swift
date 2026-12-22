@@ -28,6 +28,7 @@ struct CheckoutView: View {
     @State private var quote: APIQuote?
     @State private var quoteError: String?
     @FocusState private var focusedField: Field?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Field { case notes, change }
     private var changeForCents: Int? {
@@ -96,10 +97,12 @@ struct CheckoutView: View {
                             Label("Adicionar endereço", ph: "plus")
                         }
                     }
-                    TextField("Observações para o entregador (opcional)", text: $notes, axis: .vertical)
+                    TextField("Observações para o entregador (opcional)", text: $notes,
+                              prompt: Text("Observações para o entregador (opcional)").foregroundStyle(Color.muted),
+                              axis: .vertical)
                         .focused($focusedField, equals: .notes)
                 } header: {
-                    Text("Endereço de entrega")
+                    MutedSectionHeader(title: "Endereço de entrega")
                 } footer: {
                     if backend.isOnline && !backend.isLoggedIn {
                         Label("Entre com seu e-mail na aba Conta para fazer pedidos.", ph: "person.crop.circle.badge.exclamationmark")
@@ -109,6 +112,7 @@ struct CheckoutView: View {
                             .foregroundStyle(Color.danger)
                     } else {
                         Label("\(cart.store?.name ?? catalog.storeName) · entrega em \(cart.pricing.eta)", ph: "clock")
+                            .foregroundStyle(Color.muted)
                     }
                 }
 
@@ -120,7 +124,7 @@ struct CheckoutView: View {
                                     Text(policy.title)
                                     Text(policy.detail)
                                         .font(.inter(.caption))
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.muted)
                                 }
                             } icon: {
                                 PhIcon(policy.symbol)
@@ -131,7 +135,7 @@ struct CheckoutView: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 } header: {
-                    Text("Se faltar algum item")
+                    MutedSectionHeader(title: "Se faltar algum item")
                 }
 
                 Section {
@@ -154,7 +158,7 @@ struct CheckoutView: View {
                         }
                     }
                 } header: {
-                    Text("Pagamento na entrega")
+                    MutedSectionHeader(title: "Pagamento na entrega")
                 } footer: {
                     if let changeError {
                         Label(changeError, ph: "exclamationmark.circle")
@@ -162,7 +166,7 @@ struct CheckoutView: View {
                     }
                 }
 
-                Section("Resumo") {
+                Section(muted: "Resumo") {
                     LabeledContent("Itens", value: "\(cart.count)")
                     LabeledContent("Subtotal", value: Money.format(cents: cart.subtotalCents))
                     LabeledContent("Entrega",
@@ -192,8 +196,10 @@ struct CheckoutView: View {
                             ProgressView()
                         } else {
                             Text(placeButtonTitle)
-                                .lineLimit(1)
+                                // O total nunca some: com texto grande, quebra em mais linhas.
+                                .lineLimit(dynamicTypeSize.isLarge ? 3 : 1)
                                 .minimumScaleFactor(0.8)
+                                .multilineTextAlignment(.center)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -202,6 +208,7 @@ struct CheckoutView: View {
                 .disabled(!canPlace)
                 .padding(Spacing.md)
                 .bottomBarBackground()
+                .floatingBarTypeSize()
             }
             .sheet(isPresented: $isAddingAddress) { AddressFormView() }
             .task(id: quoteKey) { await refreshQuote() }
@@ -234,7 +241,7 @@ struct CheckoutView: View {
             }
             if let vehicle = quote?.deliveryVehicle {
                 Label(vehicle.title, ph: vehicle.symbol)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
             ForEach(quote?.problems ?? [], id: \.self) { problem in
                 Label(DeliveryTime.problemMessage(problem), ph: "exclamationmark.triangle.fill")
@@ -246,6 +253,7 @@ struct CheckoutView: View {
             }
         } footer: {
             Text("Se passar do horário, use \"Reportar problema\" no pedido. A loja vê na hora.")
+                .foregroundStyle(Color.muted)
         }
     }
 

@@ -20,14 +20,16 @@ struct ProductDetailView: View {
     @State private var scrollOffset: CGFloat = 0
 
     let product: Product
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var store: StoreInfo { catalog.storeInfo(for: product) }
     private var category: Category? { catalog.category(for: product) }
     private var inCart: Int { cart.quantity(of: product) }
 
     /// Altura da foto abaixo da barra: quadrada, até 55% da tela (iPhone pequeno ainda mostra o preço).
+    /// Com texto grande, até 35%, para nome e preço aparecerem sem rolar.
     private func heroHeight(width: CGFloat, screenHeight: CGFloat) -> CGFloat {
-        min(width, screenHeight * 0.55)
+        min(width, screenHeight * (dynamicTypeSize.isLarge ? 0.35 : 0.55))
     }
 
     /// A folha sobe 28 pt por cima da foto.
@@ -151,8 +153,8 @@ struct ProductDetailView: View {
     private var heroSymbol: some View {
         ZStack {
             Color(.tertiarySystemFill)
-            PhIcon(product.symbol, size: 96)
-                .foregroundStyle(.secondary)
+            PhIcon(product.symbol, size: 96, fixedSize: true)
+                .foregroundStyle(Color.muted)
         }
     }
 
@@ -179,12 +181,15 @@ struct ProductDetailView: View {
             Text(product.name)
                 .font(.brand(.title2, .extraBold))
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                PriceText(cents: product.priceCents, style: .title, weight: .bold)
-                Text("por \(product.unit)")
-                    .font(.inter(.subheadline))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            AdaptiveStack(spacing: Spacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    PriceText(cents: product.priceCents, style: .title, weight: .bold)
+                        .layoutPriority(1)
+                    Text("por \(product.unit)")
+                        .font(.inter(.subheadline))
+                        .foregroundStyle(Color.muted)
+                }
+                if !dynamicTypeSize.isLarge { Spacer(minLength: 0) }
                 if inCart > 0 {
                     Label("\(inCart) no carrinho", ph: "cart.fill", size: 14)
                         .font(.inter(.footnote, .semibold))
@@ -209,18 +214,19 @@ struct ProductDetailView: View {
                     Text(store.name)
                         .font(.inter(.subheadline, .semibold))
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    HStack(spacing: Spacing.sm) {
+                        .lineLimit(dynamicTypeSize.isLarge ? nil : 1)
+                        .multilineTextAlignment(.leading)
+                    AdaptiveStack {
                         Label(store.etaText, ph: "clock", size: 12)
                         Label(store.deliveryFeeCents == 0 ? "Entrega grátis" : Money.format(cents: store.deliveryFeeCents),
                               ph: "bicycle", size: 12)
                     }
                     .font(.inter(.caption))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .labelStyle(CompactLabelStyle())
                 }
                 Spacer(minLength: 0)
-                PhIcon("chevron.right", size: 13).foregroundStyle(.tertiary)
+                PhIcon("chevron.right", size: 13).foregroundStyle(Color.muted)
             }
             .card()
         }
@@ -236,10 +242,10 @@ struct ProductDetailView: View {
                 .font(.brand(.headline))
             Text(product.detail)
                 .font(.inter(.body))
-                .foregroundStyle(.secondary)
-                .lineLimit(isDescriptionExpanded ? nil : 4)
+                .foregroundStyle(Color.muted)
+                .lineLimit(isDescriptionExpanded || dynamicTypeSize.isLarge ? nil : 4)
                 .fixedSize(horizontal: false, vertical: true)
-            if product.detail.count > 180 {
+            if product.detail.count > 180 && !dynamicTypeSize.isLarge {
                 Button(isDescriptionExpanded ? "Ler menos" : "Ler mais") {
                     withAnimation(.snappy) { isDescriptionExpanded.toggle() }
                 }
@@ -285,7 +291,7 @@ struct ProductDetailView: View {
     }
 
     private var addToCartBar: some View {
-        HStack(spacing: Spacing.md) {
+        AdaptiveStack(spacing: dynamicTypeSize.isLarge ? Spacing.sm : Spacing.md) {
             QuantityStepper(quantity: $quantity)
             Button {
                 if cart.conflicts(with: store) {
@@ -296,6 +302,7 @@ struct ProductDetailView: View {
             } label: {
                 Text("Adicionar · \(Money.format(cents: product.priceCents * quantity))")
                     .contentTransition(.numericText())
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .brandProminentButton()
@@ -303,6 +310,7 @@ struct ProductDetailView: View {
         }
         .padding(Spacing.md)
         .bottomBarBackground()
+        .floatingBarTypeSize()
         .sensoryFeedback(.success, trigger: addedCount)
     }
 }

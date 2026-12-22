@@ -18,8 +18,13 @@ struct HomeBannerCarousel: View {
     @State private var current: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// "Quase 16:9": um pouco mais baixo, para caber mais da tela abaixo.
-    private let aspect: CGFloat = 16 / 8.5
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// "Quase 16:9": um pouco mais baixo, para caber mais da tela abaixo. Com texto grande, mais alto.
+    private var aspect: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return 1.1 }
+        return dynamicTypeSize.isLarge ? 1.5 : 16 / 8.5
+    }
 
     var body: some View {
         VStack(spacing: Spacing.sm) {
@@ -27,6 +32,7 @@ struct HomeBannerCarousel: View {
                 LazyHStack(spacing: Spacing.sm) {
                     ForEach(slides) { slide in
                         BannerCard(slide: slide)
+                            .floatingBarTypeSize()
                             .aspectRatio(aspect, contentMode: .fit)
                             .containerRelativeFrame(.horizontal)
                             .id(slide.id)
@@ -51,7 +57,8 @@ struct HomeBannerCarousel: View {
         .task(id: current) {
             // Troca sozinho a cada 5 s; tocar/arrastar reinicia a contagem.
             // Parado com "Reduzir movimento" ou no Modo de Pouca Energia (celular simples, bateria fraca).
-            guard !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled, slides.count > 1 else { return }
+            // Com texto grande também: quem lê com calma não perde o banner no meio.
+            guard !reduceMotion, !dynamicTypeSize.isLarge, !ProcessInfo.processInfo.isLowPowerModeEnabled, slides.count > 1 else { return }
             try? await Task.sleep(for: .seconds(5))
             guard !Task.isCancelled else { return }
             let index = slides.firstIndex { $0.id == current } ?? 0
@@ -62,13 +69,14 @@ struct HomeBannerCarousel: View {
 
 private struct BannerCard: View {
     let slide: HomeBannerCarousel.Slide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var background: LinearGradient {
         switch slide.style {
         case .ink:
             LinearGradient(colors: [.brandDeep, Color(red: 0.11, green: 0.04, blue: 0.19)], startPoint: .topLeading, endPoint: .bottomTrailing)
         case .success:
-            LinearGradient(colors: [Color(red: 0.10, green: 0.55, blue: 0.33), Color(red: 0.04, green: 0.33, blue: 0.20)],
+            LinearGradient(colors: [Color(red: 0.08, green: 0.49, blue: 0.29), Color(red: 0.04, green: 0.33, blue: 0.20)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         case .brand:
             LinearGradient(colors: [.brandYellow, Color(red: 1.0, green: 0.77, blue: 0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -78,7 +86,10 @@ private struct BannerCard: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             background
-            if let category = slide.category {
+            // Com texto grande o desenho sai: o texto ocupa o banner inteiro e passaria por cima dele.
+            if dynamicTypeSize.isLarge {
+                EmptyView()
+            } else if let category = slide.category {
                 Image(category.imageName)
                     .resizable()
                     .scaledToFit()
@@ -87,7 +98,7 @@ private struct BannerCard: View {
                     .offset(x: 18, y: 14)
                     .accessibilityHidden(true)
             } else if let symbol = slide.symbol {
-                PhIcon(symbol, size: 96)
+                PhIcon(symbol, size: 96, fixedSize: true)
                     .foregroundStyle(slide.style == .ink ? Color.brandYellow : .white.opacity(0.25))
                     .rotationEffect(.degrees(-12))
                     .offset(x: 10, y: 10)
@@ -96,17 +107,16 @@ private struct BannerCard: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(slide.kicker)
                     .font(.inter(.footnote, .semibold))
-                    .opacity(0.85)
                 Text(slide.title)
                     .font(.brand(.title, .extraBold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
                 Text(slide.subtitle)
                     .font(.inter(.footnote, .medium))
-                    .lineLimit(2)
-                    .opacity(0.9)
-                    .frame(maxWidth: 220, alignment: .leading)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: dynamicTypeSize.isLarge ? .infinity : 220, alignment: .leading)
             }
             .foregroundStyle(slide.style == .brand ? Color.brandDeep : .white)
             .padding(Spacing.md)

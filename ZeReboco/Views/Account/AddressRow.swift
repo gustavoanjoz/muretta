@@ -7,22 +7,22 @@ struct AddressRow: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             PhIcon(address.symbol, size: 24)
-                .foregroundStyle(.secondary)
-                .frame(width: 28)
+                .foregroundStyle(Color.muted)
+                .frame(minWidth: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(address.label).font(.inter(.headline, .semibold))
                 Text(address.firstLine).font(.inter(.subheadline))
                 if !address.secondLine.isEmpty {
-                    Text(address.secondLine).font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text(address.secondLine).font(.inter(.footnote)).foregroundStyle(Color.muted)
                 }
                 if !address.reference.isEmpty {
-                    Text("Ref.: \(address.reference)").font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text("Ref.: \(address.reference)").font(.inter(.footnote)).foregroundStyle(Color.muted)
                 }
                 if !address.recipientName.isEmpty {
                     Label("Recebe: \(address.recipientName)", ph: "person.fill")
                         .font(.inter(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             Spacer(minLength: 0)

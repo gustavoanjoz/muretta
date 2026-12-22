@@ -48,6 +48,17 @@ Pedido do Gustavo em 13/12/2026: mesmo jeito de app de banco moderno, com pouca 
 | `Color.brandDeep` | #351657 | fundos escuros e texto sobre o amarelo | 15:1 com branco; 10,7:1 com o amarelo |
 | `Color.brandYellow` | #FFD65A | botão principal, destaques sobre roxo ou preto | nunca em texto ou ícone sobre fundo claro (1,4:1) |
 
+## Acessibilidade (22/12/2026)
+Pedido do Gustavo: muito idoso vai usar o app. O app segue os ajustes do iPhone, sem tela própria.
+- **Texto em Negrito**: `Font.inter` e `Font.brand` sobem um peso; os ícones de contorno trocam para o Phosphor Bold.
+- **Aumentar Contraste**: ícones no Phosphor Bold, cinza/verde/vermelho mais fortes e contorno em cartões e campos (`highContrastBorder`).
+- **Tamanho do Texto**: a partir de `isLarge` (xxLarge), linhas lado a lado viram coluna (`AdaptiveStack`) e nomes deixam de ser cortados. Ícones crescem até 1,8x. Barras fixas, banners e avisos param em `accessibility2` (`floatingBarTypeSize`).
+- **Todo ícone novo de contorno** precisa do par `ph-<nome>-bold` no Assets. Ícone dentro de moldura de tamanho fixo usa `fixedSize: true`.
+- **Cinza** de texto e ícone é `Color.muted` (≥ 5,9:1 no claro). Não usar `.secondary` nem `.tertiary` (3,1:1 a 3,4:1 no claro). Título de seção: `Section(muted:)`.
+- Barras fixas do rodapé ganham fundo com texto grande ou "Aumentar Contraste" (`bottomBarBackground`).
+- Nada troca sozinho (banner, abertura) com texto grande; avisos ficam 4 s, ou 6 s com botão.
+- **Conferir**: Actions > iOS build > Run workflow fotografa as telas nesses ajustes e roda a auditoria da Apple.
+
 ## Espaçamento
 Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cartão `Radius.card 16`.
 

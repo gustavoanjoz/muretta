@@ -27,13 +27,15 @@ struct IconBadge: View {
     let symbol: String
     var tone: Color = .primary
     var size: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var dynamicScale: CGFloat = 1
 
     var body: some View {
+        let size = size * IconScale.capped(dynamicScale)
         Circle()
             .fill(tone.opacity(0.14))
             .frame(width: size, height: size)
             .overlay {
-                PhIcon(symbol, size: size * 0.5)
+                PhIcon(symbol, size: size * 0.5, fixedSize: true)
                     .foregroundStyle(tone)
             }
             .accessibilityHidden(true)

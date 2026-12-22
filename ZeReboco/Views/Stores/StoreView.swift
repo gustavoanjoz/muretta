@@ -170,14 +170,13 @@ struct StoreView: View {
             if !store.placeLine.isEmpty {
                 Text(store.placeLine)
                     .font(.inter(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
+                    .multilineTextAlignment(.center)
             }
-            HStack(spacing: Spacing.sm) {
-                infoPill(store.etaText, symbol: "clock")
-                infoPill(store.deliveryFeeCents == 0 ? "Entrega grátis" : Money.format(cents: store.deliveryFeeCents), symbol: "bicycle")
-                if store.minOrderCents > 0 {
-                    infoPill("Mín. \(Money.format(cents: store.minOrderCents))", symbol: "cart")
-                }
+            // Lado a lado se couber; com texto grande, uma embaixo da outra.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) { infoPills }
+                VStack(spacing: Spacing.sm) { infoPills }
             }
             if !store.isOpen || !store.deliversHere {
                 Label(store.isOpen ? "Esta loja não entrega no seu endereço" : "Fechada agora",
@@ -192,6 +191,15 @@ struct StoreView: View {
         .background(alignment: .top) {
             LinearGradient(colors: [color, color.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 140)
+        }
+    }
+
+    @ViewBuilder
+    private var infoPills: some View {
+        infoPill(store.etaText, symbol: "clock")
+        infoPill(store.deliveryFeeCents == 0 ? "Entrega grátis" : Money.format(cents: store.deliveryFeeCents), symbol: "bicycle")
+        if store.minOrderCents > 0 {
+            infoPill("Mín. \(Money.format(cents: store.minOrderCents))", symbol: "cart")
         }
     }
 
@@ -224,7 +232,7 @@ struct StoreView: View {
                 .font(.inter(.subheadline, .medium))
                 .foregroundStyle(selected ? Color(.systemBackground) : .primary)
                 .padding(.horizontal, Spacing.md)
-                .frame(minHeight: 34)
+                .frame(minHeight: 44)
                 .background(selected ? Color.primary : Color.surface, in: Capsule())
         }
         .buttonStyle(.plain)

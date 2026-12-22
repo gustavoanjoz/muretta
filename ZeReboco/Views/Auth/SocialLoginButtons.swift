@@ -20,6 +20,8 @@ struct SocialLoginButtons: View {
                     Text("Continuar com Apple")
                 }
                 .font(.system(.body, weight: .semibold))
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.xs)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                 .background(colorScheme == .dark ? Color.white : Color.black, in: Capsule())
@@ -43,6 +45,8 @@ struct SocialLoginButtons: View {
                 }
                 // Padrão do Google: fundo branco, borda cinza, texto escuro (#1F1F1F) e o "G" de 4 cores.
                 .font(.system(.body, weight: .semibold))
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.xs)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(Color(red: 0.12, green: 0.12, blue: 0.12))
                 .background(Color.white, in: Capsule())

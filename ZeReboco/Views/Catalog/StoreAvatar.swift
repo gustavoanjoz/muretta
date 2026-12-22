@@ -72,7 +72,7 @@ struct StoreAvatar: View {
                 .fill(LinearGradient(colors: [.white.opacity(0.22), .clear], startPoint: .top, endPoint: .center))
             if size >= 44 {
                 VStack(spacing: size * 0.02) {
-                    PhIcon("storefront", size: size * 0.3)
+                    PhIcon("storefront", size: size * 0.3, fixedSize: true)
                     Text(initials)
                         .font(.custom(AppFonts.Brand.extraBold.rawValue, fixedSize: size * 0.24))
                 }

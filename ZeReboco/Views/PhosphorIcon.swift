@@ -5,6 +5,8 @@ import SwiftUI
 /// O código continua usando os nomes dos SF Symbols ("house.fill", "cart"...) como chave;
 /// `PhIcon` troca pelo desenho do Phosphor guardado em Assets.xcassets/Phosphor
 /// (SVG vetorial, modo template para pegar a cor do `foregroundStyle`).
+/// Com "Texto em Negrito" ou "Aumentar Contraste" ligado no iPhone, o ícone de contorno troca para o
+/// peso Bold do Phosphor (asset `<nome>-bold`). Os que já são `-bold` ou `-fill` ficam como estão.
 /// Nome sem par no mapa cai no SF Symbol, para nunca ficar sem ícone.
 /// Os ícones 3D das categorias (CategoryIcon) não passam por aqui.
 enum Phosphor {
@@ -25,6 +27,7 @@ enum Phosphor {
         "checkmark": "ph-check-bold",
         "checkmark.circle.fill": "ph-check-circle-fill",
         "chevron.down": "ph-caret-down-bold",
+        "chevron.right": "ph-caret-right-bold",
         "circle": "ph-circle",
         "clock": "ph-clock",
         "clock.badge.checkmark.fill": "ph-clock-countdown-fill",
@@ -77,22 +80,39 @@ enum Phosphor {
         "xmark.circle.fill": "ph-x-circle-fill",
     ]
 
-    static func asset(for systemName: String) -> String? { assets[systemName] }
+    /// `heavy`: usa o desenho mais grosso, quando existe.
+    static func asset(for systemName: String, heavy: Bool = false) -> String? {
+        assets[systemName].map { heavy ? bolder($0) : $0 }
+    }
+
+    /// Asset do peso Bold de um ícone de contorno.
+    static func bolder(_ asset: String) -> String {
+        asset.hasSuffix("-bold") || asset.hasSuffix("-fill") ? asset : asset + "-bold"
+    }
 }
 
-/// Ícone Phosphor com tamanho em pontos, que acompanha o Dynamic Type.
+/// Ícone Phosphor com tamanho em pontos, que acompanha o Dynamic Type (até 1,8x) e engrossa com
+/// "Texto em Negrito" e "Aumentar Contraste". `fixedSize`: para ícone dentro de moldura de tamanho fixo
+/// e ilustrações grandes.
 struct PhIcon: View {
     let systemName: String
     var size: CGFloat = 20
-    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+    var fixedSize = false
+    @ScaledMetric(relativeTo: .body) private var dynamicScale: CGFloat = 1
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @Environment(\.colorSchemeContrast) private var contrast
 
-    init(_ systemName: String, size: CGFloat = 20) {
+    init(_ systemName: String, size: CGFloat = 20, fixedSize: Bool = false) {
         self.systemName = systemName
         self.size = size
+        self.fixedSize = fixedSize
     }
 
+    private var scale: CGFloat { fixedSize ? 1 : IconScale.capped(dynamicScale) }
+    private var isHeavy: Bool { legibilityWeight == .bold || contrast == .increased }
+
     var body: some View {
-        if let asset = Phosphor.asset(for: systemName) {
+        if let asset = Phosphor.asset(for: systemName, heavy: isHeavy) {
             Image(asset)
                 .renderingMode(.template)
                 .resizable()
@@ -100,7 +120,7 @@ struct PhIcon: View {
                 .frame(width: size * scale, height: size * scale)
         } else {
             Image(systemName: systemName)
-                .font(.system(size: size * scale * 0.85))
+                .font(.system(size: size * scale * 0.85, weight: isHeavy ? .bold : .regular))
                 .frame(width: size * scale, height: size * scale)
         }
     }

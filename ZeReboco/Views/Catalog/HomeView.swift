@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Aba Início: topo com ZB, endereço e conta; carrossel de banners; categorias em 2x5; destaques.
+/// Aba Início: topo com símbolo, endereço e conta; carrossel de banners; categorias em 2x5; destaques.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(CatalogStore.self) private var catalog
@@ -15,8 +15,14 @@ struct HomeView: View {
     @Environment(\.reloadCatalog) private var reloadCatalog
     @Environment(SnackbarCenter.self) private var snackbar
 
-    /// 5 colunas (2 linhas de 5, a última é "Todas"); 3 nos tamanhos de acessibilidade.
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 3 : 5 }
+    /// 5 colunas (2 linhas de 5, a última é "Todas"); 3 com texto grande e 2 nos tamanhos de acessibilidade,
+    /// para o nome da categoria caber inteiro.
+    private var columnCount: Int {
+        if dynamicTypeSize.isAccessibilitySize { return 2 }
+        return dynamicTypeSize.isLarge ? 3 : 5
+    }
+    private var categoryIconSize: CGFloat { dynamicTypeSize.isLarge ? 72 : 56 }
+    @ScaledMetric(relativeTo: .headline) private var projectCardWidth: CGFloat = 150
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: columnCount)
     }
@@ -27,6 +33,12 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     VStack(spacing: Spacing.md) {
                         topBar
+                        if dynamicTypeSize.isAccessibilitySize {
+                            addressPill
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, Spacing.md)
+                                .floatingBarTypeSize()
+                        }
                         HomeBannerCarousel(slides: bannerSlides)
                     }
                     .padding(.top, Spacing.sm)
@@ -89,7 +101,30 @@ struct HomeView: View {
         }
     }
 
-    /// ZB · endereço · conta. Enquanto não houver foto de perfil, a conta é um ícone de usuário.
+    /// Endereço de entrega. Nos tamanhos de acessibilidade ganha uma linha só dele, embaixo do símbolo e da conta.
+    private var addressPill: some View {
+        Button {
+            isChoosingAddress = true
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                PhIcon(account.selectedAddress?.symbol ?? "location.fill", size: 16)
+                Text(account.selectedAddress?.firstLine ?? "Escolha o endereço")
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                PhIcon("chevron.down", size: 12)
+            }
+            .font(.inter(.subheadline, .semibold))
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
+            .frame(minHeight: 44)
+            .background(.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Entregar em \(account.selectedAddress?.firstLine ?? "endereço não escolhido")")
+        .accessibilityHint("Toque para trocar o endereço de entrega")
+    }
+
+    /// Símbolo · endereço · conta. Enquanto não houver foto de perfil, a conta é um ícone de usuário.
     private var topBar: some View {
         HStack(spacing: Spacing.sm) {
             // Símbolo da marca (tijolo correndo) no lugar das iniciais: o nome pode mudar, o símbolo fica.
@@ -101,24 +136,7 @@ struct HomeView: View {
                 .accessibilityLabel("Muretta")
                 .accessibilityAddTraits(.isHeader)
 
-            Button {
-                isChoosingAddress = true
-            } label: {
-                HStack(spacing: Spacing.xs) {
-                    PhIcon(account.selectedAddress?.symbol ?? "location.fill", size: 16)
-                    Text(account.selectedAddress?.firstLine ?? "Escolha o endereço")
-                        .lineLimit(1)
-                    PhIcon("chevron.down", size: 12)
-                }
-                .font(.inter(.subheadline, .semibold))
-                .padding(.horizontal, Spacing.md)
-                .frame(minHeight: 44)
-                .background(.white.opacity(0.2), in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity)
-            .accessibilityLabel("Entregar em \(account.selectedAddress?.firstLine ?? "endereço não escolhido")")
-            .accessibilityHint("Toque para trocar o endereço de entrega")
+            if dynamicTypeSize.isAccessibilitySize { Spacer() } else { addressPill }
 
             Button {
                 isShowingAccount = true
@@ -172,7 +190,8 @@ struct HomeView: View {
 
     /// Até 9 categorias e, na última casa, "Todas".
     private var categoriesSection: some View {
-        let shown = Array(catalog.categories.prefix(columnCount * 2 - 1))
+        // Grade sempre completa: 10 casas em 5 ou 2 colunas, 9 em 3 colunas.
+        let shown = Array(catalog.categories.prefix(columnCount == 3 ? 8 : 9))
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Text("Categorias")
                 .font(.brand(.title3))
@@ -181,18 +200,18 @@ struct HomeView: View {
                 ForEach(shown) { category in
                     NavigationLink(value: category) {
                         categoryTile(name: category.name) {
-                            CategoryIcon(category: category, size: 56, overflows: true)
+                            CategoryIcon(category: category, size: categoryIconSize, overflows: true)
                         }
                     }
                     .buttonStyle(.plain)
                 }
                 NavigationLink(value: AllCategoriesRoute()) {
                     categoryTile(name: "Todas") {
-                        RoundedRectangle(cornerRadius: 56 * 0.22, style: .continuous)
+                        RoundedRectangle(cornerRadius: categoryIconSize * 0.22, style: .continuous)
                             .fill(Color.surface)
-                            .frame(width: 56, height: 56)
-                            .overlay { PhIcon("square.grid.2x2.fill", size: 24).foregroundStyle(.secondary) }
-                            .padding(.top, 56 * 0.16)
+                            .frame(width: categoryIconSize, height: categoryIconSize)
+                            .overlay { PhIcon("square.grid.2x2.fill", size: categoryIconSize * 0.43, fixedSize: true).foregroundStyle(Color.muted) }
+                            .padding(.top, categoryIconSize * 0.16)
                     }
                 }
                 .buttonStyle(.plain)
@@ -210,7 +229,7 @@ struct HomeView: View {
                 .foregroundStyle(.primary)
                 .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.85)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
@@ -256,15 +275,16 @@ struct HomeView: View {
                                 Text(project.title)
                                     .font(.brand(.headline, .bold))
                                     .foregroundStyle(.primary)
-                                    .lineLimit(2, reservesSpace: true)
+                                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
                                     .multilineTextAlignment(.leading)
                                 Text(project.subtitle)
                                     .font(.inter(.caption))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2, reservesSpace: true)
+                                    .foregroundStyle(Color.muted)
+                                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
                                     .multilineTextAlignment(.leading)
                             }
-                            .frame(width: 150, height: 170, alignment: .leading)
+                            .frame(width: min(max(150, projectCardWidth), 270), alignment: .leading)
+                            .frame(minHeight: 170)
                             .card()
                         }
                         .buttonStyle(.plain)
@@ -319,7 +339,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text("Nenhuma loja perto deste endereço ainda.")
                             .font(.inter(.subheadline))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                         Button("Trocar endereço") { isChoosingAddress = true }
                             .font(.inter(.subheadline, .semibold))
                     }

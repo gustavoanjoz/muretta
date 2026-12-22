@@ -36,7 +36,7 @@ struct PhotoSearchView: View {
                             Text(headline).font(.brand(.headline))
                             Text(isReading ? "Olhando a foto e a embalagem…" : "Toque num termo para buscar por ele.")
                                 .font(.inter(.footnote))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                         }
                         if isReading { Spacer(); ProgressView() }
                     }
@@ -52,7 +52,7 @@ struct PhotoSearchView: View {
                                             .font(.inter(.subheadline, .medium))
                                             .foregroundStyle(.primary)
                                             .padding(.horizontal, Spacing.md)
-                                            .frame(minHeight: 36)
+                                            .frame(minHeight: 44)
                                             .background(Color.surface, in: Capsule())
                                     }
                                     .buttonStyle(.plain)
@@ -70,6 +70,7 @@ struct PhotoSearchView: View {
                                 Label("Não achei esse produto", ph: "camera.fill")
                             } description: {
                                 Text("Tente de mais perto, com a embalagem ou o nome virado para a câmera.")
+                                    .foregroundStyle(Color.muted)
                             } actions: {
                                 Button("Tirar outra foto") {
                                     dismiss()
@@ -79,7 +80,7 @@ struct PhotoSearchView: View {
                             }
                         }
                     } else {
-                        Section("Pode ser um destes") {
+                        Section(muted: "Pode ser um destes") {
                             ForEach(products) { product in
                                 NavigationLink(value: product) { ProductRow(product: product) }
                             }

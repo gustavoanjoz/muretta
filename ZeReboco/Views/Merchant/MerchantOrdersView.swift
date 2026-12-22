@@ -18,13 +18,13 @@ struct MerchantOrdersView: View {
             if let errorMessage {
                 Label(errorMessage, ph: "exclamationmark.triangle")
                     .font(.inter(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
 
             Section {
                 if openOrders.isEmpty && !isLoading {
                     Text("Nenhum pedido em andamento.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
                 ForEach(openOrders) { order in
                     MerchantOrderRow(order: order, isBusy: busyOrderID == order.id) { stage in
@@ -36,7 +36,7 @@ struct MerchantOrdersView: View {
             }
 
             if !finishedOrders.isEmpty {
-                Section("Finalizados") {
+                Section(muted: "Finalizados") {
                     ForEach(finishedOrders) { order in
                         MerchantOrderRow(order: order, isBusy: false) { _ in }
                     }
@@ -47,12 +47,13 @@ struct MerchantOrdersView: View {
                 Button("Abrir a loja") { Task { await setStore(open: true) } }
                 Button("Fechar a loja", role: .destructive) { Task { await setStore(open: false) } }
                 if let storeMessage {
-                    Text(storeMessage).font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text(storeMessage).font(.inter(.footnote)).foregroundStyle(Color.muted)
                 }
             } header: {
                 Text("Loja")
             } footer: {
                 Text("Com a loja fechada, os clientes não conseguem fazer pedidos.")
+                    .foregroundStyle(Color.muted)
             }
         }
         .navigationTitle("Minha loja")
@@ -120,7 +121,7 @@ private struct MerchantOrderRow: View {
                             .foregroundStyle(order.stage.tone)
                         Text(subtitle)
                             .font(.inter(.footnote))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                     }
                 }
             }
