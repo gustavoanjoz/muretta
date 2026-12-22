@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.product
 
+import com.zereboco.app.designsystem.theme.isLargeText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -143,7 +144,7 @@ fun ProductScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 420.dp)
-                        .aspectRatio(1f)
+                        .aspectRatio(if (isLargeText()) 1.5f else 1f)
                         .clip(MaterialTheme.shapes.large)
                         .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), MaterialTheme.shapes.large),
                 )
@@ -240,15 +241,15 @@ private fun StoreCard(store: Store, onOpen: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 ZeIcon(ZeIcons.Store, contentDescription = null, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Vendido por", style = MaterialTheme.typography.bodyLarge)
+                if (!isLargeText()) Text("Vendido por", style = MaterialTheme.typography.bodyLarge)
                 // O nome da loja ocupa todo o espaço que sobra (antes metade ia para um espaçador e o nome cortava).
                 Row(
                     Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, if (isLargeText()) Alignment.Start else Alignment.End),
                 ) {
                     StoreAvatar(store.name, store.brandColor, size = 24.dp)
-                    Text(store.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(store.name, style = MaterialTheme.typography.bodyMedium, maxLines = if (isLargeText()) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 }
                 ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
             }
@@ -260,21 +261,18 @@ private fun StoreCard(store: Store, onOpen: () -> Unit) {
 @Composable
 private fun AddBar(product: Product, quantity: Int, onQuantity: (Int) -> Unit, enabled: Boolean, outOfStock: Boolean, onAdd: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(Spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            QuantityStepper(value = quantity, onChange = onQuantity)
-            PrimaryButton(
-                text = if (outOfStock) "Esgotado" else "Adicionar · ${formatMoney(product.priceCents * quantity)}",
-                onClick = onAdd,
-                enabled = enabled,
-                modifier = Modifier.weight(1f),
-            )
+        val bar = Modifier.fillMaxWidth().navigationBarsPadding().padding(Spacing.md)
+        val label = if (outOfStock) "Esgotado" else "Adicionar · ${formatMoney(product.priceCents * quantity)}"
+        if (isLargeText()) {
+            Column(bar, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                QuantityStepper(value = quantity, onChange = onQuantity)
+                PrimaryButton(text = label, onClick = onAdd, enabled = enabled, modifier = Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(bar, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                QuantityStepper(value = quantity, onChange = onQuantity)
+                PrimaryButton(text = label, onClick = onAdd, enabled = enabled, modifier = Modifier.weight(1f))
+            }
         }
     }
 }

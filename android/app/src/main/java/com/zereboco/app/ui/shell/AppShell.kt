@@ -1,5 +1,7 @@
 package com.zereboco.app.ui.shell
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -63,7 +65,10 @@ fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostC
                         connectivity,
                         modifier = if (currentTab == null) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier,
                     )
-                    if (currentTab != null) {
+                    // A barra tem altura fixa: os nomes das abas crescem até 1,3x, para não quebrar no meio.
+                    val density = LocalDensity.current
+                    val barDensity = Density(density.density, density.fontScale.coerceAtMost(1.3f))
+                    if (currentTab != null) CompositionLocalProvider(LocalDensity provides barDensity) {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                             TopLevel.entries.forEach { tab ->
                                 val selected = tab == currentTab
@@ -80,7 +85,7 @@ fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostC
                                         val badge = if (tab == TopLevel.Cart && cartCount > 0) cartCount else 0
                                         BadgedBox(badge = {
                                             if (badge > 0) {
-                                                Badge(containerColor = ZeTheme.colors.brand, contentColor = ZeTheme.colors.onBrand) {
+                                                Badge(containerColor = ZeTheme.colors.brandButton, contentColor = ZeTheme.colors.onBrand) {
                                                     Text(if (badge > 99) "99+" else badge.toString())
                                                 }
                                             }

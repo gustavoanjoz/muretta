@@ -1,5 +1,6 @@
 package com.zereboco.app.designsystem.component
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.zereboco.app.designsystem.theme.Spacing
 import com.zereboco.app.designsystem.theme.ZeTheme
 
-/** Botão principal: laranja da marca, texto branco em negrito (contraste de texto grande). */
+/** Botão principal: laranja da marca num tom em que o texto branco tem contraste de texto comum. */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -38,7 +39,7 @@ fun PrimaryButton(
             .semantics { if (loading) contentDescription = "$text, carregando" },
         shape = MaterialTheme.shapes.extraLarge,
         colors = ButtonDefaults.buttonColors(
-            containerColor = ZeTheme.colors.brand,
+            containerColor = ZeTheme.colors.brandButton,
             contentColor = ZeTheme.colors.onBrand,
         ),
         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
@@ -51,7 +52,7 @@ fun PrimaryButton(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
         }
     }
 }

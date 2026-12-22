@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.category
 
+import com.zereboco.app.designsystem.theme.isLargeText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,7 @@ fun AllCategoriesScreen(
     val homeStoreId by viewModel.homeStoreId.collectAsStateWithLifecycle()
     Scaffold(topBar = { ZeTopBar("Categorias", onBack = onBack) }) { padding ->
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Fixed(if (isLargeText()) 2 else 3),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = Spacing.md, end = Spacing.md,

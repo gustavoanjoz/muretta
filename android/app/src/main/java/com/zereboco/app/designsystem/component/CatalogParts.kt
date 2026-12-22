@@ -1,5 +1,6 @@
 package com.zereboco.app.designsystem.component
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -105,7 +106,8 @@ fun StoreAvatar(name: String, brandColor: String?, size: Dp, modifier: Modifier 
             color = fg,
             fontFamily = Bricolage,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = MaterialTheme.typography.titleLarge.fontSize * (size.value / 48f),
+            // Proporcional ao círculo, que não cresce com a fonte do celular.
+            fontSize = with(LocalDensity.current) { (size * 0.46f).toSp() },
         )
     }
 }
@@ -121,7 +123,7 @@ fun Badge(text: String, container: Color, content: Color, modifier: Modifier = M
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         if (icon != null) ZeIcon(icon, contentDescription = null, size = 14.dp, tint = content)
-        Text(text, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = content)
     }
 }
 

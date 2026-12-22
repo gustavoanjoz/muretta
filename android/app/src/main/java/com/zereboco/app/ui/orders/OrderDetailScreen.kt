@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.orders
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,12 +158,12 @@ private fun Timeline(current: OrderStatus) {
             val done = step.step <= current.step
             val now = step == current
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(24.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 24.dp)) {
                     ZeIcon(
                         if (done) ZeIcons.CheckFill else ZeIcons.Clock,
                         contentDescription = null,
                         size = 20.dp,
-                        tint = if (done) ZeTheme.colors.brand else MaterialTheme.colorScheme.outlineVariant,
+                        tint = if (done) ZeTheme.colors.brand else MaterialTheme.colorScheme.outline,
                     )
                     if (i < OrderStatus.Flow.lastIndex) {
                         Box(Modifier.width(2.dp).height(14.dp).background(if (step.step < current.step) ZeTheme.colors.brand else MaterialTheme.colorScheme.outlineVariant))
@@ -203,8 +204,8 @@ private fun ItemsCard(o: OrderDetail) {
             Text("Itens", style = MaterialTheme.typography.titleMedium)
             o.items.forEach { item ->
                 Row {
-                    Text("${item.qty}×", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp))
-                    Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("${item.qty}×", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 36.dp))
+                    Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = 5, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text(formatMoney(item.unitPriceCents * item.qty), style = MaterialTheme.typography.bodyMedium)
                 }
             }

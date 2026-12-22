@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.account
 
+import com.zereboco.app.designsystem.theme.isLargeText
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -321,8 +322,19 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         // O título nunca quebra no meio ("Endere-ços"): quem encolhe é o detalhe à direita.
         // Sem peso, o título é medido primeiro e fica inteiro; o detalhe ocupa o resto, alinhado à direita.
-        Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+        // Com fonte grande os dois não cabem lado a lado: o detalhe vai para baixo do título.
+        val large = isLargeText()
+        if (large) {
+            Column(Modifier.weight(1f).padding(vertical = Spacing.sm)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (detail != null) {
+                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        }
+        if (!large) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             if (detail != null) {
                 Text(
                     detail,
