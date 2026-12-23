@@ -2,7 +2,7 @@
 
 App Android nativo em **Kotlin + Jetpack Compose + Material Design 3** (pedido do Gustavo: M3 comum,
 M3 Expressive só se algum caso pedir). Mesmo repositório do app iOS (SwiftUI, na raiz) e do backend
-(`backend/`). Telas e fluxos seguem o app React Native (`mobile/`, PR 33), que tem paridade com o iOS.
+(`backend/`). Telas e fluxos seguem o app iOS.
 
 ## Público e prioridades
 
@@ -30,13 +30,11 @@ No PC (com o Android SDK):
 cd android
 ./gradlew testDebugUnitTest      # testes de unidade
 ./gradlew lintRelease            # lint
-./gradlew installDebug           # instala no emulador aberto (AVD Muretta)
+./gradlew installDebug           # instala no emulador aberto (AVD aberto)
 ./gradlew assembleRelease        # APK com R8 em app/build/outputs/apk/release
 ```
 
-Identificador: `com.muretta.app` (o `.debug` no build de depuração), para conviver com o APK
-do React Native (`com.muretta.app`) no mesmo aparelho. Trocar para `com.muretta.app` quando o
-nativo substituir o RN.
+Identificador: `com.muretta.app` (com `.debug` no build de depuração).
 
 ## Arquitetura
 

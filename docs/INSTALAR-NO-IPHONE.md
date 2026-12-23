@@ -23,4 +23,4 @@ Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com 
 - A Apple ID grátis aceita até 3 apps instalados assim ao mesmo tempo.
 - Se preferir, use uma Apple ID separada só para isso.
 - O .ipa fica disponível no GitHub por 14 dias; depois disso, rode o build de novo em Actions > iOS build > *Run workflow*.
-- Se aparecer erro de "bundle id", ative a opção de alterar o Bundle ID nas opções avançadas do Sideloadly.
+- Se aparecer erro de "bundle id", ative a opção de alterar o Bundle ID nas opções avançadas do Sideloadly. O login com Google só funciona com o id `com.muretta.app`.
