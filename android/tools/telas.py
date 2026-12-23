@@ -238,6 +238,7 @@ if tap('Informe seu endereço', wait=3) or tap('Trocar endereço'):
     shot('08l-inicio-com-endereco')
 
 # Checkout sem conta (não faz pedido de verdade) e Pedidos.
+start()
 tap('Carrinho', contains=False)
 if tap('Finalizar pedido'):
     time.sleep(2)

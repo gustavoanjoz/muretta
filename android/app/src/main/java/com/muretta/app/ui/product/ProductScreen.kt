@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -34,8 +32,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -57,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -72,7 +67,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,6 +78,8 @@ import com.muretta.app.core.model.Store
 import com.muretta.app.core.util.formatMoney
 import com.muretta.app.designsystem.component.Badge
 import com.muretta.app.designsystem.component.MurettaTextButton
+import com.muretta.app.designsystem.component.OverlayBarHeight
+import com.muretta.app.designsystem.component.OverlayTopBar
 import com.muretta.app.designsystem.component.PriceText
 import com.muretta.app.designsystem.component.PrimaryButton
 import com.muretta.app.designsystem.component.QuantityStepper
@@ -95,7 +91,6 @@ import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
 import com.muretta.app.designsystem.theme.Bricolage
 import com.muretta.app.designsystem.theme.CardShape
-import com.muretta.app.designsystem.theme.MinTouch
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.isLargeText
@@ -146,7 +141,7 @@ fun ProductScreen(
     val scroll = rememberScrollState()
     val hero = heroHeight()
     // O nome entra na barra (com fundo) só depois que o título da folha passou por baixo dela.
-    val titleAt = with(LocalDensity.current) { (hero - SheetOverlap - BarHeight).toPx() }
+    val titleAt = with(LocalDensity.current) { (hero - SheetOverlap - OverlayBarHeight).toPx() }
     val showsTitle by remember(titleAt) { derivedStateOf { scroll.value > titleAt } }
     // A foto tem fundo branco também no tema escuro: ícones escuros por cima dela.
     StatusBarIcons(dark = if (current?.imageUrl != null && !showsTitle) true else null)
@@ -199,7 +194,7 @@ fun ProductScreen(
                     }
                 }
             }
-            ProductTopBar(
+            OverlayTopBar(
                 title = current.name,
                 showsTitle = showsTitle,
                 onBack = onBack,
@@ -233,7 +228,6 @@ fun ProductScreen(
 
 /** Quanto a folha sobe por cima da foto; é também o raio dos cantos dela. */
 private val SheetOverlap = 28.dp
-private val BarHeight = 64.dp
 
 /**
  * Foto quadrada, até 55% da altura da tela (celular pequeno ainda mostra o preço). Com letra grande,
@@ -269,43 +263,6 @@ private fun HeroPhoto(product: Product, height: Dp, scroll: ScrollState) {
                 .fillMaxSize()
                 .padding(start = Spacing.xl, end = Spacing.xl, top = top + Spacing.md, bottom = SheetOverlap + Spacing.md),
         )
-    }
-}
-
-/** Voltar e compartilhar sobre a foto; ganha fundo e o nome do produto quando o título some. */
-@Composable
-private fun ProductTopBar(title: String, showsTitle: Boolean, onBack: () -> Unit, onShare: () -> Unit) {
-    val alpha by animateFloatAsState(if (showsTitle) 1f else 0f, label = "barra")
-    val surface = MaterialTheme.colorScheme.surface
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .drawBehind { drawRect(surface, alpha = alpha) }
-            .statusBarsPadding()
-            .heightIn(min = BarHeight)
-            .padding(horizontal = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        val buttons = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        )
-        FilledIconButton(onClick = onBack, colors = buttons, modifier = Modifier.size(MinTouch)) {
-            MurettaIcon(MurettaIcons.Back, contentDescription = "Voltar")
-        }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            // O leitor de tela já lê o nome na folha.
-            modifier = Modifier.weight(1f).graphicsLayer { this.alpha = alpha }.clearAndSetSemantics { },
-        )
-        FilledIconButton(onClick = onShare, colors = buttons, modifier = Modifier.size(MinTouch)) {
-            MurettaIcon(MurettaIcons.Share, contentDescription = "Compartilhar")
-        }
     }
 }
 

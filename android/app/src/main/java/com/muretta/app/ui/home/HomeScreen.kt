@@ -33,6 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +75,8 @@ import com.muretta.app.core.model.Store
 import com.muretta.app.core.network.toAppError
 import com.muretta.app.designsystem.component.CategoryTile
 import com.muretta.app.designsystem.component.ErrorMessage
-import com.muretta.app.designsystem.component.LightStatusBarIcons
+import com.muretta.app.designsystem.component.StatusBarIcons
+import com.muretta.app.designsystem.component.StatusBarScrim
 import com.muretta.app.designsystem.component.PagingFooter
 import com.muretta.app.designsystem.component.SectionTitle
 import com.muretta.app.designsystem.component.StaleDataNotice
@@ -109,7 +113,15 @@ fun HomeScreen(
     onOpenAddresses: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    LightStatusBarIcons()
+    val list = rememberLazyListState()
+    // O roxo vai até 60% do topo: passou disso, a barra de status volta ao padrão e ganha fundo.
+    val pastHeader by remember {
+        derivedStateOf {
+            list.firstVisibleItemIndex > 0 ||
+                list.firstVisibleItemScrollOffset > (list.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: Int.MAX_VALUE) * 0.55f
+        }
+    }
+    StatusBarIcons(dark = if (pastHeader) null else false)
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val userInitials by viewModel.userInitials.collectAsStateWithLifecycle()
     val userPhoto by viewModel.userPhoto.collectAsStateWithLifecycle()
@@ -160,6 +172,7 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(
+            state = list,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
@@ -192,6 +205,7 @@ fun HomeScreen(
             }
             storesSection(stores, onOpenStore)
         }
+        StatusBarScrim(visible = pastHeader)
     }
 }
 
@@ -297,16 +311,20 @@ private fun HomeHeader(
     Box(
         Modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    0f to colors.brandDeep,
-                    0.45f to colors.brandFill,
-                    0.6f to colors.brandFill,
-                    // Última faixa lisa: sem ela, algumas GPUs riscam uma linha roxa na borda de baixo.
-                    0.98f to canvas,
-                    1f to canvas,
-                ),
-            ),
+            .drawBehind {
+                // Desenhado à mão e um pouco além da borda: com o degradê terminando na borda, a
+                // última linha saía roxa em algumas GPUs.
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to colors.brandDeep,
+                        0.45f to colors.brandFill,
+                        0.6f to colors.brandFill,
+                        0.97f to canvas,
+                        1f to canvas,
+                        endY = size.height * 1.02f,
+                    ),
+                )
+            },
     ) {
         Column(
             Modifier
