@@ -7,7 +7,7 @@ import okhttp3.Response
 
 /** Servidores prontos (Conta > Servidor). O primeiro é o padrão. Iguais aos do app RN. */
 enum class Server(val title: String, val shortTitle: String, val url: String) {
-    Nuvem("Nuvem (Cloudflare)", "Nuvem", "https://muretta-api.ze-reboco-api.workers.dev/"),
+    Nuvem("Nuvem (Cloudflare)", "Nuvem", "https://muretta-api.muretta.workers.dev/"),
     Emulador("Este PC (emulador Android)", "Este PC", "http://10.0.2.2:8787/"),
     ;
 
