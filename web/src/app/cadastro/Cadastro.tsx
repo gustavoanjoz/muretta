@@ -11,7 +11,7 @@ import {
 } from '@/components/lime/ui/alert-dialog';
 import { ArrowLeft, CheckmarkFilled, CircleDash, Icon, StepCurrent } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
-import { BrandLogo } from '../Brand';
+import { TopBar } from '../TopBar';
 import { navigate, onLinkClick, useLocation } from '../lib/router';
 import { clearDraft, EMPTY, loadDraft, saveDraft, savePhoto, STEPS, toInput, validate, type Errors, type Form, type StepId } from './form';
 import { StepBody } from './etapas';
@@ -78,18 +78,9 @@ export default function Cadastro({ path }: { path: string }) {
 function Frame({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header action={action} />
+      <TopBar action={action} />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-end px-4 py-8 sm:justify-start sm:px-6 sm:pt-12">{children}</main>
     </div>
-  );
-}
-
-function Header({ action }: { action?: React.ReactNode }) {
-  return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
-      <a href="/" onClick={onLinkClick} aria-label="Muretta, portal da loja" className="rounded-sm"><BrandLogo className="h-5 w-auto" /></a>
-      {action}
-    </header>
   );
 }
 
@@ -184,7 +175,7 @@ function Wizard({ path, app, onSent }: { path: string; app: Application | null; 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header action={!app && <Button variant="ghost" onClick={() => setResetOpen(true)}>Recomeçar</Button>} />
+      <TopBar action={!app && <Button variant="ghost" onClick={() => setResetOpen(true)}>Recomeçar</Button>} />
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col lg:grid lg:grid-cols-[13rem_minmax(0,36rem)] lg:gap-16 lg:pt-12">
         <StepList at={at} firstOpen={firstOpen} complete={complete} />
         <form ref={form} noValidate onSubmit={submit} onBlur={onBlur} className="flex min-w-0 flex-1 flex-col">

@@ -69,8 +69,9 @@ A loja se cadastra sozinha em `/cadastro`, a equipe confere e aprova. Tipos em `
 | `POST /v1/merchant/applications` | qualquer pessoa, sem login | Cria o usuário e o pedido de cadastro. Devolve `{ token, application }` |
 | `GET /v1/merchant/application` | dono do cadastro | `{ application }` ou `{ application: null }`. A tela de análise lê daqui |
 | `PATCH /v1/merchant/applications/:id` | dono do cadastro | Reenvia depois de um pedido de ajuste, com o corpo completo e sem `owner.password`. Só vale em `changes_requested`; volta para `in_review` |
-| `GET /v1/admin/applications?status=` | admin | Fila de análise, a mais antiga primeiro |
-| `POST /v1/admin/applications/:id/decision` | admin | `{ status: "approved" }`, `{ status: "changes_requested", requests: [{ section, message }] }` ou `{ status: "rejected", reject_reason }` |
+| `GET /v1/admin/applications` | admin | `{ applications: ApplicationRow[] }`: os `Application` mais `city`, `state` e `logo` (miniatura por URL) |
+| `GET /v1/admin/applications/:id` | admin | `{ application: ApplicationDetail }`: a linha mais `input` (o corpo enviado, sem senha) e `registry` |
+| `POST /v1/admin/applications/:id/decision` | admin | `{ status: "approved" }`, `{ status: "changes_requested", requests: [{ section, message }] }` ou `{ status: "rejected", reject_reason }`. Devolve o `ApplicationDetail` atualizado |
 
 Corpo do envio:
 
@@ -90,7 +91,9 @@ Corpo do envio:
 
 `Application` devolvido: `id`, `code` (protocolo curto), `status` (`in_review`, `changes_requested`, `approved`, `rejected`), `submitted_at`, `store_name`, `owner_email`, `requests: [{ section, message }]`, `reject_reason`. `section` é `empresa`, `endereco`, `loja`, `entrega` ou `acesso`, e abre a etapa certa no portal.
 
-Erros que a tela já trata: `409 cnpj_in_use` e `409 email_in_use`.
+Erros que a tela já trata: `409 cnpj_in_use`, `409 email_in_use` e, na decisão, `409 already_decided` (outra pessoa da equipe decidiu antes).
+
+A tela da equipe fica em `/admin` (tipos em `src/lib/api/admin.ts`). `last_requests` traz o que foi pedido antes do reenvio. `registry` é o que a Receita diz do CNPJ, consultado pelo servidor: `{ situation, legal_name, cep, number, address }`, ou `null` se não respondeu ou não achou. Todas as rotas `/v1/admin/*` precisam conferir o papel `admin` no servidor: a página é pública e só esconde dados porque a API recusa.
 
 O que muda no backend:
 
@@ -101,5 +104,5 @@ O que muda no backend:
 - **Foto:** chega reduzida pelo navegador (até 1000 px, JPEG, estimativa: 100 a 300 KB). O servidor deve limitar o corpo a 1 MB e conferir se é imagem.
 - **E-mail:** o aviso da decisão e a confirmação do endereço dependem do envio de e-mail, que ainda não está ligado. Com ele, a etapa Acesso ganha o código de 6 dígitos (`/v1/auth/email/start` e `/verify`). Sem confirmação, alguém pode cadastrar o e-mail de outra pessoa.
 - **Proteção:** a rota de envio é pública. Limite por IP (por exemplo, 5 por hora) e Turnstile, que tem plano grátis.
-- **Consulta de CNPJ e CEP:** hoje o navegador chama a BrasilAPI direto, só para preencher campos. É serviço público, sem garantia; se falhar, a pessoa digita. O servidor não deve confiar nesses dados: a análise confere a situação do CNPJ na Receita.
+- **Consulta de CNPJ e CEP:** hoje o navegador chama a BrasilAPI direto, só para preencher campos. É serviço público, sem garantia; se falhar, a pessoa digita. O servidor não deve confiar nesses dados: ele faz a própria consulta e devolve em `registry`.
 - **Falta texto jurídico:** termos de uso e política de privacidade para lojas. A tela hoje só pede a declaração de que a pessoa representa a empresa.

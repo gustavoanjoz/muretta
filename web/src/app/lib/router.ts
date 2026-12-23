@@ -38,5 +38,7 @@ export function pageOf(path: string): PageKey {
   return 'pedidos';
 }
 
+/** Área da equipe da Muretta, também separada do portal da loja. */
+export const isAdmin = (path: string) => path === '/admin' || path.startsWith('/admin/');
 /** O cadastro de loja nova fica fora do portal: sem barra lateral, sem pedidos e sem alarme. */
 export const isSignup = (path: string) => path === '/cadastro' || path.startsWith('/cadastro/');

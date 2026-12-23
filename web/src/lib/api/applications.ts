@@ -32,6 +32,8 @@ export interface Application {
   /** Preenchido quando a equipe pede ajuste: o que corrigir e em qual etapa. */
   requests: { section: ApplicationSection; message: string }[];
   reject_reason: string | null;
+  /** O que a equipe tinha pedido antes deste reenvio, para ela conferir se foi corrigido. */
+  last_requests?: { section: ApplicationSection; message: string }[];
 }
 
 export interface ApplicationApi {
@@ -45,7 +47,15 @@ export interface ApplicationApi {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const KEY = 'mu_cadastro_enviado';
+export const DEMO_KEY = 'mu_cadastro_enviado';
+/** Dados enviados na demonstração, sem a senha: é daqui que a tela da equipe lê. */
+export const DEMO_INPUT_KEY = 'mu_cadastro_enviado_dados';
+const KEY = DEMO_KEY;
+
+function keepInput(input: ApplicationInput) {
+  const { password: _p, ...owner } = input.owner;
+  try { localStorage.setItem(DEMO_INPUT_KEY, JSON.stringify({ ...input, owner })); } catch { /* sem espaço: só não aparece na fila */ }
+}
 
 const demo: ApplicationApi = {
   mode: 'demo',
@@ -55,6 +65,7 @@ const demo: ApplicationApi = {
   },
   async submit(input) {
     await wait(700);
+    keepInput(input);
     return save({
       id: crypto.randomUUID(),
       code: String(Math.floor(1000 + Math.random() * 9000)),
@@ -68,8 +79,9 @@ const demo: ApplicationApi = {
   },
   async resubmit(_id, input) {
     await wait(700);
+    keepInput(input);
     const app = (await demo.current())!;
-    return save({ ...app, status: 'in_review', submitted_at: new Date().toISOString(), store_name: input.store.name, owner_email: input.owner.email, requests: [] });
+    return save({ ...app, status: 'in_review', submitted_at: new Date().toISOString(), store_name: input.store.name, owner_email: input.owner.email, requests: [], last_requests: app.requests });
   },
   async simulate(status) {
     const app = (await demo.current())!;
@@ -83,7 +95,7 @@ const demo: ApplicationApi = {
       reject_reason: status === 'rejected' ? 'O CNPJ informado é de outro ramo de atividade.' : null,
     });
   },
-  reset: () => localStorage.removeItem(KEY),
+  reset: () => { localStorage.removeItem(KEY); localStorage.removeItem(DEMO_INPUT_KEY); },
 };
 
 function save(a: Application) {
@@ -91,17 +103,19 @@ function save(a: Application) {
   return a;
 }
 
+export const caller = (base: string) => async <T,>(path: string, method = 'GET', body?: unknown): Promise<T> => {
+  const token = localStorage.getItem('zr_token');
+  const res = await fetch(base + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `http_${res.status}`);
+  return res.json();
+};
+
 function live(base: string): ApplicationApi {
-  async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-    const token = localStorage.getItem('zr_token');
-    const res = await fetch(base + path, {
-      method,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `http_${res.status}`);
-    return res.json();
-  }
+  const call = caller(base);
   return {
     mode: 'live',
     async current() {

@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/lime/ui/skeleton';
 import { ErrorState } from '@/components/lime/ui/error-state';
 import { DeliveryTruck, Icon } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
-import { isSignup, navigate, onLinkClick, pageOf, useLocation } from './lib/router';
+import { isAdmin, isSignup, navigate, onLinkClick, pageOf, useLocation } from './lib/router';
 import { NAV, Sidebar } from './Sidebar';
 import { boot, shutdown, useActiveOrders, useSound } from './lib/store';
 
@@ -16,6 +16,7 @@ const Pedidos = lazy(() => import('./pages/Pedidos'));
 const Catalogo = lazy(() => import('./pages/Catalogo'));
 const Loja = lazy(() => import('./pages/Loja'));
 const Cadastro = lazy(() => import('./cadastro/Cadastro'));
+const Equipe = lazy(() => import('./admin/Equipe'));
 
 export function App() {
   const { path } = useLocation();
@@ -23,7 +24,9 @@ export function App() {
     <div className="lime min-h-dvh bg-page text-fg">
       <LimePortalProvider>
         <ToastProvider>
-          {isSignup(path) ? <Suspense fallback={<PageSkeleton />}><Cadastro path={path} /></Suspense> : <Portal />}
+          {isSignup(path) ? <Suspense fallback={<PageSkeleton />}><Cadastro path={path} /></Suspense>
+            : isAdmin(path) ? <Suspense fallback={<PageSkeleton />}><Equipe path={path} /></Suspense>
+            : <Portal />}
         </ToastProvider>
       </LimePortalProvider>
     </div>

@@ -23,6 +23,7 @@ export default function AccountMenu({ trigger, defaultOpen }: { trigger: ReactEl
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => navigate('/loja')}>Editar dados da loja</DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/cadastro')}>Ver o cadastro de loja nova</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate('/admin')}>Ver a tela da equipe</DropdownMenuItem>
         <DropdownMenuItem disabled>Sair (modo demonstração)</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,6 +1,6 @@
 // Dados do cadastro: valores do formulário, validação por etapa, rascunho e envio.
 import type { ApplicationInput, ApplicationSection } from '@/lib/api/applications';
-import { centsToMoney, moneyToCents } from '../lib/format';
+import { moneyToCents } from '../lib/format';
 import { isCep, isCnpj, isEmail, isMobile, isPhone, isTime, isUf, plainCnpj } from '../lib/validate';
 
 export const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -82,7 +82,6 @@ export function validate(step: StepId, f: Form, hasAccount: boolean): Errors {
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Taxa zero é resposta válida ("entrega grátis"); maskMoney apagaria o zero. */
 export const maskFee = (v: string, mask: (v: string) => string) => (/^0+$/.test(digits(v)) ? '0' : mask(v));
-export const moneyLabel = (v: string) => `R$ ${centsToMoney(moneyToCents(v))}`;
 
 export function toInput(f: Form, hasAccount: boolean): ApplicationInput {
   return {
