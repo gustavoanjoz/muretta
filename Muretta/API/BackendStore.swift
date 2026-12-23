@@ -12,7 +12,7 @@ final class BackendStore {
     private static let roleKey = "backend.role"
     private static let tokenAccount = "token"
 
-    /// Ex.: https://ze-reboco-api.<conta>.workers.dev. Vazio = modo offline.
+    /// Ex.: https://muretta-api.<conta>.workers.dev. Vazio = modo offline.
     var baseURLString: String {
         didSet { UserDefaults.standard.set(baseURLString, forKey: Self.urlKey) }
     }

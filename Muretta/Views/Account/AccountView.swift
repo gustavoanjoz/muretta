@@ -254,7 +254,7 @@ struct ServerSettingsView: View {
 
     /// Opções prontas. String vazia = sem servidor (catálogo de teste no próprio app).
     static let presets: [(title: String, detail: String, url: String)] = [
-        ("Muretta na nuvem", "ze-reboco-api.ze-reboco-api.workers.dev", "https://ze-reboco-api.ze-reboco-api.workers.dev"),
+        ("Muretta na nuvem", "muretta-api.ze-reboco-api.workers.dev", "https://muretta-api.ze-reboco-api.workers.dev"),
         ("Catálogo de teste", "Sem servidor, pedidos simulados", ""),
     ]
     private static let customTag = "custom"

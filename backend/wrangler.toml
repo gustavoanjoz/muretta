@@ -12,8 +12,8 @@ GOOGLE_CLIENT_ID = "1064522491731-lar8d4hij1n51kfrtdplhvqfqamglf72.apps.googleus
 [[d1_databases]]
 binding = "DB"
 database_name = "muretta"
-# Banco criado em 2026-12-12 na conta do Gustavo.
-database_id = "2affc4cf-865c-4653-8311-82b399cf99e1"
+# Banco criado em 2026-12-23 na conta do Gustavo (cópia do antigo ze-reboco).
+database_id = "0d91549e-387c-46d7-95c0-1ff4a94de7e9"
 migrations_dir = "migrations"
 
 # Fotos (R2): o R2 exige ativar uma assinatura no painel, mesmo com cota gratuita.
