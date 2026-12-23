@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -22,6 +23,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -65,11 +67,13 @@ fun AllCategoriesScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         CategoryTile(category.id, category.name, size = size)
-                        Text(
+                        val style = MaterialTheme.typography.labelLarge
+                        // Nome de uma palavra só ("Ferramentas") encolhe até caber, em vez de quebrar no meio.
+                        BasicText(
                             category.name,
-                            style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            style = style.copy(textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface),
+                            maxLines = if (' ' in category.name) 2 else 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                         )
                     }
                 }
