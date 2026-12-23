@@ -1,5 +1,8 @@
 package com.zereboco.app.ui.home
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.zereboco.app.designsystem.theme.isLargeText
+import com.zereboco.app.ui.catalog.shelfCardWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,12 +69,12 @@ import com.zereboco.app.core.model.Store
 import com.zereboco.app.core.network.toAppError
 import com.zereboco.app.designsystem.component.CategoryTile
 import com.zereboco.app.designsystem.component.ErrorMessage
-import com.zereboco.app.designsystem.component.InitialsAvatar
 import com.zereboco.app.designsystem.component.LightStatusBarIcons
 import com.zereboco.app.designsystem.component.PagingFooter
 import com.zereboco.app.designsystem.component.SectionTitle
 import com.zereboco.app.designsystem.component.StaleDataNotice
 import com.zereboco.app.designsystem.component.StatusMessage
+import com.zereboco.app.designsystem.component.UserAvatar
 import com.zereboco.app.designsystem.icon.ZeIcon
 import com.zereboco.app.designsystem.icon.ZeIcons
 import com.zereboco.app.designsystem.theme.Bricolage
@@ -82,6 +85,7 @@ import com.zereboco.app.ui.catalog.ProductCard
 import com.zereboco.app.ui.catalog.StoreRow
 import com.zereboco.app.ui.catalog.StoreRowSkeleton
 import com.zereboco.app.ui.shell.LocalConnectivity
+import java.io.File
 
 /**
  * Aba Início: topo laranja (ZB · endereço · conta), categorias 2x5 com "Todas" por último e
@@ -102,6 +106,7 @@ fun HomeScreen(
     LightStatusBarIcons()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val userInitials by viewModel.userInitials.collectAsStateWithLifecycle()
+    val userPhoto by viewModel.userPhoto.collectAsStateWithLifecycle()
     val address by viewModel.address.collectAsStateWithLifecycle()
     val stores = viewModel.stores.collectAsLazyPagingItems()
     val connectivity = LocalConnectivity.current
@@ -139,7 +144,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
-            item(key = "topo", contentType = "topo") { HomeHeader(address = address, userInitials = userInitials, onOpenAccount = onOpenAccount, onOpenAddresses = onOpenAddresses) }
+            item(key = "topo", contentType = "topo") { HomeHeader(address = address, userInitials = userInitials, userPhoto = userPhoto, onOpenAccount = onOpenAccount, onOpenAddresses = onOpenAddresses) }
             item(key = "categorias", contentType = "categorias") {
                 CategoryGrid(
                     categories = categories,
@@ -179,7 +184,7 @@ private fun LazyListScope.shelf(
                         onClick = { onOpenProduct(product.id, product.storeId) },
                         storeName = store?.name,
                         storeColor = store?.brandColor,
-                        modifier = Modifier.width(148.dp),
+                        modifier = Modifier.width(shelfCardWidth()),
                     )
                 }
             }
@@ -245,7 +250,7 @@ private fun LazyListScope.storesSection(stores: LazyPagingItems<Store>, onOpenSt
 
 /** Topo laranja da marca que se apaga até a cor do fundo. */
 @Composable
-private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: () -> Unit, onOpenAddresses: () -> Unit) {
+private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File?, onOpenAccount: () -> Unit, onOpenAddresses: () -> Unit) {
     val colors = ZeTheme.colors
     val canvas = MaterialTheme.colorScheme.surface
     val pill = Color.White.copy(alpha = 0.2f)
@@ -255,8 +260,8 @@ private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: 
             .background(
                 Brush.verticalGradient(
                     0f to colors.brandDeep,
-                    0.5f to colors.brand,
-                    0.72f to colors.brand,
+                    0.5f to colors.brandButton,
+                    0.72f to colors.brandButton,
                     1f to canvas,
                 ),
             ),
@@ -280,7 +285,7 @@ private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: 
                     fontSize = 24.sp,
                     modifier = Modifier.semantics {
                         heading()
-                        contentDescription = "Zé Reboco"
+                        contentDescription = "Muretta"
                     },
                 )
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -288,7 +293,7 @@ private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: 
                     Row(
                         Modifier
                             .heightIn(min = MinTouch)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(pill)
                             .clickable(onClick = onOpenAddresses)
                             .clearAndSetSemantics {
@@ -304,15 +309,16 @@ private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: 
                             place,
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
-                            maxLines = 1,
+                            maxLines = if (isLargeText()) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         ZeIcon(ZeIcons.CaretDown, contentDescription = null, size = 14.dp, tint = Color.White)
                     }
                 }
-                InitialsAvatar(
+                UserAvatar(
                     initials = userInitials.orEmpty(),
+                    photo = userPhoto,
                     size = MinTouch,
                     onBrand = true,
                     modifier = Modifier
@@ -341,17 +347,23 @@ private fun HomeHeader(address: Address?, userInitials: String?, onOpenAccount: 
     }
 }
 
-/** Categorias em 2 linhas de 5 (3 colunas com letra bem grande), "Todas" por último. */
+/** Categorias em 2 linhas de 5 (3 ou 2 colunas com letra grande), "Todas" por último. */
 @Composable
 private fun CategoryGrid(categories: List<Category>, onOpen: (Category) -> Unit, onOpenAll: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         SectionTitle("Categorias")
         BoxWithConstraints(Modifier.fillMaxWidth().padding(top = Spacing.sm)) {
             val fontScale = LocalDensity.current.fontScale
-            val columns = if (fontScale > 1.5f) 3 else 5
+            val columns = when {
+                fontScale >= 1.6f -> 2
+                fontScale >= 1.3f -> 3
+                else -> 5
+            }
             val gap = Spacing.sm
             val cell = (maxWidth - Spacing.md * 2 - gap * (columns - 1)) / columns
-            val shown = categories.take(columns * 2 - 1)
+            // Grade sempre completa: 10 casas em 5 ou 2 colunas, 9 em 3 colunas.
+            val shown = categories.take(if (columns == 3) 8 else 9)
+            val tile = minOf(cell, 96.dp)
             val cells: List<Category?> = shown + null // null = "Todas"
             // Cada coluna inclui o espaço entre os quadrados, para o nome usar essa largura também
             // ("Ferramentas" não cabe só na largura do quadrado num celular de 360 dp).
@@ -371,15 +383,15 @@ private fun CategoryGrid(categories: List<Category>, onOpen: (Category) -> Unit,
                                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                             ) {
                                 if (category != null) {
-                                    CategoryTile(category.id, category.name, size = cell)
+                                    CategoryTile(category.id, category.name, size = tile)
                                 } else {
                                     Box(
                                         Modifier
-                                            .size(cell)
+                                            .size(tile)
                                             .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.large),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        ZeIcon(ZeIcons.AllCategories, contentDescription = null, size = cell * 0.42f, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        ZeIcon(ZeIcons.AllCategories, contentDescription = null, size = tile * 0.42f, tint = MaterialTheme.colorScheme.onSurfaceVariant, scales = false)
                                     }
                                 }
                                 // Diminui a letra até caber ("Ferramentas" sem quebrar no meio da palavra).

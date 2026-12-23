@@ -1,5 +1,8 @@
 package com.zereboco.app.ui.search
 
+import com.zereboco.app.ui.catalog.shelfCardWidth
+import com.zereboco.app.designsystem.theme.isHugeText
+import com.zereboco.app.ui.catalog.productGridCells
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -177,7 +180,7 @@ private fun SearchHome(
     val full: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(if (isHugeText()) 1 else 2),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.md, end = Spacing.md, bottom = Spacing.xl),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -224,7 +227,7 @@ private fun SearchHome(
                     Text("Em alta", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                         items(trending, key = { it.id }) { p ->
-                            ProductCard(p, onClick = { onOpenProduct(p) }, storeName = store?.name, storeColor = store?.brandColor, modifier = Modifier.width(148.dp))
+                            ProductCard(p, onClick = { onOpenProduct(p) }, storeName = store?.name, storeColor = store?.brandColor, modifier = Modifier.width(shelfCardWidth()))
                         }
                     }
                 }
@@ -274,7 +277,7 @@ private fun BrowseCard(category: Category, onClick: () -> Unit) {
 /** Cor do cartão de categoria (a mesma dos apps iOS e RN). */
 fun browseColor(id: String): Color = when (id) {
     "ferramentas" -> Color(0xFFBA2E2E)
-    "eletrica" -> Color(0xFF9E7305)
+    "eletrica" -> Color(0xFF8A6305)
     "hidraulica" -> Color(0xFF1A61BF)
     "tintas" -> Color(0xFF7D3BB8)
     "ferragens" -> Color(0xFF4D5C6E)
@@ -306,7 +309,7 @@ private fun Results(
     val useOffline = empty && refresh is LoadState.Error && offline.isNotEmpty()
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
+        columns = productGridCells(),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.md, end = Spacing.md, top = Spacing.xs, bottom = Spacing.xl),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),

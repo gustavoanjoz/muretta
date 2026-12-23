@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -113,7 +112,7 @@ private fun OrderRow(order: OrderSummary, onClick: () -> Unit) {
         ) {
             StoreAvatar(order.storeName, null, size = 40.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(order.storeName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(order.storeName, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 StatusLabel(order.status)
                 Text("$whenText · ${formatMoney(order.totalCents)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -141,7 +140,6 @@ fun StatusLabel(status: OrderStatus) {
             contentDescription = null,
             size = 14.dp,
             tint = color,
-            modifier = Modifier.size(14.dp),
         )
         Text(status.title, style = MaterialTheme.typography.labelLarge, color = color)
     }

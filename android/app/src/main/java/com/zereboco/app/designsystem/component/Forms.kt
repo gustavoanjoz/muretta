@@ -321,7 +321,7 @@ fun InitialsAvatar(initials: String, size: Dp, modifier: Modifier = Modifier, on
     val content = if (onBrand) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
     Box(modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
         if (initials.isBlank()) {
-            ZeIcon(ZeIcons.User, contentDescription = null, size = size * 0.45f, tint = content)
+            ZeIcon(ZeIcons.User, contentDescription = null, size = size * 0.45f, tint = content, scales = false)
         } else {
             Text(
                 initials,

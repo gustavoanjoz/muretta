@@ -8,7 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Cores do Zé Reboco no Android (Material Design 3 comum, pedido do Gustavo; ver docs/DESIGN.md).
+ * Cores da Muretta no Android (Material Design 3 comum, pedido do Gustavo; ver docs/DESIGN.md).
  *
  * Regra 60-30-10, estilo Revolut em laranja:
  * - 60%: fundo neutro (surface do esquema "Neutral" com a semente #FF4500, quase cinza);
@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Color
 object Brand {
     val Orange = Color(0xFFFF4500)
     val Deep = Color(0xFFAD2C00)
+
+    /** Fundo de botão e selo com texto branco: 4,9:1 (o #FF4500 fica em 3,4:1). */
+    val Button = Color(0xFFD13800)
 }
 
 internal val LightColors: ColorScheme = lightColorScheme(
@@ -104,8 +107,10 @@ internal val DarkColors: ColorScheme = darkColorScheme(
 /** Cores do app que o Material 3 não tem (marca e estados). Use `ZeTheme.colors`. */
 @Immutable
 data class ZeColors(
-    /** #FF4500: fundo do botão principal (texto em negrito), seleção, ícone de destaque. */
+    /** #FF4500: seleção e ícone de destaque. Não usar atrás de texto. */
     val brand: Color,
+    /** Fundo do botão principal e do número na aba (texto branco comum, contraste ≥ 4,5:1). */
+    val brandButton: Color,
     /** Texto laranja sobre o fundo (contraste ≥ 4,5:1). */
     val brandText: Color,
     /** Faixas com texto branco comum (contraste ≥ 4,5:1). */
@@ -123,6 +128,7 @@ data class ZeColors(
 
 internal val LightZeColors = ZeColors(
     brand = Brand.Orange,
+    brandButton = Brand.Button,
     brandText = Brand.Deep,
     brandDeep = Brand.Deep,
     onBrand = Color.White,
@@ -137,6 +143,7 @@ internal val LightZeColors = ZeColors(
 
 internal val DarkZeColors = ZeColors(
     brand = Brand.Orange,
+    brandButton = Brand.Button,
     brandText = Color(0xFFFFB5A0),
     brandDeep = Brand.Deep,
     onBrand = Color.White,
@@ -147,6 +154,21 @@ internal val DarkZeColors = ZeColors(
     danger = Color(0xFFFFB4AB),
     dangerText = Color(0xFFFFB4AB),
     placeholder = Color(0xFF2D2928),
+)
+
+/** Contraste alto: textos secundários quase na cor do texto principal e contornos visíveis. */
+internal fun ColorScheme.highContrast(dark: Boolean): ColorScheme = copy(
+    onSurfaceVariant = if (dark) Color(0xFFEDE4E2) else Color(0xFF2E2A29),
+    outline = if (dark) Color(0xFFD6CDCB) else Color(0xFF4A4645),
+    outlineVariant = if (dark) Color(0xFF968F8E) else Color(0xFF7C7674),
+)
+
+internal fun ZeColors.highContrast(dark: Boolean): ZeColors = copy(
+    brand = if (dark) Color(0xFFFFB5A0) else Brand.Deep,
+    brandButton = Brand.Deep,
+    brandText = if (dark) Color(0xFFFFDBD1) else Color(0xFF7A1F00),
+    successText = if (dark) Color(0xFFC8E6C9) else Color(0xFF0D3B12),
+    dangerText = if (dark) Color(0xFFFFDAD6) else Color(0xFF8C0009),
 )
 
 val LocalZeColors = staticCompositionLocalOf { LightZeColors }

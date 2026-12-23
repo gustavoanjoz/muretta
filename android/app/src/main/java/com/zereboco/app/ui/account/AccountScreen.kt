@@ -1,5 +1,6 @@
 package com.zereboco.app.ui.account
 
+import com.zereboco.app.designsystem.theme.isLargeText
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zereboco.app.BuildConfig
 import com.zereboco.app.core.data.Appearance
 import com.zereboco.app.core.network.Server
-import com.zereboco.app.designsystem.component.InitialsAvatar
+import com.zereboco.app.designsystem.component.FormError
 import com.zereboco.app.designsystem.component.PrimaryButton
 import com.zereboco.app.designsystem.component.ZeTextButton
 import com.zereboco.app.designsystem.icon.ZeIcon
@@ -76,6 +77,9 @@ fun AccountScreen(
     val cacheBytes by viewModel.cacheBytes.collectAsStateWithLifecycle()
     val loggingOut by viewModel.loggingOut.collectAsStateWithLifecycle()
     val address by viewModel.address.collectAsStateWithLifecycle()
+    val photo by viewModel.photo.collectAsStateWithLifecycle()
+    val photoBusy by viewModel.photoBusy.collectAsStateWithLifecycle()
+    val photoError by viewModel.photoError.collectAsStateWithLifecycle()
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     val user = session?.user
 
@@ -109,7 +113,15 @@ fun AccountScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                InitialsAvatar(user?.initials.orEmpty(), size = 88.dp)
+                ProfilePhoto(
+                    initials = user?.initials.orEmpty(),
+                    photo = photo,
+                    signedIn = session != null,
+                    busy = photoBusy,
+                    onPick = viewModel::uploadPhoto,
+                    onRemove = viewModel::removePhoto,
+                )
+                photoError?.let { FormError(it) }
                 if (session != null) {
                     Text(
                         user?.name?.takeIf { it.isNotBlank() } ?: "Sua conta",
@@ -157,7 +169,7 @@ fun AccountScreen(
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                     ZeIcon(ZeIcons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.padding(start = Spacing.md, top = Spacing.sm, bottom = Spacing.sm)) {
-                        Text("Zé Reboco para Android", style = MaterialTheme.typography.bodyLarge)
+                        Text("Muretta para Android", style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "Versão ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · versão de teste",
                             style = MaterialTheme.typography.bodySmall,
@@ -310,8 +322,19 @@ private fun MenuRow(@DrawableRes icon: Int, title: String, detail: String?, onCl
         ZeIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         // O título nunca quebra no meio ("Endere-ços"): quem encolhe é o detalhe à direita.
         // Sem peso, o título é medido primeiro e fica inteiro; o detalhe ocupa o resto, alinhado à direita.
-        Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+        // Com fonte grande os dois não cabem lado a lado: o detalhe vai para baixo do título.
+        val large = isLargeText()
+        if (large) {
+            Column(Modifier.weight(1f).padding(vertical = Spacing.sm)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (detail != null) {
+                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        }
+        if (!large) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             if (detail != null) {
                 Text(
                     detail,

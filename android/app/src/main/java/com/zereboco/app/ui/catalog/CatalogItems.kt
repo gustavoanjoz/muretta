@@ -1,5 +1,10 @@
 package com.zereboco.app.ui.catalog
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import com.zereboco.app.designsystem.theme.isHugeText
+import com.zereboco.app.designsystem.theme.isLargeText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,6 +65,12 @@ fun StoreRow(store: Store, onClick: () -> Unit, modifier: Modifier = Modifier) {
         store.placeLine().takeIf { it.isNotEmpty() }?.let { append(", ").append(it) }
         append(", ").append(store.deliveryLine())
     }
+    val large = isLargeText()
+    val status = when {
+        !store.isOpen -> "Fechada"
+        !store.deliversHere -> "Longe"
+        else -> null
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -75,10 +86,10 @@ fun StoreRow(store: Store, onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         StoreAvatar(store.name, store.brandColor, size = 48.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = if (large) 3 else 1, overflow = TextOverflow.Ellipsis)
             val place = store.placeLine()
             if (place.isNotEmpty()) {
-                Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (large) 2 else 1)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 ZeIcon(ZeIcons.Clock, contentDescription = null, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -86,17 +97,23 @@ fun StoreRow(store: Store, onClick: () -> Unit, modifier: Modifier = Modifier) {
                     store.deliveryLine(),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (store.deliveryFeeCents == 0) ZeTheme.colors.successText else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = if (large) 2 else 1,
                 )
             }
+            // Fonte grande: o selo desce, para o nome da loja usar a largura toda.
+            if (large) status?.let { StoreBadge(it) }
         }
         when {
-            !store.isOpen -> Badge("Fechada", MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
-            !store.deliversHere -> Badge("Longe", MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
+            status != null && large -> Unit
+            status != null -> StoreBadge(status)
             else -> ZeIcon(ZeIcons.CaretRight, contentDescription = null, size = 18.dp, tint = MaterialTheme.colorScheme.outline)
         }
     }
 }
+
+@Composable
+private fun StoreBadge(text: String) =
+    Badge(text, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 fun StoreRowSkeleton(modifier: Modifier = Modifier) {
@@ -113,6 +130,14 @@ fun StoreRowSkeleton(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Largura do cartão nas vitrines horizontais: alarga com a fonte, até caber um cartão e um pedaço do próximo. */
+@Composable
+fun shelfCardWidth(): Dp = 148.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+
+/** Colunas das grades de produto: 2 no celular comum, 1 com fonte muito grande. */
+@Composable
+fun productGridCells(): GridCells = GridCells.Adaptive(minSize = if (isHugeText()) 260.dp else 150.dp)
 
 /**
  * Cartão de produto da vitrine: foto em fundo branco com borda cinza fina, preço com R$ e
@@ -148,7 +173,8 @@ fun ProductCard(
             background = Color.White,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f)
+                // Fonte muito grande: foto mais baixa, para nome e preço aparecerem juntos na tela.
+                .aspectRatio(if (isHugeText()) 1.6f else 1f)
                 .clip(MaterialTheme.shapes.medium)
                 .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), MaterialTheme.shapes.medium),
         )
@@ -169,8 +195,9 @@ fun ProductCard(
         Text(
             product.name,
             style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            minLines = 2,
+            maxLines = if (isLargeText()) 4 else 2,
+            // Reserva as linhas só onde há cartões lado a lado; com uma coluna sobraria um vão.
+            minLines = if (isHugeText() && storeName == null) 1 else if (isLargeText()) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(

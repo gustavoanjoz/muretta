@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zereboco.app.designsystem.theme.isLargeText
 import com.zereboco.app.core.model.Cart
 import com.zereboco.app.core.model.CartItem
 import com.zereboco.app.core.model.CartStore
@@ -152,7 +153,7 @@ private fun StoreHeader(store: CartStore, onClick: () -> Unit) {
     ) {
         StoreAvatar(store.name, store.brandColor, size = 40.dp)
         Column(Modifier.weight(1f)) {
-            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = if (isLargeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
             Text(
                 if (store.isOpen) "Entrega em ${store.etaMinutes} min" else "Loja fechada agora",
                 style = MaterialTheme.typography.bodySmall,
@@ -203,6 +204,7 @@ private fun DeliveryProgress(cart: Cart) {
 
 @Composable
 private fun CartRow(item: CartItem, onQuantity: (Int) -> Unit, onOpen: () -> Unit) {
+    val large = isLargeText()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -219,15 +221,17 @@ private fun CartRow(item: CartItem, onQuantity: (Int) -> Unit, onOpen: () -> Uni
                 .clickable(onClick = onOpen),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.name, style = MaterialTheme.typography.bodyMedium, maxLines = if (large) 5 else 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "${formatMoney(item.priceCents)} por ${item.unit}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(formatMoney(item.totalCents), style = MaterialTheme.typography.titleSmall)
+            // Fonte grande: quantidade embaixo, para o nome do produto usar a largura toda.
+            if (large) QuantityStepper(value = item.quantity, onChange = onQuantity, trashAtOne = true)
         }
-        QuantityStepper(value = item.quantity, onChange = onQuantity, trashAtOne = true)
+        if (!large) QuantityStepper(value = item.quantity, onChange = onQuantity, trashAtOne = true)
     }
 }
 

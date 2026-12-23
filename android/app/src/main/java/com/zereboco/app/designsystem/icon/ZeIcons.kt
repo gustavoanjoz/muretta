@@ -1,5 +1,7 @@
 package com.zereboco.app.designsystem.icon
 
+import com.zereboco.app.designsystem.theme.LocalAccessibilityLook
+import androidx.compose.ui.platform.LocalDensity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -46,6 +48,7 @@ object ZeIcons {
     @DrawableRes val Plus = R.drawable.ic_ph_plus
     @DrawableRes val Minus = R.drawable.ic_ph_minus
     @DrawableRes val Trash = R.drawable.ic_ph_trash
+    @DrawableRes val Camera = R.drawable.ic_ph_camera
     @DrawableRes val Warning = R.drawable.ic_ph_warning_circle
     @DrawableRes val WarningFill = R.drawable.ic_ph_warning_circle_fill
     @DrawableRes val Check = R.drawable.ic_ph_check_circle
@@ -69,9 +72,65 @@ object ZeIcons {
     @DrawableRes val Envelope = R.drawable.ic_ph_envelope
     @DrawableRes val Google = R.drawable.ic_ph_google_logo
     @DrawableRes val Apple = R.drawable.ic_ph_apple_logo
+
+    /** Contorno normal → peso Bold do Phosphor. Ícones cheios e logos não têm par. */
+    private val bold: Map<Int, Int> = mapOf(
+        R.drawable.ic_ph_arrow_clockwise to R.drawable.ic_ph_arrow_clockwise_bold,
+        R.drawable.ic_ph_arrow_left to R.drawable.ic_ph_arrow_left_bold,
+        R.drawable.ic_ph_camera to R.drawable.ic_ph_camera_bold,
+        R.drawable.ic_ph_caret_down to R.drawable.ic_ph_caret_down_bold,
+        R.drawable.ic_ph_caret_right to R.drawable.ic_ph_caret_right_bold,
+        R.drawable.ic_ph_cell_signal_low to R.drawable.ic_ph_cell_signal_low_bold,
+        R.drawable.ic_ph_check_circle to R.drawable.ic_ph_check_circle_bold,
+        R.drawable.ic_ph_circle_half to R.drawable.ic_ph_circle_half_bold,
+        R.drawable.ic_ph_clock to R.drawable.ic_ph_clock_bold,
+        R.drawable.ic_ph_cloud_slash to R.drawable.ic_ph_cloud_slash_bold,
+        R.drawable.ic_ph_envelope to R.drawable.ic_ph_envelope_bold,
+        R.drawable.ic_ph_eye to R.drawable.ic_ph_eye_bold,
+        R.drawable.ic_ph_eye_slash to R.drawable.ic_ph_eye_slash_bold,
+        R.drawable.ic_ph_funnel to R.drawable.ic_ph_funnel_bold,
+        R.drawable.ic_ph_gear to R.drawable.ic_ph_gear_bold,
+        R.drawable.ic_ph_hourglass_medium to R.drawable.ic_ph_hourglass_medium_bold,
+        R.drawable.ic_ph_house to R.drawable.ic_ph_house_bold,
+        R.drawable.ic_ph_info to R.drawable.ic_ph_info_bold,
+        R.drawable.ic_ph_lightning to R.drawable.ic_ph_lightning_bold,
+        R.drawable.ic_ph_magnifying_glass to R.drawable.ic_ph_magnifying_glass_bold,
+        R.drawable.ic_ph_map_pin to R.drawable.ic_ph_map_pin_bold,
+        R.drawable.ic_ph_minus to R.drawable.ic_ph_minus_bold,
+        R.drawable.ic_ph_moon to R.drawable.ic_ph_moon_bold,
+        R.drawable.ic_ph_motorcycle to R.drawable.ic_ph_motorcycle_bold,
+        R.drawable.ic_ph_package to R.drawable.ic_ph_package_bold,
+        R.drawable.ic_ph_plus to R.drawable.ic_ph_plus_bold,
+        R.drawable.ic_ph_receipt to R.drawable.ic_ph_receipt_bold,
+        R.drawable.ic_ph_shopping_cart to R.drawable.ic_ph_shopping_cart_bold,
+        R.drawable.ic_ph_sign_out to R.drawable.ic_ph_sign_out_bold,
+        R.drawable.ic_ph_smiley_sad to R.drawable.ic_ph_smiley_sad_bold,
+        R.drawable.ic_ph_star to R.drawable.ic_ph_star_bold,
+        R.drawable.ic_ph_storefront to R.drawable.ic_ph_storefront_bold,
+        R.drawable.ic_ph_sun to R.drawable.ic_ph_sun_bold,
+        R.drawable.ic_ph_tag to R.drawable.ic_ph_tag_bold,
+        R.drawable.ic_ph_trash to R.drawable.ic_ph_trash_bold,
+        R.drawable.ic_ph_truck to R.drawable.ic_ph_truck_bold,
+        R.drawable.ic_ph_user to R.drawable.ic_ph_user_bold,
+        R.drawable.ic_ph_user_circle to R.drawable.ic_ph_user_circle_bold,
+        R.drawable.ic_ph_warning_circle to R.drawable.ic_ph_warning_circle_bold,
+        R.drawable.ic_ph_wifi_slash to R.drawable.ic_ph_wifi_slash_bold,
+        R.drawable.ic_ph_x to R.drawable.ic_ph_x_bold,
+    )
+
+    /** O desenho mais grosso do ícone, ou ele mesmo se não houver. */
+    @DrawableRes fun bolder(@DrawableRes icon: Int): Int = bold[icon] ?: icon
 }
 
-/** Ícone Phosphor com a cor do conteúdo (ou [tint]). Decorativo se [contentDescription] for null. */
+/** Quanto o ícone cresce com a fonte: sem limite, ele tomaria o lugar do texto. */
+private const val MaxIconScale = 1.5f
+
+/**
+ * Ícone Phosphor com a cor do conteúdo (ou [tint]). Decorativo se [contentDescription] for null.
+ *
+ * Cresce com o tamanho da fonte do celular (até 1,5x) e troca para o peso Bold com "Texto em negrito"
+ * ou contraste alto. [scales] = false: ícone dentro de moldura de tamanho fixo.
+ */
 @Composable
 fun ZeIcon(
     @DrawableRes icon: Int,
@@ -79,11 +138,13 @@ fun ZeIcon(
     modifier: Modifier = Modifier,
     size: Dp = 24.dp,
     tint: Color = LocalContentColor.current,
+    scales: Boolean = true,
 ) {
+    val scale = if (scales) LocalDensity.current.fontScale.coerceIn(1f, MaxIconScale) else 1f
     Icon(
-        painter = painterResource(icon),
+        painter = painterResource(if (LocalAccessibilityLook.current.heavyIcons) ZeIcons.bolder(icon) else icon),
         contentDescription = contentDescription,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size * scale),
         tint = tint,
     )
 }

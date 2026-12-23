@@ -1,10 +1,10 @@
 package com.zereboco.app.ui.category
 
+import com.zereboco.app.ui.catalog.productGridCells
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Scaffold
@@ -59,7 +59,7 @@ fun CategoryScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, 
         }
         val empty = products.itemCount == 0
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
+            columns = productGridCells(),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = Spacing.md,
