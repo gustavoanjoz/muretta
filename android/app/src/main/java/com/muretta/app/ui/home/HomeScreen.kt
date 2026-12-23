@@ -163,7 +163,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
-            item(key = "topo", contentType = "topo") { 
+            item(key = "topo", contentType = "topo") {
                 HomeHeader(
                     address = address,
                     userInitials = userInitials,
@@ -302,6 +302,8 @@ private fun HomeHeader(
                     0f to colors.brandDeep,
                     0.45f to colors.brandFill,
                     0.6f to colors.brandFill,
+                    // Última faixa lisa: sem ela, algumas GPUs riscam uma linha roxa na borda de baixo.
+                    0.98f to canvas,
                     1f to canvas,
                 ),
             ),
@@ -309,7 +311,7 @@ private fun HomeHeader(
         Column(
             Modifier
                 .statusBarsPadding()
-                .padding(top = Spacing.sm, bottom = Spacing.md),
+                .padding(top = Spacing.sm, bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Row(

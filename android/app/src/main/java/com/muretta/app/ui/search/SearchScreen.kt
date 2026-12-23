@@ -292,7 +292,7 @@ private fun Results(
                         onRetry = results::retry,
                     )
                 }
-                items(offline, key = { "o:${it.id}" }) { p -> ProductCard(p, onClick = { onOpenProduct(p) }) }
+                items(offline, key = { "o:${it.id}" }) { p -> ProductCard(p, onClick = { onOpenProduct(p) }, store = store) }
                 return@LazyVerticalGrid
             }
             empty && refresh is LoadState.Loading -> items(6, contentType = { "esqueleto" }) { ProductCardSkeleton() }
@@ -317,7 +317,7 @@ private fun Results(
                 StaleDataNotice("Não deu para atualizar. Mostrando a última busca salva.", onRetry = results::retry)
             }
         }
-        resultItems(results, onOpenProduct)
+        resultItems(results, store, onOpenProduct)
         val append = results.loadState.append
         if (!empty && (append is LoadState.Loading || append is LoadState.Error)) {
             item(span = full) {
@@ -329,9 +329,10 @@ private fun Results(
 
 private fun androidx.compose.foundation.lazy.grid.LazyGridScope.resultItems(
     results: LazyPagingItems<Product>,
+    store: Store?,
     onOpenProduct: (Product) -> Unit,
 ) {
     items(results.itemCount, key = results.itemKey { it.id }, contentType = results.itemContentType { "produto" }) { i ->
-        results[i]?.let { p -> ProductCard(p, onClick = { onOpenProduct(p) }) }
+        results[i]?.let { p -> ProductCard(p, onClick = { onOpenProduct(p) }, store = store) }
     }
 }

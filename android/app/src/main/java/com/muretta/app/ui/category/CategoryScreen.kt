@@ -37,6 +37,7 @@ import com.muretta.app.ui.shell.LocalConnectivity
 /** Produtos de uma categoria na loja da Início. */
 @Composable
 fun CategoryScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, viewModel: CategoryViewModel = hiltViewModel()) {
+    val store by viewModel.store.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val keyboard = LocalSoftwareKeyboardController.current
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -104,7 +105,7 @@ fun CategoryScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, 
                 }
             }
             items(products.itemCount, key = products.itemKey { it.id }, contentType = products.itemContentType { "produto" }) { i ->
-                products[i]?.let { p -> ProductCard(p, onClick = { onOpenProduct(p.id, p.storeId) }) }
+                products[i]?.let { p -> ProductCard(p, onClick = { onOpenProduct(p.id, p.storeId) }, store = store) }
             }
             val append = products.loadState.append
             if (!empty && (append is LoadState.Loading || append is LoadState.Error)) {

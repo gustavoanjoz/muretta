@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,13 +81,15 @@ class MainActivity : ComponentActivity() {
 
             // Ícones da barra de status e de navegação claros/escuros conforme o tema do app
             // (que pode ser diferente do tema do celular).
-            LaunchedEffect(dark) {
+            // DisposableEffect e não LaunchedEffect: precisa rodar antes do pedido de cada tela (StatusBarIcons).
+            DisposableEffect(dark) {
                 val style = if (dark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
             }
 
             MurettaTheme(dark = dark) {

@@ -81,6 +81,14 @@ def swipe_up(times=1):
         adb('shell', 'input', 'swipe', '360', '1300', '360', '400', '350')
         time.sleep(0.8)
 
+def tap_rolando(text, times=6):
+    """Rola a tela até achar o texto e toca nele."""
+    for _ in range(times):
+        if any(text in ((n.get('text') or '') + (n.get('content-desc') or '')) for n in nodes()) and tap(text, wait=2):
+            return True
+        swipe_up(1)
+    return tap(text, wait=2)
+
 def net(on):
     for svc in ('wifi', 'data'):
         adb('shell', 'svc', svc, 'enable' if on else 'disable')
@@ -108,7 +116,7 @@ time.sleep(4)
 shot('01-inicio')
 swipe_up(2)
 shot('02-inicio-lojas')
-if tap('Entrega R$'):
+if tap_rolando(' min · Entrega'):
     time.sleep(5)
     shot('03-loja')
     swipe_up(2)
@@ -138,7 +146,9 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 swipe_up(1)
 shot('05d-inicio-vitrines')
 adb('shell', 'input', 'swipe', '360', '400', '360', '1300', '350')
+start()
 tap('Todas as categorias')
+time.sleep(1)
 shot('06-todas-categorias')
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 tap('Carrinho')
@@ -177,6 +187,19 @@ if tap('Entrar ou criar conta'):
     tap('Aparência', contains=False)
     shot('08g-aparencia')
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    # Pedidos da conta de teste: só olha, não faz pedido nem envia relato.
+    tap('Pedidos', contains=False)
+    time.sleep(4)
+    shot('08g2-pedidos')
+    if tap('Pedido em ', wait=3):
+        time.sleep(4)
+        shot('08g3-pedido')
+        if tap_rolando('Reportar problema', 3):
+            time.sleep(2)
+            shot('08g4-reportar')
+    start()
+    tap('Sua conta')
     time.sleep(1)
     swipe_up(1)
     tap('Sair da conta')
@@ -195,7 +218,7 @@ if tap('Entrar ou criar conta'):
 
 # Endereço pelo CEP (fica só no aparelho: sem conta, nada vai para o servidor).
 start()
-if tap('Informe seu endereço'):
+if tap('Informe seu endereço', wait=3) or tap('Trocar endereço'):
     time.sleep(2)
     shot('08i-enderecos-vazio')
     tap('Adicionar endereço')
@@ -243,8 +266,7 @@ adb('shell', 'cmd', 'uimode', 'night', 'yes')
 start()
 time.sleep(5)
 shot('12-escuro-inicio')
-swipe_up(1)
-if tap('Entrega R$'):
+if tap_rolando(' min · Entrega'):
     time.sleep(5)
     shot('13-escuro-loja')
 start()
@@ -277,7 +299,7 @@ shot('14-fonte-maxima-inicio')
 swipe_up(2)
 shot('14b-fonte-maxima-vitrines')
 start()
-if tap('Todas as categorias') or tap('Ferramentas'):
+if tap_rolando('Todas as categorias') or tap('Ferramentas'):
     time.sleep(2)
     shot('14c-fonte-maxima-categorias')
     if tap('Ferramentas'):
