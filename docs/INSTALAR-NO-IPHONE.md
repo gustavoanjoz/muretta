@@ -1,4 +1,4 @@
-# Instalar o Zé Reboco no iPhone pelo Windows
+# Instalar a Muretta no iPhone pelo Windows
 
 Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com o **Sideloadly** e uma Apple ID comum.
 
@@ -15,7 +15,7 @@ Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com 
 2. **Conecte o iPhone** no PC pelo cabo e toque em **Confiar** no iPhone.
 3. **Abra o Sideloadly**: arraste o .ipa para a janela, escolha seu iPhone, digite sua Apple ID e clique em **Start**. Na primeira vez ele pede a senha da Apple ID e talvez o código de duas etapas.
 4. **Libere o app no iPhone**: Ajustes > Geral > VPN e Gerenciamento de Dispositivo > toque na sua Apple ID > **Confiar**.
-5. Abra o **Zé Reboco**.
+5. Abra o **Muretta**.
 
 ## Bom saber
 

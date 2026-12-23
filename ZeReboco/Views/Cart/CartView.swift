@@ -5,15 +5,20 @@ struct CartView: View {
     @Environment(CartStore.self) private var cart
     @Environment(AppRouter.self) private var router
     @State private var isCheckingOut = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
             Group {
                 if cart.isEmpty {
                     ContentUnavailableView {
-                        Label("Carrinho vazio", systemImage: "cart")
+                        Label("Carrinho vazio", ph: "cart", size: 56)
                     } description: {
                         Text("Adicione produtos pelo Início ou pela Busca.")
+                            .foregroundStyle(Color.muted)
+                    } actions: {
+                        Button("Ver produtos") { router.selectedTab = .home }
+                            .brandProminentButton()
                     }
                 } else {
                     itemsList
@@ -28,6 +33,7 @@ struct CartView: View {
                 }
             }
             .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
+            .navigationDestination(for: StoreInfo.self) { StoreView(store: $0) }
             .sheet(isPresented: $isCheckingOut) {
                 CheckoutView { order in router.showOrder(order.id) }
             }
@@ -36,29 +42,53 @@ struct CartView: View {
 
     private var itemsList: some View {
         List {
+            // De qual loja é este carrinho (marketplace: uma loja por pedido), com a foto dela.
+            if let store = cart.store {
+                Section {
+                    NavigationLink(value: store) {
+                        HStack(spacing: Spacing.md) {
+                            StoreAvatar(store: store, size: 44)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(store.name).font(.inter(.subheadline, .semibold))
+                                    .lineLimit(dynamicTypeSize.isLarge ? nil : 1)
+                                Text("Entrega em \(store.etaText)")
+                                    .font(.inter(.caption))
+                                    .foregroundStyle(Color.muted)
+                            }
+                        }
+                    }
+                }
+            }
             if cart.missingForFreeDeliveryCents > 0 {
                 Section {
-                    Label("Faltam \(Money.format(cents: cart.missingForFreeDeliveryCents)) para o frete grátis",
-                          systemImage: "shippingbox")
-                        .font(.subheadline)
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Label("Faltam \(Money.format(cents: cart.missingForFreeDeliveryCents)) para o frete grátis",
+                              ph: "shippingbox")
+                            .font(.inter(.subheadline))
+                        if let freeFrom = cart.pricing.freeFromCents, freeFrom > 0 {
+                            ProgressView(value: Double(min(cart.subtotalCents, freeFrom)), total: Double(freeFrom))
+                                .tint(Color.success)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
             }
 
-            Section("Itens") {
+            Section(muted: "Itens") {
                 ForEach(cart.items) { item in
                     CartItemRow(item: item)
                 }
                 .onDelete { cart.remove(atOffsets: $0) }
             }
 
-            Section("Resumo") {
+            Section(muted: "Resumo") {
                 LabeledContent("Subtotal", value: Money.format(cents: cart.subtotalCents))
                 LabeledContent("Entrega",
                                value: cart.deliveryFeeCents == 0 ? "Grátis" : Money.format(cents: cart.deliveryFeeCents))
                 LabeledContent {
-                    Text(Money.format(cents: cart.totalCents)).bold()
+                    Text(Money.format(cents: cart.totalCents)).font(.inter(.body, .bold))
                 } label: {
-                    Text("Total").bold()
+                    Text("Total").font(.inter(.body, .bold))
                 }
             }
         }
@@ -67,11 +97,13 @@ struct CartView: View {
                 isCheckingOut = true
             } label: {
                 Text("Finalizar pedido · \(Money.format(cents: cart.totalCents))")
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
             .brandProminentButton()
             .padding(Spacing.md)
             .bottomBarBackground()
+            .floatingBarTypeSize()
         }
     }
 }
@@ -79,23 +111,25 @@ struct CartView: View {
 private struct CartItemRow: View {
     @Environment(CartStore.self) private var cart
     let item: CartItem
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
+        // Texto grande: quantidade embaixo, para o nome do produto usar a largura toda.
+        AdaptiveStack(spacing: Spacing.md) {
             NavigationLink(value: item.product) {
                 HStack(spacing: Spacing.md) {
                     ProductThumbnail(symbol: item.product.symbol, imageURL: item.product.imageURL, size: 48)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(item.product.name)
-                            .lineLimit(2)
+                            .lineLimit(dynamicTypeSize.isLarge ? nil : 3)
                         Text(Money.format(cents: item.totalCents))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline, .semibold))
                     }
                 }
             }
             .buttonStyle(.plain)
 
-            Spacer(minLength: 0)
+            if !dynamicTypeSize.isLarge { Spacer(minLength: 0) }
 
             QuantityStepper(quantity: Binding(
                 get: { item.quantity },
@@ -108,15 +142,18 @@ private struct CartItemRow: View {
 #Preview {
     CartView()
         .environment(CartStore.preview)
-        .environment(OrderStore())
+        .environment(CatalogStore())
+        .environment(BackendStore())
+        .environment(OrderStore(persists: false))
         .environment(AppRouter())
+        .environment(AccountStore())
         .tint(.brand)
 }
 
 extension CartStore {
     /// Carrinho com itens, para previews.
     static var preview: CartStore {
-        let cart = CartStore()
+        let cart = CartStore(persists: false)
         cart.add(SampleData.products[0], quantity: 2)
         cart.add(SampleData.products[4])
         return cart

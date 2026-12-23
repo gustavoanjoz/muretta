@@ -4,6 +4,7 @@ import SwiftUI
 struct OrdersView: View {
     @Environment(OrderStore.self) private var orders
     @Environment(AppRouter.self) private var router
+    @Environment(BackendStore.self) private var backend
 
     var body: some View {
         @Bindable var router = router
@@ -11,9 +12,10 @@ struct OrdersView: View {
             Group {
                 if orders.orders.isEmpty {
                     ContentUnavailableView {
-                        Label("Nenhum pedido ainda", systemImage: "shippingbox")
+                        Label("Nenhum pedido ainda", ph: "shippingbox", size: 56)
                     } description: {
                         Text("Seus pedidos aparecem aqui para você acompanhar a entrega.")
+                            .foregroundStyle(Color.muted)
                     } actions: {
                         Button("Ver produtos") { router.selectedTab = .home }
                             .brandProminentButton()
@@ -21,16 +23,21 @@ struct OrdersView: View {
                 } else {
                     List {
                         if !orders.activeOrders.isEmpty {
-                            Section("Em andamento") {
+                            Section(muted: "Em andamento") {
                                 ForEach(orders.activeOrders) { OrderRow(order: $0) }
                             }
                         }
                         if !orders.pastOrders.isEmpty {
-                            Section("Anteriores") {
+                            Section(muted: "Anteriores") {
                                 ForEach(orders.pastOrders) { OrderRow(order: $0) }
                             }
                         }
                     }
+                }
+            }
+            .refreshable {
+                if let client = backend.client, backend.isLoggedIn {
+                    await orders.resumeRemote(client: client)
                 }
             }
             .navigationTitle("Pedidos")
@@ -45,20 +52,16 @@ private struct OrderRow: View {
     var body: some View {
         NavigationLink(value: order.id) {
             HStack(spacing: Spacing.md) {
-                Image(systemName: order.status.symbol)
-                    .font(.title3)
-                    .foregroundStyle(order.status == .delivered ? Color.secondary : Color.brand)
-                    .frame(width: 32)
-                    .accessibilityHidden(true)
+                IconBadge(symbol: order.status.symbol, tone: order.status.tone)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Pedido #\(order.number)")
-                        .font(.headline)
+                        .font(.inter(.headline, .semibold))
                     Text(order.status.title)
-                        .font(.subheadline)
-                        .foregroundStyle(order.status == .delivered ? Color.secondary : Color.brandText)
+                        .font(.inter(.subheadline))
+                        .foregroundStyle(order.status.tone)
                     Text("\(order.itemCount) \(order.itemCount == 1 ? "item" : "itens") · \(Money.format(cents: order.totalCents))")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.inter(.footnote))
+                        .foregroundStyle(Color.muted)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -68,7 +71,9 @@ private struct OrderRow: View {
 
 #Preview {
     OrdersView()
-        .environment(OrderStore())
+        .environment(OrderStore(persists: false))
         .environment(AppRouter())
+        .environment(BackendStore())
+        .environment(CatalogStore())
         .tint(.brand)
 }

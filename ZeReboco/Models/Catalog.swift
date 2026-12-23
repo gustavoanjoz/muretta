@@ -1,13 +1,16 @@
 import Foundation
 
-struct Category: Identifiable, Hashable {
+struct Category: Identifiable, Hashable, Codable {
     let id: String
     let name: String
-    /// Nome de um SF Symbol, usado como imagem até termos fotos reais.
+    /// Nome de um SF Symbol, usado quando a categoria não tem ícone 3D no catálogo de assets.
     let symbol: String
+
+    /// Nome do ícone 3D no Assets.xcassets (`categoria-<id>`). Se não existir, a view usa `symbol`.
+    var imageName: String { "categoria-\(id)" }
 }
 
-struct Product: Identifiable, Hashable {
+struct Product: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let detail: String
@@ -19,11 +22,17 @@ struct Product: Identifiable, Hashable {
     /// Caminho da foto na CDN (relativo a `SampleData.imageBaseURL`). Sem foto, usa o `symbol`.
     var imagePath: String? = nil
     var isFeatured: Bool = false
+    /// URL completa da foto (produtos vindos da API).
+    var imageURLString: String? = nil
+    /// Loja que vende (marketplace). nil = catálogo de teste.
+    var storeID: String? = nil
+    var storeName: String? = nil
 
     var formattedPrice: String { Money.format(cents: priceCents) }
 
     var imageURL: URL? {
-        imagePath.map { SampleData.imageBaseURL.appending(path: $0) }
+        if let imageURLString { return URL(string: imageURLString) }
+        return imagePath.map { SampleData.imageBaseURL.appending(path: $0) }
     }
 }
 

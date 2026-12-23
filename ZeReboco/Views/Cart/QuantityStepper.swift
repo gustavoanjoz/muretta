@@ -5,6 +5,10 @@ struct QuantityStepper: View {
     @Binding var quantity: Int
     var minimum = 1
     var maximum = CartStore.maxQuantityPerItem
+    @ScaledMetric(relativeTo: .body) private var dynamicScale: CGFloat = 1
+
+    /// 44 pt no tamanho comum; cresce com o texto até 60 pt.
+    private var buttonSize: CGFloat { min(44 * dynamicScale, 60).rounded() }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -15,7 +19,7 @@ struct QuantityStepper: View {
             .disabled(quantity <= minimum)
 
             Text("\(quantity)")
-                .font(.body.monospacedDigit().weight(.semibold))
+                .font(.inter(.body, .semibold).monospacedDigit())
                 .frame(minWidth: 28)
 
             button(systemImage: "plus", label: "Aumentar") {
@@ -39,9 +43,8 @@ struct QuantityStepper: View {
 
     private func button(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.body.weight(.semibold))
-                .frame(width: 44, height: 44)
+            PhIcon(systemImage, size: 20)
+                .frame(width: max(44, buttonSize), height: max(44, buttonSize))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
