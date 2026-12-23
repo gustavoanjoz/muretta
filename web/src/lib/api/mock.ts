@@ -2,6 +2,7 @@
 // backend ficar pronto: troca-se por http.ts sem mexer nas telas.
 // Gera uma loja grande (~12 mil itens) para o portal já nascer pensando em catálogo de home center.
 
+import { CATEGORIES } from './categories';
 import base from './okinalar.json';
 import type {
   Category, LiveEvent, Me, Metrics, Order, OrderItem, OrderStatus, Product, ProductPage, ProductQuery, Store, Unit,
@@ -30,17 +31,7 @@ const latency = () => wait(120 + Math.random() * 180);
 export const normalize = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-const categories: Category[] = [
-  { id: 'ferramentas', name: 'Ferramentas' },
-  { id: 'eletrica', name: 'Elétrica' },
-  { id: 'hidraulica', name: 'Hidráulica' },
-  { id: 'tintas', name: 'Tintas' },
-  { id: 'ferragens', name: 'Ferragens' },
-  { id: 'iluminacao', name: 'Iluminação' },
-  { id: 'casa', name: 'Casa e Construção' },
-  { id: 'utilidades', name: 'Utilidades' },
-  { id: 'jardim', name: 'Jardim' },
-];
+const categories = CATEGORIES;
 
 // Famílias de produto por categoria, combinadas com medidas e marcas para chegar a milhares de itens.
 const families: Record<string, { names: string[]; specs: string[]; brands: string[]; unit: Unit; min: number; max: number }> = {

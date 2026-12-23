@@ -4,13 +4,13 @@ import { Avatar } from '@/components/lime/ui/avatar';
 import { Button } from '@/components/lime/ui/button';
 import { Input } from '@/components/lime/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@/components/lime/ui/field';
-import { Switch } from '@/components/lime/ui/switch';
 import { Dropzone } from '@/components/lime/ui/dropzone';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/lime/ui/tabs';
 import { useToast } from '@/components/lime/ui/toast';
 import { Icon, Launch, Map as MapIcon, StarFilled } from '@/components/lime/icon';
+import { HoursList } from '../HoursList';
 import { saveStore, useStoreInfo } from '../lib/store';
-import { centsToMoney, int, mapsUrl, maskCep, maskCnpj, maskInt, maskMoney, maskPhone, maskTime, moneyToCents } from '../lib/format';
+import { centsToMoney, int, mapsUrl, maskCep, maskCnpj, maskInt, maskMoney, maskPhone, moneyToCents } from '../lib/format';
 
 // Abas da configuração: o que muda junto fica junto. Perfil é como a loja aparece no app; Endereço é de onde
 // sai a entrega; Entrega são as regras e taxas; Horários é quando a loja recebe pedidos.
@@ -135,7 +135,7 @@ export default function Loja() {
           <Field><FieldLabel>Nome no app</FieldLabel><Input value={f.name} onChange={(e) => set('name', e.target.value)} maxLength={60} required /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field><FieldLabel>Telefone</FieldLabel><Input type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', maskPhone(e.target.value))} placeholder="(11) 4002-8922" /></Field>
-            <Field><FieldLabel>CNPJ</FieldLabel><Input inputMode="numeric" value={f.cnpj} onChange={(e) => set('cnpj', maskCnpj(e.target.value))} placeholder="00.000.000/0000-00" /></Field>
+            <Field><FieldLabel>CNPJ</FieldLabel><Input autoCapitalize="characters" value={f.cnpj} onChange={(e) => set('cnpj', maskCnpj(e.target.value))} placeholder="00.000.000/0000-00" /></Field>
           </div>
         </section>
         </TabsContent>
@@ -191,25 +191,7 @@ export default function Loja() {
         <section className="flex flex-col gap-3" aria-labelledby="horarios">
           <h2 id="horarios" className="font-brand text-lg font-bold">Horários de funcionamento</h2>
           <p className="text-sm text-fg-2">Fora desses horários a loja some do app sozinha. Para fechar agora, use a chave na barra lateral.</p>
-          <ul className="flex flex-col divide-y divide-line rounded-panel bg-surface">
-            {f.hours.map((h, d) => (
-              <li key={d} className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2">
-                <label className="flex w-36 items-center gap-3 text-sm font-medium">
-                  <Switch checked={h.open} onCheckedChange={(on) => setHour(d, { open: on })} />
-                  {DAYS[d]}
-                </label>
-                {h.open ? (
-                  <span className="flex items-center gap-2 text-sm text-fg-2">
-                    <Input size="sm" inputMode="numeric" aria-label={`${DAYS[d]}, abre às`} value={h.from} onChange={(e) => setHour(d, { from: maskTime(e.target.value) })} className="w-20 text-center tabular-nums" />
-                    até
-                    <Input size="sm" inputMode="numeric" aria-label={`${DAYS[d]}, fecha às`} value={h.to} onChange={(e) => setHour(d, { to: maskTime(e.target.value) })} className="w-20 text-center tabular-nums" />
-                  </span>
-                ) : (
-                  <span className="text-sm text-fg-3">Fechada</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <HoursList value={f.hours} onChange={setHour} />
         </section>
         </TabsContent>
         </Tabs>

@@ -6,38 +6,42 @@ import { Skeleton } from '@/components/lime/ui/skeleton';
 import { ErrorState } from '@/components/lime/ui/error-state';
 import { DeliveryTruck, Icon } from '@/components/lime/icon';
 import { cn } from '@/lib/lime/utils';
-import { navigate, onLinkClick, pageOf, useLocation } from './lib/router';
+import { isSignup, navigate, onLinkClick, pageOf, useLocation } from './lib/router';
 import { NAV, Sidebar } from './Sidebar';
-import { boot, useActiveOrders, useSound } from './lib/store';
+import { boot, shutdown, useActiveOrders, useSound } from './lib/store';
 
 // Cada tela é um pedaço separado do código: abrir o Resumo não baixa a tabela do catálogo.
 const Resumo = lazy(() => import('./pages/Resumo'));
 const Pedidos = lazy(() => import('./pages/Pedidos'));
 const Catalogo = lazy(() => import('./pages/Catalogo'));
 const Loja = lazy(() => import('./pages/Loja'));
+const Cadastro = lazy(() => import('./cadastro/Cadastro'));
 
 export function App() {
+  const { path } = useLocation();
+  return (
+    <div className="lime min-h-dvh bg-page text-fg">
+      <LimePortalProvider>
+        <ToastProvider>
+          {isSignup(path) ? <Suspense fallback={<PageSkeleton />}><Cadastro path={path} /></Suspense> : <Portal />}
+        </ToastProvider>
+      </LimePortalProvider>
+    </div>
+  );
+}
+
+function Portal() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const load = () => {
     setState('loading');
     boot().then(() => setState('ready'), () => setState('error'));
   };
-  useEffect(load, []);
-
+  useEffect(() => { load(); return shutdown; }, []);
+  if (state !== 'error') return <Shell ready={state === 'ready'} />;
   return (
-    <div className="lime min-h-dvh bg-page text-fg">
-      <LimePortalProvider>
-        <ToastProvider>
-          {state === 'error' ? (
-            <main className="mx-auto w-full max-w-md px-4 pt-16">
-              <ErrorState title="Não foi possível abrir o portal" description="Confira a internet e tente de novo." onRetry={load} />
-            </main>
-          ) : (
-            <Shell ready={state === 'ready'} />
-          )}
-        </ToastProvider>
-      </LimePortalProvider>
-    </div>
+    <main className="mx-auto w-full max-w-md px-4 pt-16">
+      <ErrorState title="Não foi possível abrir o portal" description="Confira a internet e tente de novo." onRetry={load} />
+    </main>
   );
 }
 

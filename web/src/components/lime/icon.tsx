@@ -14,7 +14,7 @@ import {
   Clock, UploadSimple, Wallet, PiggyBank, Warning, CaretLeft, ArrowLeft, Pause, DotsThree, Folder, Star, Trash,
   Coffee, ShoppingBag, Bell, Lock, ArrowCounterClockwise, PencilSimple, CircleDashed, MapPin, SquaresFour, Truck,
   Package, Storefront, Sun, Moon, CircleHalf, SpeakerHigh, SpeakerSlash, Phone, Money, SignOut, Cube, Printer, User,
-  Timer, PushPin, EyeSlash, Funnel, Receipt as ReceiptIcon, ArrowSquareOut, Camera, MapTrifold, ClipboardText
+  Timer, PushPin, EyeSlash, Funnel, Receipt as ReceiptIcon, ArrowSquareOut, Camera, MapTrifold, ClipboardText, RadioButton
 } from '@phosphor-icons/react';
 
 function filledByDefault(Glyph: PhosphorIcon, name: string): PhosphorIcon {
@@ -35,7 +35,8 @@ export {
   SquaresFour as Dashboard, Truck as DeliveryTruck, Package as Catalog, Storefront as Store, Sun as Light,
   Moon as Asleep, CircleHalf as Contrast, SpeakerHigh as VolumeUp, SpeakerSlash as VolumeMute, Phone, Money,
   SignOut as Logout, Cube as Box, Printer, User, Timer, PushPin as Pin, EyeSlash as ViewOff, Funnel as Filter,
-  ReceiptIcon as Orders, ArrowSquareOut as Launch, Camera, MapTrifold as Map, ClipboardText as Clipboard
+  ReceiptIcon as Orders, ArrowSquareOut as Launch, Camera, MapTrifold as Map, ClipboardText as Clipboard,
+  RadioButton as StepCurrent
 };
 
 export const CheckmarkFilled = filledByDefault(CheckCircle, 'CheckmarkFilled');

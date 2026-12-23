@@ -37,3 +37,6 @@ export function pageOf(path: string): PageKey {
   if (path === '/loja') return 'loja';
   return 'pedidos';
 }
+
+/** O cadastro de loja nova fica fora do portal: sem barra lateral, sem pedidos e sem alarme. */
+export const isSignup = (path: string) => path === '/cadastro' || path.startsWith('/cadastro/');

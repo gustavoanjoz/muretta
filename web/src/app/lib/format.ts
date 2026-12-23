@@ -70,13 +70,15 @@ export function maskCep(v: string) {
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
 }
 
+/** Aceita letras nas 12 primeiras posições (CNPJ alfanumérico, em vigor desde julho de 2026). */
 export function maskCnpj(v: string) {
-  const d = digits(v).slice(0, 14);
+  const c = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const d = c.slice(0, 12) + digits(c.slice(12)).slice(0, 2);
   return d
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
+    .replace(/^(.{2})(.)/, '$1.$2')
+    .replace(/^(.{6})(.)/, '$1.$2')
+    .replace(/^(.{10})(.)/, '$1/$2')
+    .replace(/^(.{15})(.)/, '$1-$2');
 }
 
 export function maskTime(v: string) {

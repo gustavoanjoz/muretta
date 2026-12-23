@@ -107,14 +107,28 @@ window.addEventListener('pointerdown', () => {
 }, { once: true });
 
 // ---------- Início ----------
+let stopLive: (() => void) | null = null;
+let session = 0;
+
 export async function boot() {
+  const mine = ++session;
   api = await getApi();
   const [s, orders] = await Promise.all([api.store(), api.orders('active')]);
+  if (mine !== session) return; // saiu do portal antes de carregar
   storeState.set(s);
   ordersState.set(orders);
-  api.subscribe((e) => {
+  stopLive?.();
+  stopLive = api.subscribe((e) => {
     const isNew = e.type === 'order_created';
     upsert(e.order);
     if (isNew && soundState.get() === 'on') beep();
   });
+}
+
+/** Ao sair do portal (cadastro de loja nova): para os pedidos ao vivo e cala o alarme. */
+export function shutdown() {
+  session++;
+  stopLive?.();
+  stopLive = null;
+  ordersState.set(null);
 }

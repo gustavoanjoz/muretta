@@ -32,7 +32,9 @@ Uma loja de material de construção pode ter 10 a 50 mil itens; hoje a rota dev
 
 - `q`: mesma busca FTS5 do app, também por `sku` e `ean` exatos.
 - `status`: `all` (padrão), `active`, `inactive`, `no_stock` (estoque 0), `low_stock` (1 a 5).
-- `sort`: `name` (padrão), `price`, `stock`, `updated`.
+- `sort`: `name` (padrão), `category`, `price`, `stock`, `active`, `updated`; `dir`: `asc` ou `desc`.
+- Filtros da tela: `categories` (ids separados por vírgula), `price_min` e `price_max` (centavos), `stock_min` e `stock_max`, `has_image` (`true` ou `false`), `updated_days` (alterados nos últimos N dias).
+- Foto do produto: `PUT` e `DELETE /v1/merchant/products/:id/image`, como a foto da loja.
 - `limit`: padrão 200, máximo 500. `cursor`: opaco, vem em `next_cursor`.
 - Resposta: `{ products: Product[], total: number, next_cursor: string | null }`. O `total` alimenta o contador "12.000 produtos" e a barra de rolagem.
 
@@ -58,3 +60,46 @@ O token vai na query (`?token=`), porque o navegador não manda cabeçalho no We
 
 ### 7. Notificação de pedido novo (depois)
 `POST /v1/merchant/push` `{ endpoint, keys: { p256dh, auth } }` para guardar a inscrição de Web Push do navegador, e o envio quando `order_created`. Precisa de um par de chaves VAPID nos segredos do Worker.
+
+### 8. Cadastro de loja nova (autocadastro)
+A loja se cadastra sozinha em `/cadastro`, a equipe confere e aprova. Tipos em `src/lib/api/applications.ts`. **Decisão a confirmar com o Gustavo:** autocadastro com aprovação da equipe (é o que a tela faz) ou cadastro feito pela equipe.
+
+| Rota | Quem chama | O que faz |
+| --- | --- | --- |
+| `POST /v1/merchant/applications` | qualquer pessoa, sem login | Cria o usuário e o pedido de cadastro. Devolve `{ token, application }` |
+| `GET /v1/merchant/application` | dono do cadastro | `{ application }` ou `{ application: null }`. A tela de análise lê daqui |
+| `PATCH /v1/merchant/applications/:id` | dono do cadastro | Reenvia depois de um pedido de ajuste, com o corpo completo e sem `owner.password`. Só vale em `changes_requested`; volta para `in_review` |
+| `GET /v1/admin/applications?status=` | admin | Fila de análise, a mais antiga primeiro |
+| `POST /v1/admin/applications/:id/decision` | admin | `{ status: "approved" }`, `{ status: "changes_requested", requests: [{ section, message }] }` ou `{ status: "rejected", reject_reason }` |
+
+Corpo do envio:
+
+```json
+{
+  "company": { "cnpj": "12ABC34501DE35", "legal_name": "Center Okinalar Ltda", "phone": "1140028922" },
+  "address": { "cep": "01001000", "street": "Praça da Sé", "number": "70", "complement": null, "district": "Sé", "city": "São Paulo", "state": "SP" },
+  "store": { "name": "Okinalar", "category_ids": ["ferramentas", "tintas"], "logo": "data:image/jpeg;base64,..." },
+  "delivery": {
+    "delivery_radius_km": 8, "prep_minutes": 25, "min_order_cents": 0, "delivery_fee_cents": 990,
+    "car_delivery_fee_cents": null, "free_delivery_over_cents": null,
+    "hours": [{ "weekday": 1, "opens_at": "08:00", "closes_at": "18:00" }]
+  },
+  "owner": { "name": "Maria da Silva", "email": "maria@loja.com.br", "phone": "11987654321", "password": "..." }
+}
+```
+
+`Application` devolvido: `id`, `code` (protocolo curto), `status` (`in_review`, `changes_requested`, `approved`, `rejected`), `submitted_at`, `store_name`, `owner_email`, `requests: [{ section, message }]`, `reject_reason`. `section` é `empresa`, `endereco`, `loja`, `entrega` ou `acesso`, e abre a etapa certa no portal.
+
+Erros que a tela já trata: `409 cnpj_in_use` e `409 email_in_use`.
+
+O que muda no backend:
+
+- **Tabela nova `store_applications`**, em vez de criar a linha em `stores` no envio. `stores` não tem situação e exige `lat`/`lng`; assim nenhuma loja em análise aparece no app. A loja nasce na aprovação, com `is_open = 0`, e o usuário vira `merchant`.
+- **Campos novos em `stores`:** `legal_name` e `complement`. Categorias vendidas: tabela de ligação ou coluna JSON.
+- **CNPJ é texto, não número.** Os novos podem ter letras nas 12 primeiras posições (os 2 dígitos finais seguem numéricos). Guardar sem máscara, em maiúsculas, com índice único entre lojas e cadastros não recusados. O servidor precisa repetir a validação dos dígitos: módulo 11, cada caractere valendo o código ASCII menos 48 (`isCnpj` em `src/app/lib/validate.ts`). Vale conferir com o código oficial do Serpro.
+- **`lat`/`lng`:** achar pelo endereço na aprovação. O admin confere o ponto no mapa.
+- **Foto:** chega reduzida pelo navegador (até 1000 px, JPEG, estimativa: 100 a 300 KB). O servidor deve limitar o corpo a 1 MB e conferir se é imagem.
+- **E-mail:** o aviso da decisão e a confirmação do endereço dependem do envio de e-mail, que ainda não está ligado. Com ele, a etapa Acesso ganha o código de 6 dígitos (`/v1/auth/email/start` e `/verify`). Sem confirmação, alguém pode cadastrar o e-mail de outra pessoa.
+- **Proteção:** a rota de envio é pública. Limite por IP (por exemplo, 5 por hora) e Turnstile, que tem plano grátis.
+- **Consulta de CNPJ e CEP:** hoje o navegador chama a BrasilAPI direto, só para preencher campos. É serviço público, sem garantia; se falhar, a pessoa digita. O servidor não deve confiar nesses dados: a análise confere a situação do CNPJ na Receita.
+- **Falta texto jurídico:** termos de uso e política de privacidade para lojas. A tela hoje só pede a declaração de que a pessoa representa a empresa.
