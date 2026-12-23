@@ -9,14 +9,14 @@ plugins {
 }
 
 android {
-    namespace = "com.zereboco.app"
+    namespace = "com.muretta.app"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        // Convive com o APK do React Native (com.zereboco.app) no mesmo aparelho durante os testes.
-        applicationId = "com.zereboco.app.nativo"
+        // Convive com o APK do React Native (com.muretta.app) no mesmo aparelho durante os testes.
+        applicationId = "com.muretta.app"
         // Android 7.0+: cobre praticamente todos os aparelhos em uso no Brasil, inclusive os mais baratos.
         minSdk = 24
         targetSdk = 36

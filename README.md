@@ -1,4 +1,4 @@
-# Muretta (antigo Zé Reboco)
+# Muretta (antigo Muretta)
 
 App de delivery rápido de materiais de construção (itens pequenos), começando pelo iOS nativo em SwiftUI.
 
@@ -35,8 +35,8 @@ Para instalar pelo Windows com o Sideloadly, siga [docs/INSTALAR-NO-IPHONE.md](d
 
 Requer **Xcode 16 ou mais novo** (o projeto usa pastas sincronizadas) e iOS 18+ no simulador.
 
-1. Abra `ZeReboco.xcodeproj`.
+1. Abra `Muretta.xcodeproj`.
 2. Em *Signing & Capabilities*, escolha seu time (uma Apple ID gratuita basta para o simulador).
 3. Escolha um simulador de iPhone e rode (⌘R).
 
-Arquivos novos colocados em `ZeReboco/` entram no projeto automaticamente.
+Arquivos novos colocados em `Muretta/` entram no projeto automaticamente.

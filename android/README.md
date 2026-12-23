@@ -30,12 +30,12 @@ No PC (com o Android SDK):
 cd android
 ./gradlew testDebugUnitTest      # testes de unidade
 ./gradlew lintRelease            # lint
-./gradlew installDebug           # instala no emulador aberto (AVD ZeReboco)
+./gradlew installDebug           # instala no emulador aberto (AVD Muretta)
 ./gradlew assembleRelease        # APK com R8 em app/build/outputs/apk/release
 ```
 
-Identificador: `com.zereboco.app.nativo` (o `.debug` no build de depuração), para conviver com o APK
-do React Native (`com.zereboco.app`) no mesmo aparelho. Trocar para `com.zereboco.app` quando o
+Identificador: `com.muretta.app` (o `.debug` no build de depuração), para conviver com o APK
+do React Native (`com.muretta.app`) no mesmo aparelho. Trocar para `com.muretta.app` quando o
 nativo substituir o RN.
 
 ## Arquitetura

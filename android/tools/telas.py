@@ -73,7 +73,7 @@ def start(clear=False):
     adb('shell', 'am', 'force-stop', PKG)
     if clear:
         adb('shell', 'pm', 'clear', PKG)
-    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity')
+    adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.muretta.app.MainActivity')
     time.sleep(3)
 
 def swipe_up(times=1):
@@ -91,7 +91,7 @@ nodes()
 
 # Tempo de abertura (fria), para acompanhar a evolução.
 adb('shell', 'am', 'force-stop', PKG)
-print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.zereboco.app.MainActivity'), flush=True)
+print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/com.muretta.app.MainActivity'), flush=True)
 
 start(clear=True)
 if not wait_text('Categorias'):

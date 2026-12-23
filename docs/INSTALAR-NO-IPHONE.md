@@ -11,7 +11,7 @@ Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com 
 
 ## A cada versão nova
 
-1. **Baixe o .ipa**: no GitHub, abra a aba **Actions** do repositório, entre no build mais recente (com ✅) da branch que quer testar e, em *Artifacts*, baixe **ZeReboco-ipa**. Vem um .zip: extraia e fica o `ZeReboco-sem-assinatura.ipa`.
+1. **Baixe o .ipa**: no GitHub, abra a aba **Actions** do repositório, entre no build mais recente (com ✅) da branch que quer testar e, em *Artifacts*, baixe **Muretta-ipa**. Vem um .zip: extraia e fica o `Muretta-sem-assinatura.ipa`.
 2. **Conecte o iPhone** no PC pelo cabo e toque em **Confiar** no iPhone.
 3. **Abra o Sideloadly**: arraste o .ipa para a janela, escolha seu iPhone, digite sua Apple ID e clique em **Start**. Na primeira vez ele pede a senha da Apple ID e talvez o código de duas etapas.
 4. **Libere o app no iPhone**: Ajustes > Geral > VPN e Gerenciamento de Dispositivo > toque na sua Apple ID > **Confiar**.

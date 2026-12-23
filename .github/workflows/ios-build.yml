@@ -29,8 +29,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project ZeReboco.xcodeproj \
-            -target ZeReboco \
+            -project Muretta.xcodeproj \
+            -target Muretta \
             -configuration Release \
             -sdk iphoneos \
             SYMROOT="$PWD/build" \
@@ -45,14 +45,14 @@ jobs:
       - name: Empacotar .ipa
         run: |
           mkdir -p Payload
-          cp -R build/Release-iphoneos/ZeReboco.app Payload/
-          zip -qry ZeReboco-sem-assinatura.ipa Payload
+          cp -R build/Release-iphoneos/Muretta.app Payload/
+          zip -qry Muretta-sem-assinatura.ipa Payload
 
       - name: Publicar .ipa
         uses: actions/upload-artifact@v4
         with:
-          name: ZeReboco-ipa
-          path: ZeReboco-sem-assinatura.ipa
+          name: Muretta-ipa
+          path: Muretta-sem-assinatura.ipa
           retention-days: 14
 
       - name: Publicar log do build
@@ -89,7 +89,7 @@ jobs:
       - name: Compilar para o simulador
         run: |
           status=0
-          xcodebuild build-for-testing -project ZeReboco.xcodeproj -scheme ZeReboco \
+          xcodebuild build-for-testing -project Muretta.xcodeproj -scheme Muretta \
             -destination "id=$UDID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > sim.log 2>&1 || status=$?
           grep -E "error:|warning:|TEST BUILD" sim.log | sort -u || true
           exit $status
@@ -99,7 +99,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID"
           TEST_RUNNER_TELAS_DIR="$PWD/telas/normal" xcodebuild test-without-building \
-            -project ZeReboco.xcodeproj -scheme ZeReboco -destination "id=$UDID" -derivedDataPath dd \
+            -project Muretta.xcodeproj -scheme Muretta -destination "id=$UDID" -derivedDataPath dd \
             > normal.log 2>&1 || true
           grep -E "AUDITORIA|error:|Test Case.*(passed|failed)" normal.log || true
 
@@ -111,7 +111,7 @@ jobs:
           xcrun simctl bootstatus "$UDID"
           xcrun simctl ui "$UDID" increase_contrast enabled
           TEST_RUNNER_TELAS_DIR="$PWD/telas/reforcado" xcodebuild test-without-building \
-            -project ZeReboco.xcodeproj -scheme ZeReboco -destination "id=$UDID" -derivedDataPath dd \
+            -project Muretta.xcodeproj -scheme Muretta -destination "id=$UDID" -derivedDataPath dd \
             -only-testing:TelasUITests/TelasUITests/testTamanhoPadrao \
             > reforcado.log 2>&1 || true
           grep -E "AUDITORIA|error:|Test Case.*(passed|failed)" reforcado.log || true

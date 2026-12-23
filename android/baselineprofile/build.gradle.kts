@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.zereboco.baselineprofile"
+    namespace = "com.muretta.baselineprofile"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

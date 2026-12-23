@@ -25,5 +25,5 @@ cd web
 npm ci
 npm run dev      # http://localhost:5173
 npm run build    # gera dist/
-npx wrangler pages deploy dist --project-name ze-reboco-loja --branch main
+npx wrangler pages deploy dist --project-name muretta-loja --branch main
 ```
