@@ -10,19 +10,23 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
+/** Ícones brancos na barra de status enquanto esta tela está aberta (ex.: topo roxo da Início). */
+@Composable
+fun LightStatusBarIcons() = StatusBarIcons(dark = false)
+
 /**
- * Ícones brancos na barra de status enquanto esta tela está aberta (ex.: topo laranja da Início).
- * Ao sair, volta ao padrão do tema.
+ * Ícones da barra de status escuros ou claros conforme o que a tela desenha atrás dela.
+ * null = padrão do tema. Ao sair da tela, volta ao padrão.
  */
 @Composable
-fun LightStatusBarIcons() {
+fun StatusBarIcons(dark: Boolean?) {
     val view = LocalView.current
     val themeIsLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     if (view.isInEditMode) return
-    DisposableEffect(view, themeIsLight) {
+    DisposableEffect(view, themeIsLight, dark) {
         val window = view.context.findActivity()?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.isAppearanceLightStatusBars = false
+        controller?.isAppearanceLightStatusBars = dark ?: themeIsLight
         onDispose { controller?.isAppearanceLightStatusBars = themeIsLight }
     }
 }

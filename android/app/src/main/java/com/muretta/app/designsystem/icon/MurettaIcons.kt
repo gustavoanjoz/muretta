@@ -72,6 +72,11 @@ object MurettaIcons {
     @DrawableRes val Envelope = R.drawable.ic_ph_envelope
     @DrawableRes val Google = R.drawable.ic_ph_google_logo
     @DrawableRes val Apple = R.drawable.ic_ph_apple_logo
+    @DrawableRes val Share = R.drawable.ic_ph_share_network
+    @DrawableRes val TruckFill = R.drawable.ic_ph_truck_fill
+    @DrawableRes val CountdownFill = R.drawable.ic_ph_clock_countdown_fill
+    @DrawableRes val QrCodeFill = R.drawable.ic_ph_qr_code_fill
+    @DrawableRes val PackageFill = R.drawable.ic_ph_package_fill
 
     /** Contorno normal → peso Bold do Phosphor. Ícones cheios e logos não têm par. */
     private val bold: Map<Int, Int> = mapOf(
@@ -103,6 +108,7 @@ object MurettaIcons {
         R.drawable.ic_ph_plus to R.drawable.ic_ph_plus_bold,
         R.drawable.ic_ph_receipt to R.drawable.ic_ph_receipt_bold,
         R.drawable.ic_ph_shopping_cart to R.drawable.ic_ph_shopping_cart_bold,
+        R.drawable.ic_ph_share_network to R.drawable.ic_ph_share_network_bold,
         R.drawable.ic_ph_sign_out to R.drawable.ic_ph_sign_out_bold,
         R.drawable.ic_ph_smiley_sad to R.drawable.ic_ph_smiley_sad_bold,
         R.drawable.ic_ph_star to R.drawable.ic_ph_star_bold,

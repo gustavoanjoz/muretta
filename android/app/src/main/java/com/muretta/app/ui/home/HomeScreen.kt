@@ -34,7 +34,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,12 +52,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -78,22 +80,23 @@ import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.UserAvatar
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
-import com.muretta.app.designsystem.theme.Bricolage
 import com.muretta.app.designsystem.theme.MinTouch
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.designsystem.theme.Spacing
+import com.muretta.app.designsystem.theme.isHugeText
 import com.muretta.app.designsystem.theme.isLargeText
 import com.muretta.app.ui.catalog.ProductCard
 import com.muretta.app.ui.catalog.StoreRow
 import com.muretta.app.ui.catalog.StoreRowSkeleton
 import com.muretta.app.ui.catalog.shelfCardWidth
 import com.muretta.app.ui.shell.LocalConnectivity
+import kotlinx.coroutines.delay
 import java.io.File
 
 /**
- * Aba Início: topo da marca (símbolo · endereço · conta), categorias 2x5 com "Todas" por último e
+ * Aba Início, na ordem do iOS: topo da marca (símbolo · endereço · conta) com o carrossel de banners,
+ * categorias 2x5 com "Todas" por último, "Peça de novo", "Para o seu projeto", vitrines e
  * "Lojas perto de você" (paginadas, 20 por vez, guardadas no aparelho).
- * Banners e vitrines de produtos entram no lote 2.
  */
 @Composable
 fun HomeScreen(
@@ -132,6 +135,19 @@ fun HomeScreen(
     val homeStoreId by viewModel.homeStoreId.collectAsStateWithLifecycle()
     val homeStore by viewModel.homeStore.collectAsStateWithLifecycle()
     val shelves by viewModel.shelves.collectAsStateWithLifecycle()
+    val reorder by viewModel.reorder.collectAsStateWithLifecycle()
+
+    // O "chega até" do banner anda com o relógio, só enquanto a tela está visível.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LifecycleResumeEffect(Unit) {
+        now = System.currentTimeMillis()
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(now) {
+        delay(60_000)
+        now = System.currentTimeMillis()
+    }
+    val banners = remember(homeStore, categories, now) { homeBanners(homeStore, categories, now) }
 
     PullToRefreshBox(
         isRefreshing = userRefreshing,
@@ -147,13 +163,27 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + Spacing.lg),
         ) {
-            item(key = "topo", contentType = "topo") { HomeHeader(address = address, userInitials = userInitials, userPhoto = userPhoto, onOpenAccount = onOpenAccount, onOpenAddresses = onOpenAddresses) }
+            item(key = "topo", contentType = "topo") { 
+                HomeHeader(
+                    address = address,
+                    userInitials = userInitials,
+                    userPhoto = userPhoto,
+                    banners = banners,
+                    onOpenAccount = onOpenAccount,
+                    onOpenAddresses = onOpenAddresses,
+                    onOpenCategory = { onOpenCategory(it.id, it.name, homeStoreId) },
+                )
+            }
             item(key = "categorias", contentType = "categorias") {
                 CategoryGrid(
                     categories = categories,
                     onOpen = { onOpenCategory(it.id, it.name, homeStoreId) },
                     onOpenAll = onOpenAllCategories,
                 )
+            }
+            shelf("de-novo", "Peça de novo", reorder, homeStore, onOpenProduct)
+            item(key = "projetos", contentType = "projetos") {
+                ProjectsShelf(categories, onOpen = { onOpenCategory(it.id, it.name, homeStoreId) }, modifier = Modifier.padding(top = Spacing.lg))
             }
             shelf("destaques", "Destaques", shelves.featured, homeStore, onOpenProduct)
             shelf("ate-20", "Até R$ 20", shelves.upTo20, homeStore, onOpenProduct)
@@ -185,8 +215,7 @@ private fun LazyListScope.shelf(
                     ProductCard(
                         product,
                         onClick = { onOpenProduct(product.id, product.storeId) },
-                        storeName = store?.name,
-                        storeColor = store?.brandColor,
+                        store = store,
                         modifier = Modifier.width(shelfCardWidth()),
                     )
                 }
@@ -251,20 +280,28 @@ private fun LazyListScope.storesSection(stores: LazyPagingItems<Store>, onOpenSt
     }
 }
 
-/** Topo laranja da marca que se apaga até a cor do fundo. */
+/** Topo roxo da marca, com o carrossel, que se apaga até a cor do fundo. */
 @Composable
-private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File?, onOpenAccount: () -> Unit, onOpenAddresses: () -> Unit) {
+private fun HomeHeader(
+    address: Address?,
+    userInitials: String?,
+    userPhoto: File?,
+    banners: List<HomeBanner>,
+    onOpenAccount: () -> Unit,
+    onOpenAddresses: () -> Unit,
+    onOpenCategory: (Category) -> Unit,
+) {
+    val huge = isHugeText()
     val colors = MurettaTheme.colors
     val canvas = MaterialTheme.colorScheme.surface
-    val pill = Color.White.copy(alpha = 0.2f)
     Box(
         Modifier
             .fillMaxWidth()
             .background(
                 Brush.verticalGradient(
                     0f to colors.brandDeep,
-                    0.5f to colors.brandButton,
-                    0.72f to colors.brandButton,
+                    0.45f to colors.brandFill,
+                    0.6f to colors.brandFill,
                     1f to canvas,
                 ),
             ),
@@ -272,7 +309,7 @@ private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File
         Column(
             Modifier
                 .statusBarsPadding()
-                .padding(top = Spacing.sm, bottom = Spacing.xl),
+                .padding(top = Spacing.sm, bottom = Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Row(
@@ -289,33 +326,10 @@ private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File
                         .size(width = 56.dp, height = 32.dp)
                         .semantics { heading() },
                 )
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    val place = address?.shortLine?.takeIf { it.isNotBlank() } ?: "Informe seu endereço"
-                    Row(
-                        Modifier
-                            .heightIn(min = MinTouch)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(pill)
-                            .clickable(onClick = onOpenAddresses)
-                            .clearAndSetSemantics {
-                                contentDescription = if (address == null) "Informe seu endereço de entrega" else "Entregar em $place. Trocar endereço"
-                                role = Role.Button
-                            }
-                            .padding(horizontal = Spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    ) {
-                        MurettaIcon(MurettaIcons.MapPinFill, contentDescription = null, size = 16.dp, tint = Color.White)
-                        Text(
-                            place,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = Color.White,
-                            maxLines = if (isLargeText()) 2 else 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        MurettaIcon(MurettaIcons.CaretDown, contentDescription = null, size = 14.dp, tint = Color.White)
-                    }
+                if (huge) {
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { AddressPill(address, onOpenAddresses) }
                 }
                 UserAvatar(
                     initials = userInitials.orEmpty(),
@@ -332,19 +346,41 @@ private fun HomeHeader(address: Address?, userInitials: String?, userPhoto: File
                         },
                 )
             }
-            Column(Modifier.padding(horizontal = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    "O material que falta, em minutos",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
-                )
-                Text(
-                    "Lojas do seu bairro entregam na sua casa ou na obra.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.92f),
-                )
-            }
+            // Letra muito grande: o endereço ganha uma linha só dele.
+            if (huge) AddressPill(address, onOpenAddresses, Modifier.padding(horizontal = Spacing.md))
+            HomeBannerCarousel(banners, onOpenCategory = onOpenCategory)
         }
+    }
+}
+
+/** Endereço de entrega no topo; toque para trocar. */
+@Composable
+private fun AddressPill(address: Address?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val place = address?.shortLine?.takeIf { it.isNotBlank() } ?: "Informe seu endereço"
+    Row(
+        modifier
+            .heightIn(min = MinTouch)
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White.copy(alpha = 0.2f))
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = if (address == null) "Informe seu endereço de entrega" else "Entregar em $place. Trocar endereço"
+                role = Role.Button
+            }
+            .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        MurettaIcon(MurettaIcons.MapPinFill, contentDescription = null, size = 16.dp, tint = Color.White)
+        Text(
+            place,
+            style = MaterialTheme.typography.titleSmall,
+            color = Color.White,
+            maxLines = if (isLargeText()) 2 else 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        MurettaIcon(MurettaIcons.CaretDown, contentDescription = null, size = 14.dp, tint = Color.White)
     }
 }
 

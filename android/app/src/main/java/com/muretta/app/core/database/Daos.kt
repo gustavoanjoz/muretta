@@ -36,6 +36,10 @@ interface StoreDao {
     @Query("SELECT * FROM store_list_items WHERE id = :id LIMIT 1")
     fun observe(id: String): Flow<StoreListItemEntity?>
 
+    /** Lojas pelo id (foto e cor nos Pedidos). */
+    @Query("SELECT * FROM store_list_items WHERE rowid IN (SELECT MIN(rowid) FROM store_list_items WHERE id IN (:ids) GROUP BY id)")
+    fun observeByIds(ids: List<String>): Flow<List<StoreListItemEntity>>
+
     /** Primeira loja aberta que entrega no ponto (a "loja da Início"). */
     @Query("SELECT id FROM store_list_items WHERE list_key = :listKey AND is_open = 1 AND delivers_here = 1 ORDER BY position LIMIT 1")
     fun observeFirstOpen(listKey: String): Flow<String?>
@@ -75,6 +79,18 @@ interface ProductDao {
             ") ORDER BY name LIMIT :limit",
     )
     suspend fun searchCached(storeId: String, pattern: String, limit: Int): List<ProductListItemEntity>
+
+    /** "Combina com": outros produtos da mesma loja e categoria, entre os já baixados (sem ir ao servidor). */
+    @Query(
+        "SELECT * FROM product_list_items WHERE rowid IN (" +
+            "SELECT MIN(rowid) FROM product_list_items WHERE store_id = :storeId AND category_id = :categoryId AND id != :exceptId GROUP BY id" +
+            ") ORDER BY position LIMIT :limit",
+    )
+    fun observeRelated(storeId: String, categoryId: String, exceptId: String, limit: Int): Flow<List<ProductListItemEntity>>
+
+    /** Categorias que já apareceram nos produtos baixados da loja (filtros da tela da loja). */
+    @Query("SELECT DISTINCT category_id FROM product_list_items WHERE store_id = :storeId")
+    fun observeCategoryIds(storeId: String): Flow<List<String>>
 
     /** Primeiros itens de uma lista (vitrines da Início), sem paginação. */
     @Query("SELECT * FROM product_list_items WHERE list_key = :listKey ORDER BY position LIMIT :limit")

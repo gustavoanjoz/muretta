@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.muretta.app.core.data.OrderRepository
+import com.muretta.app.core.model.IssueKind
 import com.muretta.app.core.model.OrderDetail
 import com.muretta.app.core.network.AppError
 import com.muretta.app.core.network.toAppError
@@ -77,6 +78,12 @@ class OrderDetailViewModel @Inject constructor(
     fun cancel() = act { orders.cancel(id) }
 
     fun review(rating: Int) = act { orders.review(id, rating) }
+
+    /** Envia o problema; [onSent] só roda se a loja recebeu (o texto digitado não se perde numa falha). */
+    fun report(kind: IssueKind, productId: String?, description: String, onSent: () -> Unit) =
+        act { orders.reportIssue(id, kind, productId, description).onSuccess { onSent() } }
+
+    fun clearMessage() { _message.value = null }
 
     private fun act(block: suspend () -> Result<Unit>) {
         if (_busy.value) return

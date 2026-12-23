@@ -1,6 +1,7 @@
 package com.muretta.app.designsystem.component
 
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,10 +20,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.muretta.app.designsystem.theme.LocalAccessibilityLook
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 
-/** Botão principal: laranja da marca num tom em que o texto branco tem contraste de texto comum. */
+/**
+ * Botão principal: amarelo da marca com texto roxo escuro (10,7:1; branco sobre o amarelo não dá leitura).
+ * Com contraste alto ganha contorno, porque o amarelo se mistura com o fundo claro.
+ */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -40,8 +45,9 @@ fun PrimaryButton(
         shape = MaterialTheme.shapes.extraLarge,
         colors = ButtonDefaults.buttonColors(
             containerColor = MurettaTheme.colors.brandButton,
-            contentColor = MurettaTheme.colors.onBrand,
+            contentColor = MurettaTheme.colors.onBrandButton,
         ),
+        border = if (enabled && LocalAccessibilityLook.current.highContrast) BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline) else null,
         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -57,7 +63,7 @@ fun PrimaryButton(
     }
 }
 
-/** Ação secundária em texto (laranja escuro, contraste de texto normal). */
+/** Ação secundária em texto (roxo da marca, contraste de texto normal). */
 @Composable
 fun MurettaTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(

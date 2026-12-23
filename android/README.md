@@ -159,4 +159,11 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
    juntas no dex. Para gerar de novo depois de mudar telas: Actions > Android nativo > Run
    workflow, ou `[perfil]` na mensagem do commit; o job `perfil` imprime os arquivos no log.
 
-Depois: busca por foto.
+10. **Alinhado com o iOS**: paleta roxo + amarelo; Início com carrossel de banners, "Peça de novo" e
+   "Para o seu projeto"; tela do produto com foto em largura total, folha curva e "Combina com"; foto
+   da loja em todo lugar (`logo_url`/`logo_key`, ou logo desenhado); busca e filtro de categoria dentro
+   da loja e busca dentro da categoria; abertura do primeiro uso; "Reportar problema" no pedido. Banco
+   de cache na versão 3 (`logo_url` e índices por id e por loja + categoria).
+
+Depois: busca por foto e entrar com o Google (precisa de um cliente OAuth do tipo Android no Google
+Cloud, com a impressão digital SHA-1 da chave que assina o app).

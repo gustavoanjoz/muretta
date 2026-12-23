@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.Dp
 import com.muretta.app.designsystem.theme.isHugeText
 import com.muretta.app.designsystem.theme.isLargeText
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import com.muretta.app.designsystem.component.SkeletonBox
 import com.muretta.app.designsystem.component.StoreAvatar
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 
@@ -84,7 +86,7 @@ fun StoreRow(store: Store, onClick: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        StoreAvatar(store.name, store.brandColor, size = 48.dp)
+        StoreAvatar(store.name, store.brandColor, size = 48.dp, logoUrl = store.logoUrl)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = if (large) 3 else 1, overflow = TextOverflow.Ellipsis)
             val place = store.placeLine()
@@ -140,22 +142,22 @@ fun shelfCardWidth(): Dp = 148.dp * LocalDensity.current.fontScale.coerceIn(1f, 
 fun productGridCells(): GridCells = GridCells.Adaptive(minSize = if (isHugeText()) 260.dp else 150.dp)
 
 /**
- * Cartão de produto da vitrine: foto em fundo branco com borda cinza fina, preço com R$ e
- * centavos menores, nome em até 2 linhas e unidade. Altura fixa para a grade não "pular".
+ * Cartão de produto da vitrine: foto em fundo branco com borda cinza fina, nome em até
+ * 2 linhas, preço com R$ e centavos menores, unidade e loja que vende. Altura fixa para a grade não "pular".
  */
 @Composable
 fun ProductCard(
     product: Product,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    /** Nas vitrines com várias lojas: avatar e nome da loja abaixo do preço. */
-    storeName: String? = null,
-    storeColor: String? = null,
+    /** Nas vitrines com várias lojas: foto e nome da loja abaixo do preço. */
+    store: Store? = null,
 ) {
     val outOfStock = product.stockQty != null && product.stockQty <= 0
     Column(
         modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
+            .clip(CardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = buildString {
@@ -164,7 +166,7 @@ fun ProductCard(
                 }
                 if (onClick != null) role = Role.Button
             }
-            .padding(bottom = Spacing.sm),
+            .padding(Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         RemoteImage(
@@ -179,12 +181,26 @@ fun ProductCard(
                 .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), MaterialTheme.shapes.medium),
         )
         Spacer(Modifier.height(2.dp))
+        Text(
+            product.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = if (isLargeText()) 4 else 2,
+            // Reserva as linhas só onde há cartões lado a lado; com uma coluna sobraria um vão.
+            minLines = if (isHugeText() && store == null) 1 else if (isLargeText()) 4 else 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         PriceText(product.priceCents, style = MaterialTheme.typography.titleLarge)
-        if (storeName != null) {
+        Text(
+            if (outOfStock) "Esgotado" else "por ${product.unit}",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (outOfStock) MurettaTheme.colors.dangerText else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        if (store != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                StoreAvatar(storeName, storeColor, size = 16.dp)
+                StoreAvatar(store.name, store.brandColor, size = 18.dp, logoUrl = store.logoUrl)
                 Text(
-                    storeName,
+                    store.name,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -192,30 +208,16 @@ fun ProductCard(
                 )
             }
         }
-        Text(
-            product.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = if (isLargeText()) 4 else 2,
-            // Reserva as linhas só onde há cartões lado a lado; com uma coluna sobraria um vão.
-            minLines = if (isHugeText() && storeName == null) 1 else if (isLargeText()) 4 else 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            if (outOfStock) "Esgotado" else "por ${product.unit}",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (outOfStock) MurettaTheme.colors.dangerText else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
     }
 }
 
 @Composable
 fun ProductCardSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier.padding(bottom = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(modifier.padding(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SkeletonBox(Modifier.fillMaxWidth().aspectRatio(1f), MaterialTheme.shapes.medium)
         Spacer(Modifier.height(2.dp))
-        SkeletonBox(Modifier.width(72.dp).height(22.dp))
         SkeletonBox(Modifier.fillMaxWidth().height(14.dp))
         SkeletonBox(Modifier.width(90.dp).height(14.dp))
+        SkeletonBox(Modifier.width(72.dp).height(22.dp))
     }
 }

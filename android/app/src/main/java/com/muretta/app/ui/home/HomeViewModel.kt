@@ -9,6 +9,7 @@ import com.muretta.app.core.data.AccountRepository
 import com.muretta.app.core.data.AddressRepository
 import com.muretta.app.core.data.AvatarRepository
 import com.muretta.app.core.data.CatalogRepository
+import com.muretta.app.core.data.OrderRepository
 import com.muretta.app.core.data.appErrorOrNull
 import com.muretta.app.core.model.Category
 import com.muretta.app.core.model.Address
@@ -22,12 +23,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
@@ -39,6 +42,7 @@ class HomeViewModel @Inject constructor(
     account: AccountRepository,
     addresses: AddressRepository,
     avatars: AvatarRepository,
+    orders: OrderRepository,
 ) : ViewModel() {
 
     /** Endereço de entrega (topo da Início). null = ainda não informou: mostra "Informe seu endereço". */
@@ -69,9 +73,20 @@ class HomeViewModel @Inject constructor(
         .flatMapLatest { id -> if (id == null) flowOf(null) else catalog.observeStore(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Vitrines a partir da 1ª página da loja da Início (só 1 pedido ao servidor, não o catálogo todo). */
-    val shelves: StateFlow<HomeShelves> = homeStoreId
+    private val shelfProducts = homeStoreId
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.observeStoreShelf(id) }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    /** "Peça de novo": produtos de pedidos entregues que ainda estão na vitrine (o mais novo primeiro). */
+    val reorder: StateFlow<List<Product>> = combine(shelfProducts, orders.deliveredProductIds) { products, bought ->
+        val byId = products.associateBy { it.id }
+        bought.mapNotNull { byId[it] }.take(10)
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Vitrines a partir da 1ª página da loja da Início (só 1 pedido ao servidor, não o catálogo todo). */
+    val shelves: StateFlow<HomeShelves> = shelfProducts
         .map { products -> HomeShelves.from(products) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeShelves.Empty)

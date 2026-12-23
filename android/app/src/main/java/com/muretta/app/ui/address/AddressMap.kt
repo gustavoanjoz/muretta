@@ -90,7 +90,7 @@ fun AddressMap(center: GeoPoint, onCenterChange: (GeoPoint) -> Unit, modifier: M
             MurettaIcons.MapPinFill,
             contentDescription = null,
             size = 40.dp,
-            tint = MurettaTheme.colors.brand,
+            tint = MurettaTheme.colors.brandFill,
             modifier = Modifier.align(Alignment.Center).offset(y = (-20).dp),
         )
         Text(

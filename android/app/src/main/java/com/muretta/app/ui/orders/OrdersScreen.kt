@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.muretta.app.core.model.OrderStatus
 import com.muretta.app.core.model.OrderSummary
+import com.muretta.app.core.model.Store
 import com.muretta.app.core.util.Time
 import com.muretta.app.core.util.formatMoney
 import com.muretta.app.designsystem.component.ErrorMessage
@@ -41,6 +42,7 @@ import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.StoreAvatar
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.MurettaTopBar
@@ -57,6 +59,7 @@ fun OrdersScreen(
 ) {
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val list by viewModel.list.collectAsStateWithLifecycle()
+    val stores by viewModel.stores.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val online = LocalConnectivity.current.isOnline
@@ -82,7 +85,7 @@ fun OrdersScreen(
                     if (error != null && orders.isNotEmpty()) {
                         item(key = "aviso") { StaleDataNotice("Mostrando os pedidos salvos no aparelho.", onRetry = viewModel::refresh) }
                     }
-                    items(orders, key = { it.id }, contentType = { "pedido" }) { order -> OrderRow(order, onClick = { onOpenOrder(order.id) }) }
+                    items(orders, key = { it.id }, contentType = { "pedido" }) { order -> OrderRow(order, stores[order.storeId], onClick = { onOpenOrder(order.id) }) }
                 }
             }
         }
@@ -95,9 +98,9 @@ private fun Centered(modifier: Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun OrderRow(order: OrderSummary, onClick: () -> Unit) {
+private fun OrderRow(order: OrderSummary, store: Store?, onClick: () -> Unit) {
     val whenText = order.createdAtMillis?.let { Time.dayAndClock(it) }.orEmpty()
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -110,7 +113,7 @@ private fun OrderRow(order: OrderSummary, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            StoreAvatar(order.storeName, null, size = 40.dp)
+            StoreAvatar(order.storeName, store?.brandColor, size = 44.dp, logoUrl = store?.logoUrl)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(order.storeName, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 StatusLabel(order.status)
@@ -121,7 +124,7 @@ private fun OrderRow(order: OrderSummary, onClick: () -> Unit) {
     }
 }
 
-/** Status com cor: verde entregue, vermelho cancelado/recusado, laranja escuro em andamento. */
+/** Status com cor: verde entregue, vermelho cancelado/recusado, roxo em andamento. */
 @Composable
 fun StatusLabel(status: OrderStatus) {
     val color = when (status) {

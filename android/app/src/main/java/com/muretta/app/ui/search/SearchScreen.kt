@@ -27,16 +27,10 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,8 +46,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,12 +61,14 @@ import com.muretta.app.core.model.Store
 import com.muretta.app.core.network.toAppError
 import com.muretta.app.designsystem.component.ErrorMessage
 import com.muretta.app.designsystem.component.PagingFooter
+import com.muretta.app.designsystem.component.SearchField
 import com.muretta.app.designsystem.component.StaleDataNotice
 import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.MurettaTextButton
 import com.muretta.app.designsystem.component.categoryIcon
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.ui.catalog.ProductCard
 import com.muretta.app.ui.catalog.ProductCardSkeleton
@@ -110,6 +104,8 @@ fun SearchScreen(
         SearchField(
             value = query,
             onValueChange = viewModel::onQueryChange,
+            placeholder = "O que falta na obra?",
+            modifier = Modifier.statusBarsPadding().padding(horizontal = Spacing.md, vertical = Spacing.sm),
             onSearch = {
                 viewModel.remember()
                 keyboard?.hide()
@@ -132,37 +128,6 @@ fun SearchScreen(
             else -> Results(viewModel, activeTerm, homeStore, openProduct, onPickTerm = viewModel::onQueryChange)
         }
     }
-}
-
-@Composable
-private fun SearchField(value: String, onValueChange: (String) -> Unit, onSearch: () -> Unit) {
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier
-            .statusBarsPadding()
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
-        placeholder = { Text("O que falta na obra?") },
-        leadingIcon = { MurettaIcon(MurettaIcons.Search, contentDescription = null) },
-        trailingIcon = {
-            if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) { MurettaIcon(MurettaIcons.Close, contentDescription = "Limpar busca") }
-            }
-        },
-        singleLine = true,
-        shape = CircleShape,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Search, autoCorrectEnabled = false),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -227,7 +192,7 @@ private fun SearchHome(
                     Text("Em alta", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                         items(trending, key = { it.id }) { p ->
-                            ProductCard(p, onClick = { onOpenProduct(p) }, storeName = store?.name, storeColor = store?.brandColor, modifier = Modifier.width(shelfCardWidth()))
+                            ProductCard(p, onClick = { onOpenProduct(p) }, store = store, modifier = Modifier.width(shelfCardWidth()))
                         }
                     }
                 }
@@ -246,7 +211,7 @@ private fun BrowseCard(category: Category, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(browseColor(category.id), MaterialTheme.shapes.medium)
+            .background(browseColor(category.id), CardShape)
             .clickable(onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = category.name
@@ -274,18 +239,18 @@ private fun BrowseCard(category: Category, onClick: () -> Unit) {
     }
 }
 
-/** Cor do cartão de categoria (a mesma dos apps iOS e RN). */
+/** Cor do cartão de categoria (a mesma do iOS, com o nome em branco a 4,5:1 ou mais). */
 fun browseColor(id: String): Color = when (id) {
     "ferramentas" -> Color(0xFFBA2E2E)
     "eletrica" -> Color(0xFF8A6305)
     "hidraulica" -> Color(0xFF1A61BF)
     "tintas" -> Color(0xFF7D3BB8)
     "ferragens" -> Color(0xFF4D5C6E)
-    "iluminacao" -> Color(0xFFCC610D)
+    "iluminacao" -> Color(0xFFB8540A)
     "casa" -> Color(0xFF218052)
     "utilidades" -> Color(0xFF0D7885)
     "jardim" -> Color(0xFF54781A)
-    else -> listOf(Color(0xFF5856D6), Color(0xFF30B0C7), Color(0xFFD63A7C), Color(0xFF8E6B4E))[Math.floorMod(id.sumOf { it.code }, 4)]
+    else -> listOf(Color(0xFF5856D6), Color(0xFF0F7C90), Color(0xFFB92A66), Color(0xFF8E6B4E))[Math.floorMod(id.sumOf { it.code }, 4)]
 }
 
 @OptIn(ExperimentalLayoutApi::class)

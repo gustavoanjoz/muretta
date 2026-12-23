@@ -314,7 +314,7 @@ fun OutlinedWideButton(
     }
 }
 
-/** Avatar redondo com as iniciais (sem foto ainda). [onBrand] = sobre o topo laranja da Início. */
+/** Avatar redondo com as iniciais (sem foto ainda). [onBrand] = sobre o topo roxo da Início. */
 @Composable
 fun InitialsAvatar(initials: String, size: Dp, modifier: Modifier = Modifier, onBrand: Boolean = false) {
     val background = if (onBrand) Color.White.copy(alpha = 0.2f) else MaterialTheme.colorScheme.secondaryContainer

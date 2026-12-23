@@ -9,6 +9,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,6 +22,9 @@ import com.muretta.app.core.data.SettingsRepository
 import com.muretta.app.core.network.ConnectivityMonitor
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.designsystem.theme.isDark
+import com.muretta.app.ui.navigation.SignInRoute
+import com.muretta.app.ui.navigation.SignUpRoute
+import com.muretta.app.ui.onboarding.OnboardingScreen
 import com.muretta.app.ui.shell.AppShell
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,11 +32,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     connectivityMonitor: ConnectivityMonitor,
     cart: CartRepository,
 ) : ViewModel() {
@@ -43,6 +50,15 @@ class MainViewModel @Inject constructor(
         .map<Appearance, Appearance?> { it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** Abertura do primeiro uso: null até ler a preferência. */
+    val onboardingSeen: StateFlow<Boolean?> = settings.onboardingSeen
+        .map<Boolean, Boolean?> { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun finishOnboarding() {
+        viewModelScope.launch { settings.setOnboardingSeen() }
+    }
+
     val connectivity = connectivityMonitor.state
 }
 
@@ -53,12 +69,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        splash.setKeepOnScreenCondition { viewModel.appearance.value == null }
+        splash.setKeepOnScreenCondition { viewModel.appearance.value == null || viewModel.onboardingSeen.value == null }
         enableEdgeToEdge()
 
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             val connectivity by viewModel.connectivity.collectAsStateWithLifecycle()
+            val onboardingSeen by viewModel.onboardingSeen.collectAsStateWithLifecycle()
             val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
             val dark = (appearance ?: Appearance.System).isDark()
 
@@ -74,7 +91,17 @@ class MainActivity : ComponentActivity() {
             }
 
             MurettaTheme(dark = dark) {
-                AppShell(connectivity = connectivity, cartCount = cartCount)
+                // Rota para abrir logo depois da abertura do primeiro uso ("Entrar" ou "Criar conta").
+                var startAt by remember { mutableStateOf<Any?>(null) }
+                when (onboardingSeen) {
+                    null -> Unit
+                    false -> OnboardingScreen(
+                        onSkip = viewModel::finishOnboarding,
+                        onSignIn = { startAt = SignInRoute; viewModel.finishOnboarding() },
+                        onSignUp = { startAt = SignUpRoute(); viewModel.finishOnboarding() },
+                    )
+                    true -> AppShell(connectivity = connectivity, cartCount = cartCount, openOnStart = startAt, onOpened = { startAt = null })
+                }
             }
         }
     }
