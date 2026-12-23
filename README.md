@@ -1,42 +1,71 @@
-# Muretta (antigo Muretta)
+# Muretta
 
-App de delivery rápido de materiais de construção (itens pequenos), começando pelo iOS nativo em SwiftUI.
+Delivery rápido de materiais de construção, especialmente itens pequenos. É um marketplace: várias lojas, um carrinho por loja. Feito pensando em quem faz a obra em casa por conta própria, inclusive idosos, com aparelho simples e internet fraca.
 
+> Projeto em desenvolvimento. Os dados são de teste e ainda não há clientes.
+
+## O que há neste repositório
+
+| Pasta | O que é | Tecnologia |
+| --- | --- | --- |
+| `Muretta/`, `Muretta.xcodeproj` | App iOS | SwiftUI (iOS 18 ou mais novo) |
+| [`android/`](android/README.md) | App Android nativo | Kotlin, Jetpack Compose, Material 3 |
+| [`web/`](web/README.md) | Portal da loja | React, Vite, TypeScript |
+| [`backend/`](backend/README.md) | API | Cloudflare Workers, D1, Durable Objects |
+| [`docs/`](docs/DESIGN.md) | Design e instalação no iPhone | |
+
+## No ar
+
+- **API:** https://muretta-api.muretta.workers.dev
+- **Portal da loja:** https://muretta-loja.pages.dev (ainda com dados simulados)
+
+## Marca
+
+- Nome: **Muretta**
 - Cores: roxo `#6331B7` e amarelo `#FFD65A`
-- Regra do projeto: 100% gratuito, sem custos (backend futuro na Cloudflare, plano free).
+- Símbolo: tijolo com três rastros de velocidade
+- Fontes: Bricolage Grotesque (destaques) e Inter (texto)
 
-## Roadmap (um PR por lote)
+O iOS e o portal já usam essas cores. O Android ainda está no tema laranja antigo.
 
-1. Base do projeto Xcode, tema laranja e navegação por abas
-2. Catálogo por categoria e tela de produto (dados de exemplo)
-3. Busca
-4. Carrinho
-5. Checkout e acompanhamento do pedido
-6. Endereço e conta (endereços salvos com busca de CEP, perfil, dados guardados no aparelho)
-7. Integração com o backend na Cloudflare (servidor configurável na aba Conta; sem servidor, modo offline)
-8. Tipografia: Bricolage Grotesque (destaques) e Inter (texto)
-9. Minha loja: o lojista vê os pedidos e avança o status (aceitar, separar, saiu para entrega, entregue)
+## Regra do projeto
 
-## Testar um pedido de ponta a ponta
+Tudo precisa funcionar de graça, sem nenhum custo, até decisão em contrário.
 
-Com o login em modo de teste no servidor (o código aparece na tela):
+## Como rodar
 
-1. Aba Conta > Servidor: cole a URL da API (sem `/v1`).
-2. Entre com qualquer e-mail, cadastre um endereço até 6 km da Praça da Sé (SP) e faça um pedido de pelo menos R$ 20.
-3. Saia e entre com `lojista@example.com` (conta de lojista do seed). Aparece **Minha loja** na aba Conta.
-4. Aceite e avance o pedido. Ao entrar de novo com o e-mail do cliente, a aba Pedidos mostra o status novo.
-
-## Testar no iPhone (sem Mac)
-
-Cada PR é compilado no GitHub Actions (Mac grátis em repositório público), que gera um `.ipa` sem assinatura.
-Para instalar pelo Windows com o Sideloadly, siga [docs/INSTALAR-NO-IPHONE.md](docs/INSTALAR-NO-IPHONE.md).
-
-## Como rodar no Mac
-
-Requer **Xcode 16 ou mais novo** (o projeto usa pastas sincronizadas) e iOS 18+ no simulador.
+**iOS** (Mac com Xcode 16 ou mais novo):
 
 1. Abra `Muretta.xcodeproj`.
-2. Em *Signing & Capabilities*, escolha seu time (uma Apple ID gratuita basta para o simulador).
+2. Em *Signing & Capabilities*, escolha seu time (uma Apple ID gratuita basta).
 3. Escolha um simulador de iPhone e rode (⌘R).
 
-Arquivos novos colocados em `Muretta/` entram no projeto automaticamente.
+Sem Mac, cada PR é compilado no GitHub Actions, que gera um `.ipa` sem assinatura. Veja [como instalar no iPhone pelo Windows](docs/INSTALAR-NO-IPHONE.md).
+
+**Android:** veja [`android/README.md`](android/README.md).
+
+**Portal:**
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+**API local:**
+
+```bash
+cd backend
+npm ci
+npm run db:migrate:local
+npm run db:seed:local
+npm run dev
+```
+
+Detalhes e o contrato da API estão em [`backend/README.md`](backend/README.md).
+
+## Antes de abrir para clientes
+
+- [ ] Desligar o login de teste da API (`npx wrangler secret delete ENVIRONMENT`, em `backend/`).
+- [ ] Apagar a conta de teste criada pelos seeds.
+- [ ] Criar uma chave de assinatura própria para o Android (a do repositório é só de teste).
