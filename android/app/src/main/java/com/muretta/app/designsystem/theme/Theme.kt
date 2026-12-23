@@ -19,7 +19,7 @@ object Spacing {
     val xl = 32.dp
 }
 
-/** Escala de formas do M3: cartão 12 dp, quadrados de categoria 16 dp, busca e chips em pílula. */
+/** Formas: campo 12 dp, quadrado de categoria 16 dp e cartão 20 dp (como no iOS), busca e chips em pílula. */
 internal val MurettaShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
@@ -27,6 +27,9 @@ internal val MurettaShapes = Shapes(
     large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
+
+/** Cartões: cantos de 20 dp, como no iOS. */
+val CardShape = RoundedCornerShape(20.dp)
 
 /** Alvo de toque mínimo do M3. */
 val MinTouch = 48.dp

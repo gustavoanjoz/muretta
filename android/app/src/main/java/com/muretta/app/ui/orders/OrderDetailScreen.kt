@@ -51,6 +51,7 @@ import com.muretta.app.designsystem.component.SkeletonBox
 import com.muretta.app.designsystem.component.MurettaTextButton
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.MurettaTopBar
@@ -62,6 +63,19 @@ fun OrderDetailScreen(onBack: () -> Unit, viewModel: OrderDetailViewModel = hilt
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     var confirmCancel by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
+
+    order?.let { o ->
+        if (reporting) {
+            ReportIssueSheet(
+                order = o,
+                busy = busy,
+                error = message,
+                onClose = { reporting = false },
+                onSend = { kind, productId, text -> viewModel.report(kind, productId, text) { reporting = false } },
+            )
+        }
+    }
 
     if (confirmCancel) {
         AlertDialog(
@@ -85,8 +99,8 @@ fun OrderDetailScreen(onBack: () -> Unit, viewModel: OrderDetailViewModel = hilt
                 ErrorMessage(error!!, onRetry = viewModel::refresh)
             }
             o == null -> Column(Modifier.padding(padding).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                SkeletonBox(Modifier.fillMaxWidth().height(120.dp), MaterialTheme.shapes.medium)
-                SkeletonBox(Modifier.fillMaxWidth().height(200.dp), MaterialTheme.shapes.medium)
+                SkeletonBox(Modifier.fillMaxWidth().height(120.dp), CardShape)
+                SkeletonBox(Modifier.fillMaxWidth().height(200.dp), CardShape)
             }
             else -> Column(
                 Modifier
@@ -96,10 +110,23 @@ fun OrderDetailScreen(onBack: () -> Unit, viewModel: OrderDetailViewModel = hilt
                     .padding(Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                FormError(message)
+                if (!reporting) FormError(message)
                 StatusCard(o, stale = error?.isConnectivity == true)
                 if (o.canReview && !viewModel.asStore) ReviewCard(enabled = !busy, onRate = viewModel::review)
                 o.rating?.let { Text("Sua avaliação: ${"★".repeat(it)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (o.canReport && !viewModel.asStore) {
+                    OutlinedButton(onClick = { viewModel.clearMessage(); reporting = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        MurettaIcon(MurettaIcons.Warning, contentDescription = null, size = 20.dp)
+                        Text("Reportar problema", modifier = Modifier.padding(start = Spacing.sm))
+                    }
+                    if (o.issues.isNotEmpty()) {
+                        Text(
+                            "Reportado: ${o.issues.distinct().joinToString(", ") { it.title.lowercase() }}. A loja vai analisar.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 ItemsCard(o)
                 InfoCard(o)
                 if (o.canCancel && !viewModel.asStore) {
@@ -155,30 +182,43 @@ private fun StatusCard(o: OrderDetail, stale: Boolean) {
 private fun Timeline(current: OrderStatus) {
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         OrderStatus.Flow.forEachIndexed { i, step ->
-            val done = step.step <= current.step
-            val now = step == current
+            // Verde = etapa concluída; roxo = a atual; cinza = o que falta (como no iOS).
+            val done = step.step < current.step || current == OrderStatus.Delivered
+            val now = step == current && !done
+            val tone = when {
+                done -> MurettaTheme.colors.successText
+                now -> MurettaTheme.colors.brandText
+                else -> MaterialTheme.colorScheme.outline
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 24.dp)) {
                     MurettaIcon(
-                        if (done) MurettaIcons.CheckFill else MurettaIcons.Clock,
+                        if (done) MurettaIcons.CheckFill else if (now) stepIcon(step) else MurettaIcons.Clock,
                         contentDescription = null,
                         size = 20.dp,
-                        tint = if (done) MurettaTheme.colors.brand else MaterialTheme.colorScheme.outline,
+                        tint = tone,
                     )
                     if (i < OrderStatus.Flow.lastIndex) {
-                        Box(Modifier.width(2.dp).height(14.dp).background(if (step.step < current.step) MurettaTheme.colors.brand else MaterialTheme.colorScheme.outlineVariant))
+                        Box(Modifier.width(2.dp).height(14.dp).background(if (done) tone else MaterialTheme.colorScheme.outlineVariant))
                     }
                 }
                 Text(
                     step.title,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (now) FontWeight.Bold else null,
-                    color = if (done) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (done || now) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Spacing.sm, bottom = if (i < OrderStatus.Flow.lastIndex) 14.dp else 0.dp),
                 )
             }
         }
     }
+}
+
+private fun stepIcon(step: OrderStatus): Int = when (step) {
+    OrderStatus.Accepted -> MurettaIcons.StoreFill
+    OrderStatus.Preparing -> MurettaIcons.PackageFill
+    OrderStatus.OutForDelivery -> MurettaIcons.Motorcycle
+    else -> MurettaIcons.CountdownFill
 }
 
 @Composable
@@ -251,5 +291,5 @@ private fun Line(label: String, value: String, bold: Boolean = false) {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) { content() }
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) { content() }
 }

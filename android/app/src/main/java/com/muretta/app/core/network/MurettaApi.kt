@@ -113,6 +113,9 @@ interface MurettaApi {
     @POST("v1/orders/{id}/review")
     suspend fun reviewOrder(@Path("id") id: String, @Body body: ReviewRequest)
 
+    @POST("v1/orders/{id}/issues")
+    suspend fun reportIssue(@Path("id") id: String, @Body body: IssueRequest)
+
     // Minha loja
 
     @GET("v1/merchant/orders")

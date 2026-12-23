@@ -6,115 +6,127 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
- * Cores da Muretta no Android (Material Design 3 comum, pedido do Gustavo; ver docs/DESIGN.md).
+ * Cores da Muretta no Android (Material Design 3, com a mesma paleta do iOS; ver docs/DESIGN.md).
  *
- * Regra 60-30-10, estilo Revolut em laranja:
- * - 60%: fundo neutro (surface do esquema "Neutral" com a semente #FF4500, quase cinza);
+ * Regra 60-30-10:
+ * - 60%: fundo neutro (surface, quase cinza);
  * - 30%: superfícies e texto (surfaceContainer*, onSurface, onSurfaceVariant);
- * - 10%: laranja da marca só como acento (botão principal, seleção, um ícone de destaque).
- * Estados: verde = sucesso, vermelho = erro, laranja = em andamento.
- * Os mesmos valores do app React Native (mobile/src/theme/colors.ts).
+ * - 10%: roxo e amarelo da marca só como acento (botão principal amarelo, seleção roxa).
+ * Estados: verde = sucesso, vermelho = erro, roxo = em andamento.
  */
 object Brand {
-    val Orange = Color(0xFFFF4500)
-    val Deep = Color(0xFFAD2C00)
+    /** Áreas cheias: 7,9:1 com branco e 5,7:1 com o amarelo. No fundo escuro some: use [Lilac]. */
+    val Purple = Color(0xFF6331B7)
 
-    /** Fundo de botão e selo com texto branco: 4,9:1 (o #FF4500 fica em 3,4:1). */
-    val Button = Color(0xFFD13800)
+    /** Roxo escuro: faixas, e texto sobre o amarelo (10,7:1). */
+    val Deep = Color(0xFF351657)
+
+    /** Botão principal e destaque sobre roxo ou preto. Nunca em texto ou ícone sobre fundo claro (1,4:1). */
+    val Yellow = Color(0xFFFFD65A)
+
+    /** O roxo da marca em ícones e textos no modo escuro. */
+    val Lilac = Color(0xFFC4A8FF)
 }
 
 internal val LightColors: ColorScheme = lightColorScheme(
-    primary = Brand.Orange,
+    primary = Brand.Purple,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBD1),
-    onPrimaryContainer = Color(0xFF723523),
-    inversePrimary = Color(0xFFFFB5A0),
-    secondary = Color(0xFF77574E),
+    primaryContainer = Color(0xFFE9DEFA),
+    onPrimaryContainer = Brand.Deep,
+    // Ação do aviso (snack bar), que é escuro no tema claro.
+    inversePrimary = Brand.Yellow,
+    secondary = Color(0xFF625B70),
     onSecondary = Color.White,
     // A barra de navegação do M3 usa secondaryContainer na pílula da aba selecionada.
-    secondaryContainer = Color(0xFFFFDBD1),
-    onSecondaryContainer = Color(0xFF723523),
-    tertiary = Color(0xFF6C5D2F),
+    secondaryContainer = Color(0xFFE9DEFA),
+    onSecondaryContainer = Color(0xFF55279F),
+    tertiary = Color(0xFF6F5600),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF5E1A7),
-    onTertiaryContainer = Color(0xFF231B00),
-    background = Color(0xFFFFF8F6),
-    onBackground = Color(0xFF1E1B1A),
-    surface = Color(0xFFFFF8F6),
-    onSurface = Color(0xFF1E1B1A),
-    surfaceVariant = Color(0xFFEFE6E4),
-    onSurfaceVariant = Color(0xFF4A4645),
-    surfaceTint = Color(0xFFFF4500),
-    inverseSurface = Color(0xFF33302F),
-    inverseOnSurface = Color(0xFFF6EFED),
+    tertiaryContainer = Color(0xFFFFE9A8),
+    onTertiaryContainer = Color(0xFF241A00),
+    background = Color(0xFFFCFAFE),
+    onBackground = Color(0xFF1C1B1F),
+    surface = Color(0xFFFCFAFE),
+    onSurface = Color(0xFF1C1B1F),
+    surfaceVariant = Color(0xFFECE9F0),
+    onSurfaceVariant = Color(0xFF49464F),
+    surfaceTint = Brand.Purple,
+    inverseSurface = Color(0xFF313034),
+    inverseOnSurface = Color(0xFFF4F0F6),
     error = Color(0xFFBA1A1A),
     onError = Color.White,
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF93000A),
-    outline = Color(0xFF7C7674),
-    outlineVariant = Color(0xFFCCC5C3),
+    outline = Color(0xFF79767F),
+    outlineVariant = Color(0xFFCAC7CF),
     scrim = Color.Black,
-    surfaceBright = Color(0xFFFFF8F6),
-    surfaceDim = Color(0xFFE1D8D6),
+    surfaceBright = Color(0xFFFCFAFE),
+    surfaceDim = Color(0xFFDDDAE1),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFAF2F0),
-    surfaceContainer = Color(0xFFF4ECEA),
-    surfaceContainerHigh = Color(0xFFEFE6E4),
-    surfaceContainerHighest = Color(0xFFE9E1DF),
+    surfaceContainerLow = Color(0xFFF7F4FA),
+    surfaceContainer = Color(0xFFF2EFF5),
+    surfaceContainerHigh = Color(0xFFECE9F0),
+    surfaceContainerHighest = Color(0xFFE6E3EA),
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(
-    primary = Brand.Orange,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF723523),
-    onPrimaryContainer = Color(0xFFFFDBD1),
-    inversePrimary = Color(0xFFAD2C00),
-    secondary = Color(0xFFE7BDB2),
-    onSecondary = Color(0xFF442A22),
-    secondaryContainer = Color(0xFF723523),
-    onSecondaryContainer = Color(0xFFFFDBD1),
-    tertiary = Color(0xFFD8C58D),
-    onTertiary = Color(0xFF3B2F05),
-    tertiaryContainer = Color(0xFF534619),
-    onTertiaryContainer = Color(0xFFF5E1A7),
-    background = Color(0xFF161312),
-    onBackground = Color(0xFFE9E1DF),
-    surface = Color(0xFF161312),
-    onSurface = Color(0xFFE9E1DF),
-    surfaceVariant = Color(0xFF2D2928),
-    onSurfaceVariant = Color(0xFFCCC5C3),
-    surfaceTint = Color(0xFFFF4500),
-    inverseSurface = Color(0xFFE9E1DF),
-    inverseOnSurface = Color(0xFF33302F),
+    primary = Brand.Lilac,
+    onPrimary = Brand.Deep,
+    primaryContainer = Color(0xFF4A3672),
+    onPrimaryContainer = Color(0xFFE9DEFA),
+    inversePrimary = Brand.Purple,
+    secondary = Color(0xFFCCC2DC),
+    onSecondary = Color(0xFF332D41),
+    secondaryContainer = Color(0xFF4A3672),
+    onSecondaryContainer = Color(0xFFE9DEFA),
+    tertiary = Brand.Yellow,
+    onTertiary = Color(0xFF3C2F00),
+    tertiaryContainer = Color(0xFF564400),
+    onTertiaryContainer = Color(0xFFFFE9A8),
+    background = Color(0xFF141218),
+    onBackground = Color(0xFFE6E2E9),
+    surface = Color(0xFF141218),
+    onSurface = Color(0xFFE6E2E9),
+    surfaceVariant = Color(0xFF2B2930),
+    onSurfaceVariant = Color(0xFFCAC6CF),
+    surfaceTint = Brand.Lilac,
+    inverseSurface = Color(0xFFE6E2E9),
+    inverseOnSurface = Color(0xFF313034),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    outline = Color(0xFF968F8E),
-    outlineVariant = Color(0xFF4A4645),
+    outline = Color(0xFF948F99),
+    outlineVariant = Color(0xFF49464F),
     scrim = Color.Black,
-    surfaceBright = Color(0xFF3D3837),
-    surfaceDim = Color(0xFF161312),
-    surfaceContainerLowest = Color(0xFF110E0D),
-    surfaceContainerLow = Color(0xFF1E1B1A),
-    surfaceContainer = Color(0xFF221F1E),
-    surfaceContainerHigh = Color(0xFF2D2928),
-    surfaceContainerHighest = Color(0xFF383433),
+    surfaceBright = Color(0xFF3B383E),
+    surfaceDim = Color(0xFF141218),
+    surfaceContainerLowest = Color(0xFF0F0D13),
+    surfaceContainerLow = Color(0xFF1C1A20),
+    surfaceContainer = Color(0xFF211F25),
+    surfaceContainerHigh = Color(0xFF2B2930),
+    surfaceContainerHighest = Color(0xFF36343B),
 )
 
 /** Cores do app que o Material 3 não tem (marca e estados). Use `MurettaTheme.colors`. */
 @Immutable
 data class MurettaColors(
-    /** #FF4500: seleção e ícone de destaque. Não usar atrás de texto. */
+    /** Seleção, foco e ícone de destaque sobre o fundo do tema (roxo no claro, lilás no escuro). */
     val brand: Color,
-    /** Fundo do botão principal e do número na aba (texto branco comum, contraste ≥ 4,5:1). */
+    /** Áreas cheias da marca, com conteúdo branco ou amarelo (topo da Início, pino do mapa). */
+    val brandFill: Color,
+    /** Fundo do botão principal (amarelo). O texto em cima é sempre [onBrandButton]. */
     val brandButton: Color,
-    /** Texto laranja sobre o fundo (contraste ≥ 4,5:1). */
+    val onBrandButton: Color,
+    /** Texto da marca sobre o fundo, e estados "em andamento" (contraste ≥ 4,5:1). */
     val brandText: Color,
-    /** Faixas com texto branco comum (contraste ≥ 4,5:1). */
+    /** Roxo escuro: faixas com texto branco comum e texto sobre o amarelo. */
     val brandDeep: Color,
+    /** Destaque sobre roxo ou preto. Nunca sobre fundo claro. */
+    val brandYellow: Color,
     val onBrand: Color,
     val success: Color,
     val successText: Color,
@@ -127,25 +139,31 @@ data class MurettaColors(
 )
 
 internal val LightZeColors = MurettaColors(
-    brand = Brand.Orange,
-    brandButton = Brand.Button,
-    brandText = Brand.Deep,
+    brand = Brand.Purple,
+    brandFill = Brand.Purple,
+    brandButton = Brand.Yellow,
+    onBrandButton = Brand.Deep,
+    brandText = Brand.Purple,
     brandDeep = Brand.Deep,
+    brandYellow = Brand.Yellow,
     onBrand = Color.White,
     success = Color(0xFF2E7D32),
-    successText = Color(0xFF1B5E20),
+    successText = Color(0xFF17713A),
     successContainer = Color(0xFFC8E6C9),
     onSuccessContainer = Color(0xFF0D3B12),
     danger = Color(0xFFBA1A1A),
     dangerText = Color(0xFFBA1A1A),
-    placeholder = Color(0xFFEFE6E4),
+    placeholder = Color(0xFFECE9F0),
 )
 
 internal val DarkZeColors = MurettaColors(
-    brand = Brand.Orange,
-    brandButton = Brand.Button,
-    brandText = Color(0xFFFFB5A0),
+    brand = Brand.Lilac,
+    brandFill = Brand.Purple,
+    brandButton = Brand.Yellow,
+    onBrandButton = Brand.Deep,
+    brandText = Brand.Lilac,
     brandDeep = Brand.Deep,
+    brandYellow = Brand.Yellow,
     onBrand = Color.White,
     success = Color(0xFF81C784),
     successText = Color(0xFFA5D6A7),
@@ -153,23 +171,31 @@ internal val DarkZeColors = MurettaColors(
     onSuccessContainer = Color(0xFFC8E6C9),
     danger = Color(0xFFFFB4AB),
     dangerText = Color(0xFFFFB4AB),
-    placeholder = Color(0xFF2D2928),
+    placeholder = Color(0xFF2B2930),
 )
 
 /** Contraste alto: textos secundários quase na cor do texto principal e contornos visíveis. */
 internal fun ColorScheme.highContrast(dark: Boolean): ColorScheme = copy(
-    onSurfaceVariant = if (dark) Color(0xFFEDE4E2) else Color(0xFF2E2A29),
-    outline = if (dark) Color(0xFFD6CDCB) else Color(0xFF4A4645),
-    outlineVariant = if (dark) Color(0xFF968F8E) else Color(0xFF7C7674),
+    primary = if (dark) Color(0xFFE4D6FF) else Color(0xFF45208A),
+    onSecondaryContainer = if (dark) Color.White else Brand.Deep,
+    onSurfaceVariant = if (dark) Color(0xFFEAE6EE) else Color(0xFF2D2A32),
+    outline = if (dark) Color(0xFFD3CEDA) else Color(0xFF49464F),
+    outlineVariant = if (dark) Color(0xFF948F99) else Color(0xFF79767F),
 )
 
 internal fun MurettaColors.highContrast(dark: Boolean): MurettaColors = copy(
-    brand = if (dark) Color(0xFFFFB5A0) else Brand.Deep,
-    brandButton = Brand.Deep,
-    brandText = if (dark) Color(0xFFFFDBD1) else Color(0xFF7A1F00),
+    brand = if (dark) Color(0xFFE4D6FF) else Color(0xFF45208A),
+    brandText = if (dark) Color(0xFFE4D6FF) else Color(0xFF45208A),
+    onBrandButton = Color(0xFF22093F),
     successText = if (dark) Color(0xFFC8E6C9) else Color(0xFF0D3B12),
     dangerText = if (dark) Color(0xFFFFDAD6) else Color(0xFF8C0009),
 )
+
+/** Contraste WCAG entre duas cores opacas (1 a 21). Usado nos testes da paleta. */
+internal fun contrastRatio(a: Color, b: Color): Float {
+    val (hi, lo) = a.luminance().let { la -> b.luminance().let { lb -> maxOf(la, lb) to minOf(la, lb) } }
+    return (hi + 0.05f) / (lo + 0.05f)
+}
 
 val LocalZeColors = staticCompositionLocalOf { LightZeColors }
 

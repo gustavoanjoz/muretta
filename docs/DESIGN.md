@@ -5,7 +5,7 @@ Onde a skill fala de web (hover, cursor, breakpoints, Google Fonts), valem as di
 
 ## Direção visual
 - Estilo **minimalista/funcional**: fundo do sistema, muito espaço em branco, hierarquia por tipografia.
-- Paleta roxo + amarelo (pedido do Gustavo, 20/12/2026, no iOS; o Android ainda está em laranja): tons neutros do sistema, roxo nas áreas da marca e amarelo no botão principal (60-30-10). Símbolo (20/12/2026): tijolo mais largo que alto, com fiadas desencontradas, cantos levemente redondos, inclinado e com três rastros curtos de velocidade (`simbolo` no Assets, também no ícone do app). Nunca usar iniciais no lugar dele.
+- Paleta roxo + amarelo (pedido do Gustavo, 20/12/2026; no iOS e, desde 23/12/2026, também no Android): tons neutros do sistema, roxo nas áreas da marca e amarelo no botão principal (60-30-10). Símbolo (20/12/2026): tijolo mais largo que alto, com fiadas desencontradas, cantos levemente redondos, inclinado e com três rastros curtos de velocidade (`simbolo` no Assets, também no ícone do app). Nunca usar iniciais no lugar dele.
 - Tipografia (pedido do Gustavo, 12/12/2026), sempre com Dynamic Type (`relativeTo:`), nada de tamanho fixo em texto:
   - **Bricolage Grotesque** (`Font.brand`): marca e destaques. Títulos da barra de navegação, títulos de seção, nome do produto na tela de detalhe, faixa de entrega.
   - **Inter** (`Font.inter`): texto normal. Nome do item no card, preços, listas, formulários, botões. É a fonte padrão do app (aplicada na raiz).
@@ -58,6 +58,14 @@ Pedido do Gustavo: muito idoso vai usar o app. O app segue os ajustes do iPhone,
 - Barras fixas do rodapé ganham fundo com texto grande ou "Aumentar Contraste" (`bottomBarBackground`).
 - Nada troca sozinho (banner, abertura) com texto grande; avisos ficam 4 s, ou 6 s com botão.
 - **Conferir**: Actions > iOS build > Run workflow fotografa as telas nesses ajustes e roda a auditoria da Apple.
+
+## Android (23/12/2026)
+Mesma paleta, telas e textos do iOS, com componentes do Material 3 (`MurettaTheme.colors` em `Color.kt`).
+- Papéis: `brandFill` = #6331B7 (topo da Início, pino do mapa); `brand`/`brandText` = #6331B7 no claro e #C4A8FF no escuro (seleção, foco, em andamento); `brandButton` + `onBrandButton` = botão amarelo com texto #351657. Contraste alto escurece ou clareia os roxos e põe contorno no botão.
+- Amarelo nunca em texto ou ícone sobre fundo claro. `PaletteTest` confere o contraste de cada par nos quatro temas (claro, escuro e os dois de contraste alto).
+- Cartões com cantos de 20 dp (`CardShape`); campos com 12 dp.
+- `StoreAvatar` segue a mesma regra de foto da loja, inclusive a paleta para loja sem cor.
+- Ainda só no iOS: busca por foto e entrar com o Google.
 
 ## Espaçamento
 Ritmo de 4/8 pt: `Spacing.xs 4`, `sm 8`, `md 16`, `lg 24`, `xl 32`. Raio de cartão `Radius.card 16`.

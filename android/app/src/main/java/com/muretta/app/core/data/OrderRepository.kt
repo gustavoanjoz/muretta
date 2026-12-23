@@ -4,6 +4,7 @@ import android.content.Context
 import com.muretta.app.core.di.AppScope
 import com.muretta.app.core.model.Address
 import com.muretta.app.core.model.Cart
+import com.muretta.app.core.model.IssueKind
 import com.muretta.app.core.model.OrderDetail
 import com.muretta.app.core.model.OrderEvent
 import com.muretta.app.core.model.OrderLine
@@ -14,6 +15,7 @@ import com.muretta.app.core.model.Quote
 import com.muretta.app.core.model.SubstitutionPolicy
 import com.muretta.app.core.network.AppError
 import com.muretta.app.core.network.CreateOrderRequest
+import com.muretta.app.core.network.IssueRequest
 import com.muretta.app.core.network.LiveStatusDto
 import com.muretta.app.core.network.OrderDetailDto
 import com.muretta.app.core.network.OrderItemInput
@@ -93,6 +95,15 @@ class OrderRepository @Inject constructor(
 
     /** null = lendo o aparelho. */
     val orders: Flow<List<OrderSummary>?> = state.map { s -> s?.list?.map { it.toModel() } }.distinctUntilChanged()
+
+    /** Produtos dos pedidos entregues, do mais novo ao mais antigo ("Peça de novo" na Início). */
+    val deliveredProductIds: Flow<List<String>> = state.map { s ->
+        s?.details?.values.orEmpty()
+            .filter { OrderStatus.fromId(it.status) == OrderStatus.Delivered }
+            .sortedByDescending { it.createdAt }
+            .flatMap { o -> o.items.map { it.productId } }
+            .distinct()
+    }.distinctUntilChanged()
 
     fun observeOrder(id: String): Flow<OrderDetail?> =
         state.map { s -> s?.details?.get(id)?.toModel() }.distinctUntilChanged()
@@ -194,6 +205,12 @@ class OrderRepository @Inject constructor(
 
     suspend fun review(id: String, rating: Int): Result<Unit> = suspendRunCatching {
         api.reviewOrder(id, ReviewRequest(rating.coerceIn(1, 5)))
+        refreshOrder(id)
+    }
+
+    /** "Reportar problema": a loja vê na hora em Minha loja. */
+    suspend fun reportIssue(id: String, kind: IssueKind, productId: String?, description: String): Result<Unit> = suspendRunCatching {
+        api.reportIssue(id, IssueRequest(kind.id, productId, description.trim().takeIf { it.isNotEmpty() }))
         refreshOrder(id)
     }
 
@@ -332,5 +349,6 @@ fun OrderDetailDto.toModel(): OrderDetail {
         items = items.map { OrderLine(it.productId, it.name, it.unit, it.unitPriceCents, it.qty) },
         events = events.map { OrderEvent(OrderStatus.fromId(it.status), Time.parseIso(it.createdAt)) },
         rating = review?.rating?.takeIf { it > 0 },
+        issues = issues.map { IssueKind.fromId(it.kind) },
     )
 }

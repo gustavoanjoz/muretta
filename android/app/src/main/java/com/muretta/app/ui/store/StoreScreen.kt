@@ -19,20 +19,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +45,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -52,6 +58,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.muretta.app.core.model.Category
 import com.muretta.app.core.model.Product
 import com.muretta.app.core.model.Store
 import com.muretta.app.core.network.AppError
@@ -59,23 +66,25 @@ import com.muretta.app.core.network.toAppError
 import com.muretta.app.core.util.formatMoney
 import com.muretta.app.designsystem.component.Badge
 import com.muretta.app.designsystem.component.ErrorMessage
-import com.muretta.app.designsystem.component.LightStatusBarIcons
+import com.muretta.app.designsystem.component.OverlayTopBar
 import com.muretta.app.designsystem.component.PagingFooter
+import com.muretta.app.designsystem.component.SearchField
 import com.muretta.app.designsystem.component.SkeletonBox
 import com.muretta.app.designsystem.component.StaleDataNotice
+import com.muretta.app.designsystem.component.StatusBarIcons
 import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.StoreAvatar
+import com.muretta.app.designsystem.component.storeColor
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
-import com.muretta.app.designsystem.theme.parseHexColor
 import com.muretta.app.ui.catalog.ProductCard
 import com.muretta.app.ui.catalog.ProductCardSkeleton
 import com.muretta.app.ui.catalog.placeLine
 import com.muretta.app.ui.shell.LocalConnectivity
 
-/** Tela da loja: capa na cor dela, prazo, taxas e a vitrine (30 produtos por vez, salvos no aparelho). */
+/** Tela da loja: capa na cor dela, prazo, taxas, busca, filtro de categoria e a vitrine (30 produtos por vez, salvos no aparelho). */
 @Composable
 fun StoreScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, viewModel: StoreViewModel = hiltViewModel()) {
     val store by viewModel.store.collectAsStateWithLifecycle()
@@ -91,8 +100,16 @@ fun StoreScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, vie
         if (connectivity.isOnline && headerError != null) viewModel.loadStore()
     }
 
-    val cover = parseHexColor(store?.brandColor) ?: MurettaTheme.colors.brandDeep
-    if (cover.luminance() < 0.5f) LightStatusBarIcons()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val categoryId by viewModel.categoryId.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val cover = store?.let { storeColor(it.name, it.brandColor) } ?: MurettaTheme.colors.brandDeep
+    val grid = rememberLazyGridState()
+    val titleAt = with(LocalDensity.current) { (CoverHeight - 10.dp).roundToPx() }
+    val showsTitle by remember(titleAt) { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > titleAt } }
+    // Sobre a capa os ícones seguem a cor da loja; depois que ela sobe, o padrão do tema.
+    StatusBarIcons(dark = if (showsTitle) null else cover.luminance() >= 0.5f)
 
     PullToRefreshBox(
         isRefreshing = userRefreshing,
@@ -104,21 +121,50 @@ fun StoreScreen(onBack: () -> Unit, onOpenProduct: (String, String) -> Unit, vie
     ) {
         LazyVerticalGrid(
             columns = productGridCells(),
+            state = grid,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Spacing.md, end = Spacing.md, bottom = Spacing.xl),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             item(key = "capa", span = { GridItemSpan(maxLineSpan) }, contentType = "capa") {
-                StoreHeader(store = store, error = headerError, cover = cover, onBack = onBack, onRetry = viewModel::loadStore)
+                StoreHeader(store = store, error = headerError, cover = cover, onRetry = viewModel::loadStore)
             }
-            productsSection(products, onOpenProduct)
+            if (store != null) {
+                item(key = "busca", span = { GridItemSpan(maxLineSpan) }, contentType = "busca") {
+                    SearchField(query, viewModel::setQuery, placeholder = "Buscar nesta loja", onSearch = { keyboard?.hide() })
+                }
+                if (categories.size > 1) {
+                    item(key = "filtros", span = { GridItemSpan(maxLineSpan) }, contentType = "filtros") {
+                        CategoryChips(categories, categoryId, viewModel::toggleCategory)
+                    }
+                }
+            }
+            productsSection(products, onOpenProduct, filtered = query.isNotBlank() || categoryId != null)
             item(key = "fim", span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.navigationBarsPadding()) }
+        }
+        OverlayTopBar(title = store?.name.orEmpty(), showsTitle = showsTitle, onBack = onBack)
+    }
+}
+
+private val CoverHeight = 120.dp
+
+/** "Tudo" e as categorias que a loja vende. */
+@Composable
+private fun CategoryChips(categories: List<Category>, selected: String?, onSelect: (String?) -> Unit) {
+    LazyRow(
+        Modifier.bleedHorizontally(Spacing.md),
+        contentPadding = PaddingValues(horizontal = Spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        item(key = "tudo") { FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("Tudo") }) }
+        items(categories, key = { it.id }) { c ->
+            FilterChip(selected = selected == c.id, onClick = { onSelect(c.id) }, label = { Text(c.name) })
         }
     }
 }
 
-private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>, onOpenProduct: (String, String) -> Unit) {
+private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>, onOpenProduct: (String, String) -> Unit, filtered: Boolean) {
     val refresh = products.loadState.refresh
     val empty = products.itemCount == 0
     val full: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
@@ -130,8 +176,8 @@ private fun LazyGridScope.productsSection(products: LazyPagingItems<Product>, on
         empty && refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached -> item(key = "vazio", span = full) {
             StatusMessage(
                 icon = MurettaIcons.Package,
-                title = "Vitrine vazia por enquanto",
-                message = "Esta loja ainda não cadastrou produtos. Veja outras lojas perto de você.",
+                title = if (filtered) "Nada encontrado nesta loja" else "Vitrine vazia por enquanto",
+                message = if (filtered) "Confira a escrita, tente uma palavra mais simples ou veja tudo da loja." else "Esta loja ainda não cadastrou produtos. Veja outras lojas perto de você.",
             )
         }
         !empty && refresh is LoadState.Error -> item(key = "aviso", span = full) {
@@ -166,7 +212,7 @@ private fun Modifier.bleedHorizontally(margin: Dp): Modifier = layout { measurab
 }
 
 @Composable
-private fun StoreHeader(store: Store?, error: AppError?, cover: Color, onBack: () -> Unit, onRetry: () -> Unit) {
+private fun StoreHeader(store: Store?, error: AppError?, cover: Color, onRetry: () -> Unit) {
     // A grade tem margem lateral: a capa volta para as bordas da tela.
     Column(Modifier.fillMaxWidth().padding(bottom = Spacing.md)) {
         Box(
@@ -174,15 +220,7 @@ private fun StoreHeader(store: Store?, error: AppError?, cover: Color, onBack: (
                 .bleedHorizontally(Spacing.md)
                 .background(Brush.verticalGradient(listOf(cover, cover.copy(alpha = 0.85f)))),
         ) {
-            Box(Modifier.statusBarsPadding().height(120.dp).fillMaxWidth()) {
-                FilledIconButton(
-                    onClick = onBack,
-                    modifier = Modifier.padding(Spacing.sm).size(48.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black.copy(alpha = 0.25f), contentColor = Color.White),
-                ) {
-                    MurettaIcon(MurettaIcons.Back, contentDescription = "Voltar")
-                }
-            }
+            Box(Modifier.statusBarsPadding().height(CoverHeight).fillMaxWidth())
         }
         when {
             store != null -> StoreInfo(store)
@@ -203,12 +241,13 @@ private fun StoreInfo(store: Store) {
         StoreAvatar(
             store.name,
             store.brandColor,
-            size = 64.dp,
+            size = 72.dp,
+            logoUrl = store.logoUrl,
             modifier = Modifier
-                .offset(y = (-32).dp)
+                .offset(y = (-36).dp)
                 .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape),
         )
-        Column(Modifier.offset(y = (-24).dp), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Column(Modifier.offset(y = (-28).dp), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(store.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             val place = store.placeLine()
             if (place.isNotEmpty()) {

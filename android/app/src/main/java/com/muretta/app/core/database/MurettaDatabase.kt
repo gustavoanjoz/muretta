@@ -9,6 +9,7 @@ import androidx.room.RoomDatabase
  * aceitável: dados da pessoa ficam em UserDatabase.
  *
  * v2: coluna search_text (busca sem internet).
+ * v3: logo_url das lojas e índices por id e por loja + categoria.
  */
 @Database(
     entities = [
@@ -17,7 +18,7 @@ import androidx.room.RoomDatabase
         ProductListItemEntity::class,
         ListStateEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class MurettaDatabase : RoomDatabase() {

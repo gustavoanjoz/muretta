@@ -57,6 +57,7 @@ import com.muretta.app.designsystem.component.PrimaryButton
 import com.muretta.app.designsystem.component.MurettaTextButton
 import com.muretta.app.designsystem.component.MurettaTextField
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.MurettaTopBar
@@ -176,7 +177,7 @@ private fun DetailsForm(
             AddressMap(
                 center = pin,
                 onCenterChange = onMovePin,
-                modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium),
+                modifier = Modifier.fillMaxWidth().height(220.dp).clip(CardShape),
             )
             Text(
                 "Arraste o mapa até o portão, se o pino não estiver no lugar certo.",
