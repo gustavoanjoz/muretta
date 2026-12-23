@@ -62,7 +62,7 @@ O token vai na query (`?token=`), porque o navegador não manda cabeçalho no We
 `POST /v1/merchant/push` `{ endpoint, keys: { p256dh, auth } }` para guardar a inscrição de Web Push do navegador, e o envio quando `order_created`. Precisa de um par de chaves VAPID nos segredos do Worker.
 
 ### 8. Cadastro de loja nova (autocadastro)
-A loja se cadastra sozinha em `/cadastro`, a equipe confere e aprova. Tipos em `src/lib/api/applications.ts`. **Decisão a confirmar com o Gustavo:** autocadastro com aprovação da equipe (é o que a tela faz) ou cadastro feito pela equipe.
+A loja se cadastra sozinha em `/cadastro`, a equipe confere e aprova. Tipos em `src/lib/api/applications.ts`. **Decidido pelo Gustavo em 23/12/2026:** a loja se cadastra e a equipe aprova.
 
 | Rota | Quem chama | O que faz |
 | --- | --- | --- |
