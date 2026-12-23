@@ -1,0 +1,33 @@
+# Muretta API: Cloudflare Workers, plano gratuito.
+# Nada aqui exige plano pago. Ao estourar uma cota gratuita, a Cloudflare recusa a operação; não cobra.
+name = "muretta-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# ID do cliente iOS do Google (não é segredo; projeto ze-reboco, bundle com.muretta.app). Vazio = /v1/auth/google responde 503 google_not_configured.
+GOOGLE_CLIENT_ID = "1064522491731-lar8d4hij1n51kfrtdplhvqfqamglf72.apps.googleusercontent.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "muretta"
+# Banco criado em 2026-12-23 na conta do Gustavo (cópia do antigo ze-reboco).
+database_id = "0d91549e-387c-46d7-95c0-1ff4a94de7e9"
+migrations_dir = "migrations"
+
+# Fotos (R2): o R2 exige ativar uma assinatura no painel, mesmo com cota gratuita.
+# Sem este bloco a API funciona normalmente, só o upload de fotos responde 503.
+# Para ligar: `npx wrangler r2 bucket create muretta-images` e descomente.
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "muretta-images"
+
+[[durable_objects.bindings]]
+name = "ORDER_LIVE"
+class_name = "OrderLive"
+
+# Plano gratuito só aceita Durable Objects com SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderLive"]

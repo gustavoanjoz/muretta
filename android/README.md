@@ -1,8 +1,8 @@
-# Zé Reboco para Android (nativo)
+# Muretta para Android (nativo)
 
 App Android nativo em **Kotlin + Jetpack Compose + Material Design 3** (pedido do Gustavo: M3 comum,
 M3 Expressive só se algum caso pedir). Mesmo repositório do app iOS (SwiftUI, na raiz) e do backend
-(`backend/`). Telas e fluxos seguem o app React Native (`mobile/`, PR 33), que tem paridade com o iOS.
+(`backend/`). Telas e fluxos seguem o app iOS.
 
 ## Público e prioridades
 
@@ -30,13 +30,11 @@ No PC (com o Android SDK):
 cd android
 ./gradlew testDebugUnitTest      # testes de unidade
 ./gradlew lintRelease            # lint
-./gradlew installDebug           # instala no emulador aberto (AVD ZeReboco)
+./gradlew installDebug           # instala no emulador aberto (AVD aberto)
 ./gradlew assembleRelease        # APK com R8 em app/build/outputs/apk/release
 ```
 
-Identificador: `com.zereboco.app.nativo` (o `.debug` no build de depuração), para conviver com o APK
-do React Native (`com.zereboco.app`) no mesmo aparelho. Trocar para `com.zereboco.app` quando o
-nativo substituir o RN.
+Identificador: `com.muretta.app` (com `.debug` no build de depuração).
 
 ## Arquitetura
 
@@ -125,8 +123,8 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 - Ícones como vetores do Android (só os usados), sem biblioteca de ícones.
 - Ícones 3D de categoria em WebP.
 - Itens de lista com `key` e `contentType` (reaproveitamento), modelos `@Immutable`.
-- `profileinstaller`: os perfis de inicialização das bibliotecas (Compose etc.) são aplicados no
-  aparelho. Próximo passo: perfil de inicialização próprio (Baseline Profile) gerado no CI.
+- Baseline Profile próprio (lote 9) + `profileinstaller`: abertura e rolagem já compiladas na
+  instalação, sem depender do Google Play.
 - Debug: StrictMode (disco/rede na thread principal) e LeakCanary (vazamento de memória).
 
 ## Lotes
@@ -140,10 +138,23 @@ kotlinx.serialization. minSdk 24, targetSdk 36.
 5. **Endereço** (PR 44): CEP (ViaCEP), localização do aparelho, mapa (OpenStreetMap); Início usa o endereço.
 6. **Checkout e pedidos** (PR 45): cotação do servidor, pagamento na entrega, substituição, envio
    seguro, lista e detalhe guardados no aparelho, acompanhamento ao vivo, cancelar e avaliar.
-7. **Minha loja** (este): para contas com papel `merchant`, Conta > Minha loja lista os pedidos da
+7. **Minha loja** (PR 46): para contas com papel `merchant`, Conta > Minha loja lista os pedidos da
    loja (atualiza a cada 30 s só com a tela aberta), abre e fecha a loja e dá o próximo passo
    (aceitar, separar, saiu, entregue). Recusar e cancelar pedem confirmação; os botões seguem as
    mesmas regras de `TRANSITIONS` do servidor, que confere de novo (409 vira "Atualize a lista").
    A loja abre o detalhe do pedido sem avaliar nem cancelar como cliente.
 
-Depois: foto do perfil, Baseline Profile, busca por foto.
+8. **Foto de perfil** (PR 47): toque no avatar da Conta abre o seletor de fotos do sistema (sem
+   pedir permissão de galeria). A foto é cortada no centro, reduzida para 384 px e girada pelo
+   EXIF antes de subir (`PUT /v1/me/avatar`): de 3-12 MB vira ~30-60 KB, sobe rápido em 3G. Fica
+   guardada em `files/foto` com a versão (`avatar_updated_at`) no nome: aparece sem internet na
+   Conta e na Início, e só é baixada de novo quando muda em outro aparelho. Some ao sair da conta.
+
+9. **Perfil de inicialização** (este): módulo `baselineprofile` abre o app num emulador e percorre
+   Início, rolagem, produto e Busca, gravando o código usado. O perfil fica versionado em
+   `app/src/release/generated/baselineProfiles/` e vai dentro do APK: o Android compila esse
+   código na instalação (sem esperar o aparelho "aprender"), e o R8 põe as classes da abertura
+   juntas no dex. Para gerar de novo depois de mudar telas: Actions > Android nativo > Run
+   workflow, ou `[perfil]` na mensagem do commit; o job `perfil` imprime os arquivos no log.
+
+Depois: busca por foto.

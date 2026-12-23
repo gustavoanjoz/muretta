@@ -62,14 +62,14 @@ jobs:
 
       - name: Tamanho do APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ZeReboco-nativo.apk
-          ls -l ZeReboco-nativo.apk | awk '{printf "APK: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          cp app/build/outputs/apk/release/app-release.apk Muretta-nativo.apk
+          ls -l Muretta-nativo.apk | awk '{printf "APK: %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Relatórios (testes e lint)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ZeReboco-nativo-relatorios
+          name: Muretta-nativo-relatorios
           path: |
             android/app/build/reports/
             android/app/build/test-results/
@@ -78,8 +78,8 @@ jobs:
       - name: Publicar APK (artefato)
         uses: actions/upload-artifact@v4
         with:
-          name: ZeReboco-nativo-apk
-          path: android/ZeReboco-nativo.apk
+          name: Muretta-nativo-apk
+          path: android/Muretta-nativo.apk
           retention-days: 14
 
       - name: Atualizar pré-release android-nativo-teste
@@ -89,10 +89,10 @@ jobs:
         run: |
           NOTES="Build de teste do app Android nativo (Kotlin). Branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
           if gh release view android-nativo-teste >/dev/null 2>&1; then
-            gh release upload android-nativo-teste ZeReboco-nativo.apk --clobber
+            gh release upload android-nativo-teste Muretta-nativo.apk --clobber
             gh release edit android-nativo-teste --notes "$NOTES"
           else
-            gh release create android-nativo-teste ZeReboco-nativo.apk --prerelease --title "Android nativo (teste)" --notes "$NOTES"
+            gh release create android-nativo-teste Muretta-nativo.apk --prerelease --title "Android nativo (teste)" --notes "$NOTES"
           fi
 
   telas:
@@ -107,7 +107,7 @@ jobs:
       - name: Baixar o APK do build
         uses: actions/download-artifact@v4
         with:
-          name: ZeReboco-nativo-apk
+          name: Muretta-nativo-apk
 
       - name: Ligar KVM (emulador acelerado)
         run: |
@@ -127,13 +127,68 @@ jobs:
           script: |
             adb shell wm size 720x1520
             adb shell wm density 320
-            adb install -r ZeReboco-nativo.apk
-            python3 android/tools/telas.py com.zereboco.app.nativo
+            adb install -r Muretta-nativo.apk
+            python3 android/tools/telas.py com.muretta.app
 
       - name: Guardar fotos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ZeReboco-nativo-telas
+          name: Muretta-nativo-telas
           path: telas/
           retention-days: 7
+
+  # Baseline Profile: só quando pedido (Actions > Run workflow, ou "[perfil]" na mensagem do commit).
+  # Abre o app no emulador, percorre o caminho comum e imprime o perfil no log, entre marcadores,
+  # para ser versionado em android/app/src/release/generated/baselineProfiles/.
+  perfil:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[perfil]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Ligar KVM (emulador acelerado)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Gerar o perfil no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: android
+          script: ./gradlew :app:generateReleaseBaselineProfile --stacktrace
+
+      - name: Mostrar o perfil gerado
+        if: always()
+        working-directory: android
+        run: |
+          # Se o gerador falhar, o motivo está no XML do teste.
+          find baselineprofile/build/outputs/androidTest-results -name '*.xml' -exec sh -c 'echo "==TESTE $1=="; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
+          for f in $(find app/src/release/generated -name '*.txt' 2>/dev/null | sort); do
+            echo "==PERFIL $f $(wc -l < "$f") linhas=="; cat "$f"; echo "==FIM PERFIL=="
+          done
+
+      - name: Guardar o perfil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muretta-nativo-perfil
+          path: android/app/src/release/generated/
+          retention-days: 14

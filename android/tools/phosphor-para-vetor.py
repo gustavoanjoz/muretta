@@ -7,7 +7,7 @@ import re, sys, pathlib
 src = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2]); names = sys.argv[3:]
 out.mkdir(parents=True, exist_ok=True)
 for name in names:
-    weight = 'fill' if name.endswith('-fill') else 'regular'
+    weight = 'fill' if name.endswith('-fill') else 'bold' if name.endswith('-bold') else 'regular'
     svg = (src / weight / f'{name}.svg').read_text()
     paths = re.findall(r'<path[^>]*\sd="([^"]+)"', svg)
     assert paths, name

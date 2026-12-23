@@ -1,4 +1,4 @@
-# Instalar o Zé Reboco no iPhone pelo Windows
+# Instalar a Muretta no iPhone pelo Windows
 
 Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com o **Sideloadly** e uma Apple ID comum.
 
@@ -11,11 +11,11 @@ Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com 
 
 ## A cada versão nova
 
-1. **Baixe o .ipa**: no GitHub, abra a aba **Actions** do repositório, entre no build mais recente (com ✅) da branch que quer testar e, em *Artifacts*, baixe **ZeReboco-ipa**. Vem um .zip: extraia e fica o `ZeReboco-sem-assinatura.ipa`.
+1. **Baixe o .ipa**: no GitHub, abra a aba **Actions** do repositório, entre no build mais recente (com ✅) da branch que quer testar e, em *Artifacts*, baixe **Muretta-ipa**. Vem um .zip: extraia e fica o `Muretta-sem-assinatura.ipa`.
 2. **Conecte o iPhone** no PC pelo cabo e toque em **Confiar** no iPhone.
 3. **Abra o Sideloadly**: arraste o .ipa para a janela, escolha seu iPhone, digite sua Apple ID e clique em **Start**. Na primeira vez ele pede a senha da Apple ID e talvez o código de duas etapas.
 4. **Libere o app no iPhone**: Ajustes > Geral > VPN e Gerenciamento de Dispositivo > toque na sua Apple ID > **Confiar**.
-5. Abra o **Zé Reboco**.
+5. Abra o **Muretta**.
 
 ## Bom saber
 
@@ -23,4 +23,4 @@ Tudo grátis: o GitHub compila o app num Mac dele e você instala no iPhone com 
 - A Apple ID grátis aceita até 3 apps instalados assim ao mesmo tempo.
 - Se preferir, use uma Apple ID separada só para isso.
 - O .ipa fica disponível no GitHub por 14 dias; depois disso, rode o build de novo em Actions > iOS build > *Run workflow*.
-- Se aparecer erro de "bundle id", ative a opção de alterar o Bundle ID nas opções avançadas do Sideloadly.
+- Se aparecer erro de "bundle id", ative a opção de alterar o Bundle ID nas opções avançadas do Sideloadly. O login com Google só funciona com o id `com.muretta.app`.

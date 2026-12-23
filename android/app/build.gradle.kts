@@ -5,17 +5,18 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
-    namespace = "com.zereboco.app"
+    namespace = "com.muretta.app"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        // Convive com o APK do React Native (com.zereboco.app) no mesmo aparelho durante os testes.
-        applicationId = "com.zereboco.app.nativo"
+        // Convive com o APK do React Native (com.muretta.app) no mesmo aparelho durante os testes.
+        applicationId = "com.muretta.app"
         // Android 7.0+: cobre praticamente todos os aparelhos em uso no Brasil, inclusive os mais baratos.
         minSdk = 24
         targetSdk = 36
@@ -95,6 +96,15 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
+baselineProfile {
+    // O perfil é gerado de propósito (job "perfil" do CI) e versionado em src/release/generated:
+    // o build normal só o usa, não abre emulador.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    // Biblioteca e app: o R8 também ordena o dex pelo perfil (startup profile).
+    dexLayoutOptimization = true
+}
+
 composeCompiler {
     // Relatórios de estabilidade (recomposição) em build/compose_compiler: ./gradlew assembleRelease -PcomposeReports
     if (project.hasProperty("composeReports")) {
@@ -113,6 +123,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.androidx.datastore.preferences)
 
     implementation(platform(libs.compose.bom))

@@ -13,7 +13,7 @@
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
 
     <application
-        android:name=".ZeRebocoApp"
+        android:name=".MurettaApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -24,13 +24,13 @@
         android:largeHeap="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ZeReboco"
+        android:theme="@style/Theme.Muretta"
         tools:targetApi="36">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.ZeReboco.Starting"
+            android:theme="@style/Theme.Muretta.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
