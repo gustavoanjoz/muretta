@@ -54,6 +54,7 @@ import com.muretta.app.designsystem.component.RemoteImage
 import com.muretta.app.designsystem.component.StoreAvatar
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.EmptyTab
@@ -72,6 +73,7 @@ fun CartScreen(
     viewModel: CartViewModel = hiltViewModel(),
 ) {
     val cart by viewModel.cart.collectAsStateWithLifecycle()
+    val logoUrl by viewModel.storeLogo.collectAsStateWithLifecycle()
     val current = cart ?: return // lendo o banco (instantâneo)
     if (current.isEmpty || current.store == null) {
         EmptyTab(
@@ -107,7 +109,7 @@ fun CartScreen(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + Spacing.md),
         ) {
-            item(key = "loja") { StoreHeader(current.store, onClick = { onOpenStore(current.store.id) }) }
+            item(key = "loja") { StoreHeader(current.store, logoUrl, onClick = { onOpenStore(current.store.id) }) }
             item(key = "frete") { DeliveryProgress(current) }
             items(current.items, key = { it.productId }, contentType = { "item" }) { item ->
                 CartRow(
@@ -138,7 +140,7 @@ fun CartScreen(
 }
 
 @Composable
-private fun StoreHeader(store: CartStore, onClick: () -> Unit) {
+private fun StoreHeader(store: CartStore, logoUrl: String?, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -151,7 +153,7 @@ private fun StoreHeader(store: CartStore, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        StoreAvatar(store.name, store.brandColor, size = 40.dp)
+        StoreAvatar(store.name, store.brandColor, size = 44.dp, logoUrl = logoUrl)
         Column(Modifier.weight(1f)) {
             Text(store.name, style = MaterialTheme.typography.titleMedium, maxLines = if (isLargeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -171,7 +173,7 @@ private fun DeliveryProgress(cart: Cart) {
     val missing = cart.missingForFreeDeliveryCents
     Surface(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        shape = MaterialTheme.shapes.medium,
+        shape = CardShape,
         color = if (missing == null) MurettaTheme.colors.successContainer else MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {

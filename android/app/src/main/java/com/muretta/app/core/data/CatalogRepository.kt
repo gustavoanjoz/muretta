@@ -22,6 +22,7 @@ import com.muretta.app.core.network.StoreDto
 import com.muretta.app.core.network.MurettaApi
 import com.muretta.app.core.util.fold
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -85,6 +86,10 @@ class CatalogRepository @Inject constructor(
 
     fun observeStore(id: String): Flow<Store?> = db.storeDao().observe(id).map { it?.toModel() }
 
+    /** Lojas já baixadas, pelo id (foto e cor da loja nos Pedidos). */
+    fun observeStores(ids: Set<String>): Flow<Map<String, Store>> =
+        db.storeDao().observeByIds(ids.toList()).map { list -> list.associate { it.id to it.toModel() } }.distinctUntilChanged()
+
     /** Busca a loja no servidor (link direto para uma loja que ainda não está no cache). */
     suspend fun fetchStore(id: String, point: GeoPoint?): Result<Store> = suspendRunCatching {
         val entity = api.store(id, point?.lat, point?.lng).store.toEntity("store:$id", 0)
@@ -104,6 +109,18 @@ class CatalogRepository @Inject constructor(
     }
 
     fun observeProduct(id: String): Flow<Product?> = db.productDao().observe(id).map { it?.toModel() }
+
+    /** Outros produtos da mesma loja e categoria, já baixados (não faz pedido extra). */
+    fun observeRelated(product: Product, limit: Int = 8): Flow<List<Product>> =
+        db.productDao().observeRelated(product.storeId, product.categoryId, product.id, limit)
+            .map { list -> list.map { it.toModel() } }
+            .distinctUntilChanged()
+
+    /** Categorias da loja, na ordem do app, a partir dos produtos já baixados dela. */
+    fun observeStoreCategories(storeId: String): Flow<List<Category>> =
+        combine(db.productDao().observeCategoryIds(storeId).distinctUntilChanged(), observeCategories()) { ids, all ->
+            all.filter { it.id in ids }
+        }.distinctUntilChanged()
 
     /** Primeira página da vitrine da loja (vitrines da Início), do cache. */
     fun observeStoreShelf(storeId: String, limit: Int = PRODUCTS_PAGE * 2): Flow<List<Product>> =
@@ -157,6 +174,7 @@ class CatalogRepository @Inject constructor(
         distanceKm = distanceKm, deliversHere = deliversHere ?: true, isOpen = isOpen, etaMinutes = etaMinutes,
         deliveryFeeCents = deliveryFeeCents, minOrderCents = minOrderCents,
         freeDeliveryOverCents = freeDeliveryOverCents, brandColor = brandColor,
+        logoUrl = logoUrl ?: logoKey?.let { if (it.startsWith("http")) it else server.imageUrl(it) },
     )
 
     private fun ProductDto.toEntity(listKey: String, position: Int, storeId: String) = ProductListItemEntity(

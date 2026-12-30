@@ -50,6 +50,7 @@ import com.muretta.app.designsystem.component.PrimaryButton
 import com.muretta.app.designsystem.component.MurettaTextButton
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.MurettaTopBar
@@ -298,7 +299,7 @@ private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable Co
 
 @Composable
 private fun MenuCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(content = content)
     }
 }
@@ -360,7 +361,7 @@ private fun Section(title: String?, content: @Composable () -> Unit) {
                 modifier = Modifier.padding(start = Spacing.xs).semantics { heading() },
             )
         }
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.selectableGroup()) { content() }
         }
     }

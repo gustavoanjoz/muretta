@@ -9,6 +9,7 @@ import androidx.paging.cachedIn
 import com.muretta.app.core.data.AddressRepository
 import com.muretta.app.core.data.CatalogRepository
 import com.muretta.app.core.data.appErrorOrNull
+import com.muretta.app.core.model.Category
 import com.muretta.app.core.model.Product
 import com.muretta.app.core.model.Store
 import com.muretta.app.core.network.AppError
@@ -19,7 +20,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,7 +39,7 @@ sealed interface StoreHeaderState {
 
 @HiltViewModel
 class StoreViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val catalog: CatalogRepository,
     private val addresses: AddressRepository,
 ) : ViewModel() {
@@ -46,7 +52,27 @@ class StoreViewModel @Inject constructor(
     val store: StateFlow<Store?> = catalog.observeStore(storeId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val products: Flow<PagingData<Product>> = catalog.storeProducts(storeId).cachedIn(viewModelScope)
+    /** Busca e categoria dentro da loja (sobrevivem ao Android fechar o app no meio). */
+    val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
+    val categoryId: StateFlow<String?> = savedStateHandle.getStateFlow(KEY_CATEGORY, null)
+
+    /** Categorias que já apareceram na vitrine baixada, para os filtros. */
+    val categories: StateFlow<List<Category>> = catalog.observeStoreCategories(storeId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Vitrine paginada; busca e filtro são feitos no servidor (espera a pessoa parar de digitar). */
+    val products: Flow<PagingData<Product>> = combine(
+        query.map { it.trim() }.distinctUntilChanged().debounce { if (it.isEmpty()) 0L else 300L },
+        categoryId,
+    ) { q, category -> q to category }
+        .distinctUntilChanged()
+        .flatMapLatest { (q, category) -> catalog.storeProducts(storeId, category, q) }
+        .cachedIn(viewModelScope)
+
+    fun setQuery(value: String) { savedStateHandle[KEY_QUERY] = value.take(60) }
+
+    /** Tocar de novo na categoria escolhida volta para "Tudo". */
+    fun toggleCategory(id: String?) { savedStateHandle[KEY_CATEGORY] = id.takeIf { it != categoryId.value } }
 
     init {
         viewModelScope.launch {
@@ -59,5 +85,10 @@ class StoreViewModel @Inject constructor(
             fetchError.value = null
             fetchError.value = catalog.fetchStore(storeId, addresses.currentPoint()).appErrorOrNull()
         }
+    }
+
+    private companion object {
+        const val KEY_QUERY = "busca"
+        const val KEY_CATEGORY = "categoria"
     }
 }

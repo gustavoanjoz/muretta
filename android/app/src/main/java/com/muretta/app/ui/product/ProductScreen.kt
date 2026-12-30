@@ -1,24 +1,37 @@
 package com.muretta.app.ui.product
 
-import com.muretta.app.designsystem.theme.isLargeText
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import android.content.Context
+import android.content.Intent
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -30,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,44 +54,67 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.muretta.app.core.model.Product
 import com.muretta.app.core.model.Store
 import com.muretta.app.core.util.formatMoney
+import com.muretta.app.designsystem.component.Badge
+import com.muretta.app.designsystem.component.MurettaTextButton
+import com.muretta.app.designsystem.component.OverlayBarHeight
+import com.muretta.app.designsystem.component.OverlayTopBar
 import com.muretta.app.designsystem.component.PriceText
 import com.muretta.app.designsystem.component.PrimaryButton
 import com.muretta.app.designsystem.component.QuantityStepper
 import com.muretta.app.designsystem.component.RemoteImage
+import com.muretta.app.designsystem.component.StatusBarIcons
 import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.StoreAvatar
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
-import com.muretta.app.designsystem.theme.Spacing
+import com.muretta.app.designsystem.theme.Bricolage
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.MurettaTheme
-import com.muretta.app.ui.common.MurettaTopBar
+import com.muretta.app.designsystem.theme.Spacing
+import com.muretta.app.designsystem.theme.isLargeText
+import com.muretta.app.ui.catalog.ProductCard
+import com.muretta.app.ui.catalog.shelfCardWidth
 
-/** Produto: foto, preço, loja que vende e barra fixa embaixo com quantidade e "Adicionar". */
+/**
+ * Produto, como no iOS: foto em largura total atrás da barra de status, conteúdo numa folha de cantos
+ * curvos que sobe por cima dela, e barra fixa embaixo com quantidade e "Adicionar · total".
+ */
 @Composable
 fun ProductScreen(
     onBack: () -> Unit,
     onOpenStore: (String) -> Unit,
     onOpenCart: () -> Unit,
+    onOpenProduct: (productId: String, storeId: String) -> Unit,
     viewModel: ProductViewModel = hiltViewModel(),
 ) {
     val product by viewModel.product.collectAsStateWithLifecycle()
     val store by viewModel.store.collectAsStateWithLifecycle()
     val inCart by viewModel.inCart.collectAsStateWithLifecycle()
+    val related by viewModel.related.collectAsStateWithLifecycle()
+    val loaded by viewModel.loaded.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     var quantity by rememberSaveable { mutableIntStateOf(1) }
     var askReplace by rememberSaveable { mutableStateOf<String?>(null) }
@@ -101,8 +138,16 @@ fun ProductScreen(
     }
 
     val current = product
+    val scroll = rememberScrollState()
+    val hero = heroHeight()
+    // O nome entra na barra (com fundo) só depois que o título da folha passou por baixo dela.
+    val titleAt = with(LocalDensity.current) { (hero - SheetOverlap - OverlayBarHeight).toPx() }
+    val showsTitle by remember(titleAt) { derivedStateOf { scroll.value > titleAt } }
+    // A foto tem fundo branco também no tema escuro: ícones escuros por cima dela.
+    StatusBarIcons(dark = if (current?.imageUrl != null && !showsTitle) true else null)
+
     Scaffold(
-        topBar = { MurettaTopBar("", onBack = onBack) },
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (current != null) {
@@ -117,44 +162,44 @@ fun ProductScreen(
             }
         },
     ) { padding ->
-        val p = current
-        if (p == null) {
-            StatusMessage(
-                icon = MurettaIcons.Package,
-                title = "Produto não encontrado",
-                message = "Ele pode ter saído da vitrine. Volte e abra a loja de novo.",
-                actionLabel = "Voltar",
-                onAction = onBack,
-                modifier = Modifier.padding(padding),
-            )
+        if (current == null) {
+            // Ainda lendo o banco (instantâneo): nada na tela, para não piscar "não encontrado".
+            if (loaded) {
+                StatusMessage(
+                    icon = MurettaIcons.Package,
+                    title = "Produto não encontrado",
+                    message = "Ele pode ter saído da vitrine. Volte e abra a loja de novo.",
+                    actionLabel = "Voltar",
+                    onAction = onBack,
+                    modifier = Modifier.statusBarsPadding(),
+                )
+            }
             return@Scaffold
         }
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.md),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                RemoteImage(
-                    url = p.imageUrl,
-                    contentDescription = p.name,
-                    background = Color.White,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 420.dp)
-                        .aspectRatio(if (isLargeText()) 1.5f else 1f)
-                        .clip(MaterialTheme.shapes.large)
-                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), MaterialTheme.shapes.large),
-                )
-                ProductInfo(p, categories.firstOrNull { it.id == p.categoryId }?.name, inCart)
-                if (p.description.isNotBlank()) {
-                    Text(p.description, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            // Espaço negativo: a folha sobe por cima da foto.
+            Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(-SheetOverlap)) {
+                HeroPhoto(current, hero, scroll)
+                Surface(
+                    shape = RoundedCornerShape(topStart = SheetOverlap, topEnd = SheetOverlap),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(vertical = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+                        ProductInfo(current, categories.firstOrNull { it.id == current.categoryId }?.name, inCart)
+                        store?.let { StoreCard(it, onOpen = { onOpenStore(it.id) }) }
+                        if (current.description.isNotBlank()) Description(current.description)
+                        if (related.isNotEmpty()) Related(related, onOpenProduct)
+                    }
                 }
-                store?.let { StoreCard(it, onOpen = { onOpenStore(it.id) }) }
-                Box(Modifier.padding(bottom = Spacing.md))
             }
+            OverlayTopBar(
+                title = current.name,
+                showsTitle = showsTitle,
+                onBack = onBack,
+                onShare = { context.share(shareText(current, store)) },
+            )
         }
     }
 
@@ -181,77 +226,180 @@ fun ProductScreen(
     }
 }
 
+/** Quanto a folha sobe por cima da foto; é também o raio dos cantos dela. */
+private val SheetOverlap = 28.dp
+
+/**
+ * Foto quadrada, até 55% da altura da tela (celular pequeno ainda mostra o preço). Com letra grande,
+ * até 35%, para nome e preço aparecerem sem rolar. Mais a barra de status e a barra do topo.
+ */
+@Composable
+private fun heroHeight(): Dp {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val (width, height) = with(density) { window.width.toDp() to window.height.toDp() }
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    return minOf(width, height * if (isLargeText()) 0.35f else 0.55f) + top
+}
+
+/** Foto em largura total, atrás da barra de status; sobe na metade da velocidade ao rolar. */
+@Composable
+private fun HeroPhoto(product: Product, height: Dp, scroll: ScrollState) {
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val background = if (product.imageUrl != null) Color.White else MurettaTheme.colors.placeholder
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+            // Lido só na camada gráfica: rolar não recompõe a tela.
+            .graphicsLayer { translationY = scroll.value * 0.5f }
+            .background(background),
+    ) {
+        RemoteImage(
+            url = product.imageUrl,
+            contentDescription = "Foto de ${product.name}",
+            background = background,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = Spacing.xl, end = Spacing.xl, top = top + Spacing.md, bottom = SheetOverlap + Spacing.md),
+        )
+    }
+}
+
+private fun shareText(product: Product, store: Store?): String =
+    "${product.name} por ${formatMoney(product.priceCents)}${store?.let { " na ${it.name}" }.orEmpty()}, na Muretta."
+
+private fun Context.share(text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    startActivity(Intent.createChooser(send, null))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProductInfo(product: Product, categoryName: String?, inCart: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(Modifier.padding(horizontal = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         if (categoryName != null) {
-            Text(categoryName.uppercase(), style = MaterialTheme.typography.labelMedium, color = MurettaTheme.colors.brandText)
+            Text(
+                categoryName.uppercase(),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.05.em),
+                color = MurettaTheme.colors.brandText,
+            )
         }
-        Text(product.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Text(
+            product.name,
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+            modifier = Modifier.semantics { heading() },
+        )
         product.brand?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            PriceText(product.priceCents, style = MaterialTheme.typography.headlineMedium)
-            Text(
-                "por ${product.unit}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
-        }
-        if (inCart > 0) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                MurettaIcon(MurettaIcons.CartFill, contentDescription = null, size = 16.dp, tint = MurettaTheme.colors.brandText)
-                Text("$inCart no carrinho", style = MaterialTheme.typography.labelLarge, color = MurettaTheme.colors.brandText)
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                PriceText(product.priceCents, style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "por ${product.unit}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
+            if (inCart > 0) {
+                Badge(
+                    "$inCart no carrinho",
+                    MurettaTheme.colors.successContainer,
+                    MurettaTheme.colors.onSuccessContainer,
+                    icon = MurettaIcons.CartFill,
+                )
             }
         }
     }
 }
 
+/** Quem vende, prazo e entrega num cartão só; toque abre a loja. */
 @Composable
 private fun StoreCard(store: Store, onOpen: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column {
-            Row(
-                Modifier.fillMaxWidth().padding(Spacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                MurettaIcon(MurettaIcons.Clock, contentDescription = null, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Entrega", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Text(
-                    if (store.isOpen) "${store.etaMinutes} min" else "Loja fechada agora",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    val delivery = if (store.deliveryFeeCents == 0) "Entrega grátis" else formatMoney(store.deliveryFeeCents)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val large = isLargeText()
+    Row(
+        Modifier
+            .padding(horizontal = Spacing.md)
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onOpen)
+            .clearAndSetSemantics {
+                contentDescription = "Vendido por ${store.name}, " +
+                    (if (store.isOpen) "entrega em ${store.etaMinutes} minutos, $delivery" else "loja fechada agora") + ". Ver a loja"
+                role = Role.Button
             }
-            HorizontalDivider(Modifier.padding(start = Spacing.md), color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clickable(onClick = onOpen)
-                    .clearAndSetSemantics {
-                        contentDescription = "Vendido por ${store.name}. Ver a loja"
-                        role = Role.Button
-                    }
-                    .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                MurettaIcon(MurettaIcons.Store, contentDescription = null, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!isLargeText()) Text("Vendido por", style = MaterialTheme.typography.bodyLarge)
-                // O nome da loja ocupa todo o espaço que sobra (antes metade ia para um espaçador e o nome cortava).
-                Row(
-                    Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, if (isLargeText()) Alignment.Start else Alignment.End),
-                ) {
-                    StoreAvatar(store.name, store.brandColor, size = 24.dp)
-                    Text(store.name, style = MaterialTheme.typography.bodyMedium, maxLines = if (isLargeText()) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            .padding(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        StoreAvatar(store.name, store.brandColor, size = 44.dp, logoUrl = store.logoUrl)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(store.name, style = MaterialTheme.typography.titleSmall, maxLines = if (large) 3 else 1, overflow = TextOverflow.Ellipsis)
+            if (store.isOpen) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    IconLine(MurettaIcons.Clock, "${store.etaMinutes} min", muted)
+                    IconLine(MurettaIcons.Motorcycle, delivery, if (store.deliveryFeeCents == 0) MurettaTheme.colors.successText else muted)
                 }
-                MurettaIcon(MurettaIcons.CaretRight, contentDescription = null, size = 16.dp, tint = MaterialTheme.colorScheme.outline)
+            } else {
+                IconLine(MurettaIcons.Clock, "Fechada agora", muted)
+            }
+        }
+        MurettaIcon(MurettaIcons.CaretRight, contentDescription = null, size = 16.dp, tint = muted)
+    }
+}
+
+@Composable
+private fun IconLine(@DrawableRes icon: Int, text: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        MurettaIcon(icon, contentDescription = null, size = 14.dp, tint = color)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+    }
+}
+
+/** Descrição com "Ler mais" quando é longa (com letra grande aparece inteira). */
+@Composable
+private fun Description(text: String) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val collapsible = text.length > 180 && !isLargeText()
+    Column(Modifier.padding(horizontal = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text("Sobre o produto", style = MaterialTheme.typography.titleMedium.copy(fontFamily = Bricolage), modifier = Modifier.semantics { heading() })
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = if (collapsible && !expanded) 4 else Int.MAX_VALUE,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.animateContentSize(),
+        )
+        if (collapsible) {
+            // Tira o recuo do botão de texto, para alinhar com a descrição.
+            MurettaTextButton(if (expanded) "Ler menos" else "Ler mais", onClick = { expanded = !expanded }, modifier = Modifier.offset(x = (-12).dp))
+        }
+    }
+}
+
+/** "Combina com": outros produtos da mesma categoria e loja, já baixados (não faz pedido extra). */
+@Composable
+private fun Related(products: List<Product>, onOpenProduct: (productId: String, storeId: String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(
+            "Combina com",
+            style = MaterialTheme.typography.titleMedium.copy(fontFamily = Bricolage),
+            modifier = Modifier.padding(horizontal = Spacing.md).semantics { heading() },
+        )
+        LazyRow(contentPadding = PaddingValues(horizontal = Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            items(products, key = { it.id }, contentType = { "produto" }) { p ->
+                ProductCard(p, onClick = { onOpenProduct(p.id, p.storeId) }, modifier = Modifier.width(shelfCardWidth()))
             }
         }
     }

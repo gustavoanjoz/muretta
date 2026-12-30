@@ -19,7 +19,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,6 +42,16 @@ class ProductViewModel @Inject constructor(
     private val addresses: AddressRepository,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<ProductRoute>()
+
+    /** false só enquanto o banco responde (evita piscar "produto não encontrado" ao abrir). */
+    val loaded: StateFlow<Boolean> = catalog.observeProduct(route.productId).map { true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** "Combina com": mesma categoria e loja, entre os produtos já baixados. */
+    val related: StateFlow<List<Product>> = catalog.observeProduct(route.productId)
+        .distinctUntilChangedBy { it?.categoryId }
+        .flatMapLatest { p -> if (p == null) flowOf(emptyList()) else catalog.observeRelated(p) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val product: StateFlow<Product?> = catalog.observeProduct(route.productId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

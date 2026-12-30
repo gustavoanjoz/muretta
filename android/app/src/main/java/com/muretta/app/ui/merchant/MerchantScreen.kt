@@ -43,6 +43,7 @@ import com.muretta.app.designsystem.component.StaleDataNotice
 import com.muretta.app.designsystem.component.StatusMessage
 import com.muretta.app.designsystem.component.MurettaTextButton
 import com.muretta.app.designsystem.icon.MurettaIcons
+import com.muretta.app.designsystem.theme.CardShape
 import com.muretta.app.designsystem.theme.Spacing
 import com.muretta.app.designsystem.theme.MurettaTheme
 import com.muretta.app.ui.common.MurettaTopBar
@@ -81,7 +82,7 @@ fun MerchantScreen(onBack: () -> Unit, onOpenOrder: (String) -> Unit, viewModel:
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             item(key = "loja") {
-                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+                Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
                     Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         Text("Receber pedidos", style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -128,7 +129,7 @@ private fun MerchantOrderCard(
     onStop: (OrderStatus) -> Unit,
 ) {
     val status = OrderStatus.fromId(order.status)
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.clickable(onClick = onOpen).padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Pedido ${order.id.takeLast(6).uppercase()}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

@@ -26,7 +26,8 @@ data class CategoryEntity(
 @Entity(
     tableName = "store_list_items",
     primaryKeys = ["list_key", "id"],
-    indices = [Index(value = ["list_key", "position"])],
+    // "id": a tela da loja, o carrinho e os pedidos procuram a loja em qualquer lista.
+    indices = [Index(value = ["list_key", "position"]), Index(value = ["id"])],
 )
 data class StoreListItemEntity(
     @ColumnInfo(name = "list_key") val listKey: String,
@@ -43,12 +44,14 @@ data class StoreListItemEntity(
     @ColumnInfo(name = "min_order_cents") val minOrderCents: Int,
     @ColumnInfo(name = "free_delivery_over_cents") val freeDeliveryOverCents: Int?,
     @ColumnInfo(name = "brand_color") val brandColor: String?,
+    @ColumnInfo(name = "logo_url") val logoUrl: String?,
 )
 
 @Entity(
     tableName = "product_list_items",
     primaryKeys = ["list_key", "id"],
-    indices = [Index(value = ["list_key", "position"])],
+    // "id": tela do produto. "store_id, category_id": "Combina com" e filtros da loja.
+    indices = [Index(value = ["list_key", "position"]), Index(value = ["id"]), Index(value = ["store_id", "category_id"])],
 )
 data class ProductListItemEntity(
     @ColumnInfo(name = "list_key") val listKey: String,
@@ -81,7 +84,7 @@ fun StoreListItemEntity.toModel() = Store(
     id = id, name = name, district = district, city = city, distanceKm = distanceKm,
     deliversHere = deliversHere, isOpen = isOpen, etaMinutes = etaMinutes,
     deliveryFeeCents = deliveryFeeCents, minOrderCents = minOrderCents,
-    freeDeliveryOverCents = freeDeliveryOverCents, brandColor = brandColor,
+    freeDeliveryOverCents = freeDeliveryOverCents, brandColor = brandColor, logoUrl = logoUrl,
 )
 
 fun ProductListItemEntity.toModel() = Product(

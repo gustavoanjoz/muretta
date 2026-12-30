@@ -47,6 +47,20 @@ enum class SubstitutionPolicy(val id: String, val title: String) {
     }
 }
 
+/** "Reportar problema" no pedido. */
+enum class IssueKind(val id: String, val title: String, val aboutItem: Boolean) {
+    MissingItem("missing_item", "Faltou item", true),
+    WrongItem("wrong_item", "Item errado", true),
+    Damaged("damaged", "Chegou danificado", true),
+    Late("late", "Atrasou", false),
+    Other("other", "Outro problema", false),
+    ;
+
+    companion object {
+        fun fromId(id: String?): IssueKind = entries.firstOrNull { it.id == id } ?: Other
+    }
+}
+
 /** Cotação do servidor para o carrinho (o que vale é sempre o valor do servidor). */
 @Immutable
 data class Quote(
@@ -104,7 +118,10 @@ data class OrderDetail(
     val items: List<OrderLine>,
     val events: List<OrderEvent>,
     val rating: Int?,
+    val issues: List<IssueKind>,
 ) {
+    /** Depois que saiu para entrega (antes disso, dá para cancelar ou falar com a loja). */
+    val canReport: Boolean get() = status == OrderStatus.OutForDelivery || status == OrderStatus.Delivered
     val canCancel: Boolean get() = status == OrderStatus.Placed
     val canReview: Boolean get() = status == OrderStatus.Delivered && rating == null
 }

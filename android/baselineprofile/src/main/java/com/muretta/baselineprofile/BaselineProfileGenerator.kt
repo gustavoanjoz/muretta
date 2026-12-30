@@ -25,6 +25,9 @@ class BaselineProfileGenerator {
         pressHome()
         startActivityAndWait()
 
+        // Abertura do primeiro uso, só na primeira passada.
+        device.wait(Until.findObject(By.text("Agora não")), 3_000)?.click()
+
         // Início: espera as categorias e rola até as lojas perto.
         device.wait(Until.hasObject(By.text("Categorias")), TIMEOUT)
         flingDown(2)

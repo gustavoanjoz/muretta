@@ -149,7 +149,7 @@ fun MurettaNavHost(navController: NavHostController, contentPadding: PaddingValu
         composable<StoreRoute> { StoreScreen(onBack = navController::navigateUp, onOpenProduct = openProduct) }
         composable<CategoryRoute> { CategoryScreen(onBack = navController::navigateUp, onOpenProduct = openProduct) }
         composable<ProductRoute> {
-            ProductScreen(onBack = navController::navigateUp, onOpenStore = openStore, onOpenCart = goCart)
+            ProductScreen(onBack = navController::navigateUp, onOpenStore = openStore, onOpenCart = goCart, onOpenProduct = openProduct)
         }
         composable<AllCategoriesRoute> {
             AllCategoriesScreen(

@@ -22,6 +22,8 @@ data class Store(
     val freeDeliveryOverCents: Int?,
     /** Cor da marca em "#RRGGBB" (capa e avatar). */
     val brandColor: String?,
+    /** Foto da loja. null = o app desenha um logo com a cor e as iniciais. */
+    val logoUrl: String? = null,
 )
 
 /** Produto de uma loja. Preço em centavos, igual à API. */

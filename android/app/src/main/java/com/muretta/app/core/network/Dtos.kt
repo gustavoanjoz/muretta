@@ -38,6 +38,9 @@ data class StoreDto(
     @SerialName("delivers_here") val deliversHere: Boolean? = null,
     @SerialName("free_delivery_over_cents") val freeDeliveryOverCents: Int? = null,
     @SerialName("brand_color") val brandColor: String? = null,
+    /** Foto pronta (URL) ou chave no R2 (`/img/<chave>`; também pode vir uma URL completa). */
+    @SerialName("logo_url") val logoUrl: String? = null,
+    @SerialName("logo_key") val logoKey: String? = null,
 )
 
 @Serializable
@@ -316,10 +319,22 @@ data class OrderDetailDto(
     val items: List<OrderLineDto> = emptyList(),
     val events: List<OrderEventDto> = emptyList(),
     val review: OrderReviewDto? = null,
+    val issues: List<IssueDto> = emptyList(),
 )
 
 @Serializable
 data class OrderDetailResponse(val order: OrderDetailDto)
+
+/** "Reportar problema": kind é um de [com.muretta.app.core.model.IssueKind]. */
+@Serializable
+data class IssueRequest(
+    val kind: String,
+    @SerialName("product_id") val productId: String? = null,
+    val description: String? = null,
+)
+
+@Serializable
+data class IssueDto(val kind: String = "other", val status: String = "open")
 
 @Serializable
 data class ReviewRequest(val rating: Int, val comment: String? = null)

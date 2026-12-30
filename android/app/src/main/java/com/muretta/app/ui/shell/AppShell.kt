@@ -18,13 +18,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import com.muretta.app.designsystem.theme.MurettaTheme
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -48,7 +48,14 @@ val LocalConnectivity = staticCompositionLocalOf { Connectivity.Unknown }
  * (só nas telas de aba; produto, loja e conta abrem por cima, sem a barra).
  */
 @Composable
-fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostController = rememberNavController()) {
+fun AppShell(
+    connectivity: Connectivity,
+    cartCount: Int,
+    /** Tela para abrir por cima da Início assim que a moldura aparece (vindo da abertura do primeiro uso). */
+    openOnStart: Any? = null,
+    onOpened: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
     val snackbar = remember { SnackbarHostState() }
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -57,7 +64,7 @@ fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostC
     CompositionLocalProvider(LocalSnackbar provides snackbar, LocalConnectivity provides connectivity) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
-            // Cada tela cuida das próprias margens do sistema (topo laranja da Início, barras das outras).
+            // Cada tela cuida das próprias margens do sistema (topo roxo da Início, barras das outras).
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
                 Column {
@@ -85,7 +92,7 @@ fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostC
                                         val badge = if (tab == TopLevel.Cart && cartCount > 0) cartCount else 0
                                         BadgedBox(badge = {
                                             if (badge > 0) {
-                                                Badge(containerColor = MurettaTheme.colors.brandButton, contentColor = MurettaTheme.colors.onBrand) {
+                                                Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
                                                     Text(if (badge > 99) "99+" else badge.toString())
                                                 }
                                             }
@@ -115,6 +122,13 @@ fun AppShell(connectivity: Connectivity, cartCount: Int, navController: NavHostC
             },
         ) { padding ->
             MurettaNavHost(navController = navController, contentPadding = padding)
+            // Depois do NavHost: o gráfico de telas já existe.
+            LaunchedEffect(openOnStart) {
+                if (openOnStart != null) {
+                    navController.navigate(openOnStart)
+                    onOpened()
+                }
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.muretta.app.core.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -45,6 +46,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     suspend fun currentServer(): Server = server.first()
 
+    /** A abertura do primeiro uso já foi vista (entrou, criou conta ou tocou em "Agora não"). */
+    val onboardingSeen: Flow<Boolean> = data.map { it[ONBOARDING] == true }.distinctUntilChanged()
+
+    suspend fun setOnboardingSeen() {
+        store.edit { it[ONBOARDING] = true }
+    }
+
     /** Últimas buscas (mais recente primeiro), guardadas só no aparelho. */
     val recentSearches: Flow<List<String>> = data
         .map { prefs -> prefs[RECENT]?.split('\n')?.filter { it.isNotBlank() }.orEmpty() }
@@ -84,6 +92,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val SERVER = stringPreferencesKey("servidor")
         val RECENT = stringPreferencesKey("buscas_recentes")
         val ADDRESS = stringPreferencesKey("endereco_atual")
+        val ONBOARDING = booleanPreferencesKey("abertura_vista")
         const val MAX_RECENT = 8
     }
 }

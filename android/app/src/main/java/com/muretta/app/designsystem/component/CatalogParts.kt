@@ -1,6 +1,5 @@
 package com.muretta.app.designsystem.component
 
-import androidx.compose.ui.platform.LocalDensity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,20 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.muretta.app.R
 import com.muretta.app.core.network.AppError
 import com.muretta.app.designsystem.icon.MurettaIcon
 import com.muretta.app.designsystem.icon.MurettaIcons
-import com.muretta.app.designsystem.theme.Bricolage
 import com.muretta.app.designsystem.theme.Spacing
-import com.muretta.app.designsystem.theme.parseHexColor
 
 /** Título de seção (Bricolage, tamanho titleLarge do M3). */
 @Composable
@@ -92,23 +87,6 @@ fun CategoryTile(categoryId: String, name: String, size: Dp, modifier: Modifier 
                 modifier = Modifier.align(Alignment.Center),
             )
         }
-    }
-}
-
-/** Avatar da loja: inicial em branco sobre a cor da marca dela (ou neutro). */
-@Composable
-fun StoreAvatar(name: String, brandColor: String?, size: Dp, modifier: Modifier = Modifier) {
-    val bg = parseHexColor(brandColor) ?: MaterialTheme.colorScheme.surfaceContainerHighest
-    val fg = if (bg.luminance() > 0.5f) Color(0xFF1E1B1A) else Color.White
-    Box(modifier.size(size).background(bg, CircleShape), contentAlignment = Alignment.Center) {
-        Text(
-            name.trim().take(1).uppercase(),
-            color = fg,
-            fontFamily = Bricolage,
-            fontWeight = FontWeight.ExtraBold,
-            // Proporcional ao círculo, que não cresce com a fonte do celular.
-            fontSize = with(LocalDensity.current) { (size * 0.46f).toSp() },
-        )
     }
 }
 
